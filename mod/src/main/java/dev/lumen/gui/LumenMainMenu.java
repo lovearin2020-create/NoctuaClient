@@ -117,6 +117,17 @@ public class LumenMainMenu extends GuiScreen {
         boolean fh = R.in(mx, my, PANEL - 52, 360 - 41, 40, 14);
         Fnt.draw("FORGE MODS", slide + PANEL - 14 - Fnt.width("FORGE MODS", 5, Fnt.REGULAR, 0.6f), 360 - 35.5f, 5, Fnt.REGULAR, 0.6f, R.alpha(fh ? TEXT : DIM, in), R.alpha(fh ? TEXT : DIM, in));
 
+        // a new version: one line above the account, a button when it waits to be asked
+        String up = dev.lumen.update.Updater.line();
+        if (!up.isEmpty()) {
+            boolean click = dev.lumen.update.Updater.clickable(), uh = click && editing == -2 && R.in(mx, my, 12, 360 - 62, PANEL - 26, 16);
+            boolean ready = dev.lumen.update.Updater.state == dev.lumen.update.Updater.State.READY, bad = dev.lumen.update.Updater.state == dev.lumen.update.Updater.State.FAILED;
+            int tone = ready ? 0xFF2FBF71 : bad ? 0xFFE0A050 : R.ACCENT;
+            R.roundRect(slide + 12, 360 - 62, PANEL - 26, 16, 5, R.alpha(tone, (uh ? 0.34f : 0.2f) * in));
+            if (dev.lumen.update.Updater.state == dev.lumen.update.Updater.State.DOWNLOADING) R.roundRect(slide + 12, 360 - 62, (PANEL - 26) * Math.max(0.06f, dev.lumen.update.Updater.progress), 16, 5, R.alpha(tone, 0.3f * in));
+            Fnt.draw(Fnt.fit(up + (click ? "  -  click to update" : ""), 6, PANEL - 38), slide + 18, 360 - 62 + 5.6f - 6 * 0.31f, 6, R.alpha(TEXT, in));
+        }
+
         quickPlay(mx, my, ease(450, 700));
 
         float f = ease(700, 600);
@@ -200,6 +211,7 @@ public class LumenMainMenu extends GuiScreen {
     protected void mouseClicked(int rawX, int rawY, int button) throws IOException {
         float s = s(), mx = rawX / s, my = rawY / s, vw = vw();
         float x = qx(), y = qy();
+        if (editing == -2 && button == 0 && dev.lumen.update.Updater.clickable() && R.in(mx, my, 12, 360 - 62, PANEL - 26, 16)) { dev.lumen.update.Updater.download(); return; }
         if (editing != -2) {
             if (!R.in(mx, my, x, y, QW, qh())) { editing = -2; return; }
             if (R.in(mx, my, x + 10, y + 33, QW - 20, 14)) addressFocus = false;

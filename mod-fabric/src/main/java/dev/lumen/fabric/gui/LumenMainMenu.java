@@ -118,6 +118,17 @@ public class LumenMainMenu extends Screen {
         Draw.uiCenterB(who.isEmpty() ? "?" : who.substring(0, 1).toUpperCase(), slide + 23.5f, ui(360 - 36.2f), 7, Draw.alpha(TEXT, in));
         Draw.ui(Draw.fit(who, 6, 90), slide + 35, ui(360 - 35.8f), 6, Draw.alpha(TEXT, in));
 
+        // a new version: one line above the account, a button when it waits to be asked
+        String up = dev.lumen.fabric.update.Updater.line();
+        if (!up.isEmpty()) {
+            boolean click = dev.lumen.fabric.update.Updater.clickable(), uh = click && editing == -2 && Draw.in(mx, my, 12, 360 - 62, PANEL - 26, 16);
+            boolean ready = dev.lumen.fabric.update.Updater.state == dev.lumen.fabric.update.Updater.State.READY, bad = dev.lumen.fabric.update.Updater.state == dev.lumen.fabric.update.Updater.State.FAILED;
+            int tone = ready ? 0xFF2FBF71 : bad ? 0xFFE0A050 : Draw.ACCENT;
+            Draw.roundRect(slide + 12, 360 - 62, PANEL - 26, 16, 5, Draw.alpha(tone, (uh ? 0.34f : 0.2f) * in));
+            if (dev.lumen.fabric.update.Updater.state == dev.lumen.fabric.update.Updater.State.DOWNLOADING) Draw.roundRect(slide + 12, 360 - 62, (PANEL - 26) * Math.max(0.06f, dev.lumen.fabric.update.Updater.progress), 16, 5, Draw.alpha(tone, 0.3f * in));
+            Draw.ui(Draw.fit(up + (click ? "  -  click to update" : ""), 6, PANEL - 38), slide + 18, ui(360 - 62 + 5.6f), 6, Draw.alpha(TEXT, in));
+        }
+
         quickPlay(mx, my, ease(450, 700));
 
         float f = ease(700, 600);
@@ -202,6 +213,7 @@ public class LumenMainMenu extends Screen {
         float s = s(), mx = (float) e.x() / s, my = (float) e.y() / s, vw = vw();
         float x = qx(), y = qy();
         boolean left = e.button() == InputConstants.MOUSE_BUTTON_LEFT, right = e.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        if (editing == -2 && left && dev.lumen.fabric.update.Updater.clickable() && Draw.in(mx, my, 12, 360 - 62, PANEL - 26, 16)) { dev.lumen.fabric.update.Updater.download(); return true; }
         if (editing != -2) {
             if (!Draw.in(mx, my, x, y, QW, qh())) { editing = -2; return true; }
             if (Draw.in(mx, my, x + 10, y + 33, QW - 20, 14)) addressFocus = false;

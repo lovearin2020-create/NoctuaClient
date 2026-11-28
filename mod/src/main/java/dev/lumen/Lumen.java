@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "2.9.2";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "2.10.0";
 
     public static ModuleManager modules;
 
@@ -60,6 +60,7 @@ public class Lumen {
         MinecraftForge.EVENT_BUS.register(new dev.lumen.core.Shaders());
         Config.load();
         Config.save(); // make sure the file exists even if the game is closed abruptly
+        try { dev.lumen.update.Updater.start(VERSION, "1.8.9", e.getSourceFile(), dev.lumen.core.Client.autoUpdate.value); } catch (Throwable ignored) {}
         Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
             public void run() { Config.save(); }
         }, "Noctua-ConfigSave"));
