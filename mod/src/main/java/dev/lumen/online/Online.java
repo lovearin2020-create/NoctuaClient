@@ -276,25 +276,43 @@ public final class Online {
         return bare.isEmpty() || ".!?".indexOf(bare.charAt(bare.length() - 1)) >= 0 ? s : s + mark;
     }
 
+    private static boolean loggedBed;
+    private static long warmedAt;
+    /** In a Bed Wars game, fetches your own totals ahead of time, so the first kill or bed already has its number. */
+    private static void warm() {
+        long now = System.currentTimeMillis();
+        if (now - warmedAt < 15000 || mc.thePlayer == null || !equipped.containsKey("killmsg") || !dev.lumen.util.Bw.inBedWars()) return;
+        warmedAt = now;
+        try { dev.lumen.mods.StatsOverlay.lookup(mc.thePlayer.getUniqueID(), mc.thePlayer.getName()); } catch (Throwable ignored) {}
+    }
+
     private static final String C = "((?:\u00a7.| )*)", N = "(\\w{1,16})";
     private static final java.util.regex.Pattern KILL = java.util.regex.Pattern.compile(
             "^((?:\u00a7.)*)" + N + C + "(?:was killed by|was knocked into the void by|was shot by)" + C + N + "((?:\u00a7.)*)\\.(.*)$"),
             FINAL_NO = java.util.regex.Pattern.compile("^((?:\u00a7.)*)" + N + C + "was" + C + N + "((?:\u00a7.)*)'s" + C + "final" + C + "#([\\d,]+)((?:\u00a7.)*)\\.(.*)$"),
-            BED = java.util.regex.Pattern.compile("^(.*BED DESTRUCTION(?:\u00a7.| )*>(?:\u00a7.| )*?)((?:\u00a7.)*\\w+ Bed)" + C + "was(?: bed #([\\d,]+))?" + C + "destroyed by" + C + N + "((?:\u00a7.)*)!(.*)$");
+            BED = java.util.regex.Pattern.compile("^(.*BED DESTRUCTION(?:\u00a7.| )*>(?:\u00a7.| )*?)((?:\u00a7.)*\\w+(?:\u00a7.| )+Bed)" + C + "was" + C + "(?:bed" + C + "#([\\d,]+))?" + C + "destroyed" + C + "by" + C + N + "((?:\u00a7.)*)!(.*)$",
+                    java.util.regex.Pattern.DOTALL);
 
     /** A default Bed Wars kill, final kill or bed line rewritten with the killer's own wording, or null when it is not one or they have none. */
     public static String rewriteKill(String formatted) {
         java.util.regex.Matcher m = BED.matcher(formatted);
         if (m.matches()) {
-            String who = m.group(7);
-            int n = nextCount(who, true, number(m.group(4))); // counted even when the line itself is left alone
+            String who = m.group(10);
+            int n = nextCount(who, true, number(m.group(6))); // counted even when the line itself is left alone
             String[] tpl = killTemplate(who);
-            if (tpl == null || tpl[2].isEmpty() || (n < 0 && tpl[2].contains("{beds}"))) return null; // no count to show: the server's line stands
-            String kc = m.group(6).replace(" ", "");
+            if (tpl == null || tpl[2].isEmpty()) return null;
+            String kc = (m.group(8) + m.group(9)).replace(" ", "");
             String t = tpl[2].contains("{bed}") ? tpl[2] : "{bed} " + tpl[2];
+            // no count to show (no stats for them yet): say it without the number rather than not at all
+            if (n < 0) t = t.replaceAll("(?i)\\bbed\\s+\\{beds\\}\\s*", "").replace("{beds}", "");
             boolean named = t.contains("{killer}");
-            String out = t.replace("{bed}", m.group(2) + "\u00a77").replace("{killer}", kc + who + "\u00a77").replace("{beds}", hash(n, tpl[3])).replace("{victim}", m.group(2) + "\u00a77").replace("{finals}", "");
-            return m.group(1) + end(tidy("\u00a77" + out), '!') + (named ? "" : " \u00a78(" + kc + who + "\u00a78)") + m.group(9);
+            String bed = m.group(2).replaceAll("(\u00a7.| )+Bed$", " Bed");
+            String out = t.replace("{bed}", bed + "\u00a77").replace("{killer}", kc + who + "\u00a77").replace("{beds}", hash(n, tpl[3])).replace("{victim}", bed + "\u00a77").replace("{finals}", "");
+            return m.group(1) + end(tidy("\u00a77" + out), '!') + (named ? "" : " \u00a78(" + kc + who + "\u00a78)") + m.group(12);
+        }
+        if (formatted.contains("BED DESTRUCTION") && !loggedBed) { // tells us the real wording if it ever differs
+            loggedBed = true;
+            System.out.println("[Noctua] Bed line not recognised: " + formatted.replace('\u00a7', '&').replace("\n", "\\n"));
         }
         String vc, victim, kc, killer, rest; int printed = -1;
         if ((m = FINAL_NO.matcher(formatted)).matches()) { vc = m.group(1); victim = m.group(2); kc = m.group(4).replace(" ", ""); killer = m.group(5); printed = number(m.group(9)); rest = m.group(11); }
@@ -318,10 +336,16 @@ public final class Online {
     public void onKillChat(net.minecraftforge.client.event.ClientChatReceivedEvent e) {
         if (e.type == 2 || e.isCanceled() || !dev.lumen.util.Util.onHypixel()) return;
         try {
+            warm();
             String raw = e.message.getFormattedText().replaceAll("\u00a7r", "");
-            if (dev.lumen.util.Bw.playerChat(dev.lumen.util.Util.strip(raw))) return;
-            String out = rewriteKill(raw);
-            if (out != null) e.message = new net.minecraft.util.ChatComponentText(out);
+            // the server puts blank lines around some of these; they are kept, but not matched against
+            int a = 0, b = raw.length();
+            while (a < b && (raw.charAt(a) == '\n' || raw.charAt(a) == ' ')) a++;
+            while (b > a && (raw.charAt(b - 1) == '\n' || raw.charAt(b - 1) == ' ')) b--;
+            String body = raw.substring(a, b);
+            if (dev.lumen.util.Bw.playerChat(dev.lumen.util.Util.strip(body))) return;
+            String out = rewriteKill(body);
+            if (out != null) e.message = new net.minecraft.util.ChatComponentText(raw.substring(0, a) + out + raw.substring(b));
         } catch (Throwable ignored) {}
     }
 

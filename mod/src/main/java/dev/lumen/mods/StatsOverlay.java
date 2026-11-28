@@ -73,7 +73,7 @@ public class StatsOverlay extends HudModule {
     private final Setting.Bool background = bool("Background", true);
     private final Setting.Col accent = col("Accent Color", 0xFF4C8DFF);
 
-    private static final class Row { Entry e; String name; int color; String mark; boolean named; }
+    private static final class Row { Entry e; String name; int color; final List<String> marks = new ArrayList<String>(3); boolean named; }
     /** A player of this game, remembered while the server takes them off the tab list between deaths. */
     private static final class Seen { UUID id; String name, skin; int color; }
     private final Map<UUID, Seen> roster = new LinkedHashMap<UUID, Seen>();
@@ -260,10 +260,10 @@ public class StatsOverlay extends HudModule {
             Row found = null;
             for (Row r : lobby) if (r.name.equalsIgnoreCase(name) || r.e.id.equals(e.id) || name.equalsIgnoreCase(r.e.realName)) found = r;
             for (Row r : top) if (r.name.equalsIgnoreCase(name)) found = r;
-            if (found != null) { if (found.mark == null) found.mark = mark; continue; }
+            if (found != null) { if (!found.marks.contains(mark)) found.marks.add(mark); continue; }
             Row r = new Row();
             r.name = e.state == StatsService.PENDING || e.state == StatsService.FAILED ? name : e.name;
-            r.color = 0xFFFFFFFF; r.e = e; r.mark = mark; r.named = true;
+            r.color = 0xFFFFFFFF; r.e = e; r.marks.add(mark); r.named = true;
             top.add(r);
         }
     }
@@ -413,12 +413,32 @@ public class StatsOverlay extends HudModule {
         for (Row r : list) {
             Entry e = r.e;
             boolean nick = !r.named && e.id.version() != 4 || e.state == StatsService.NICKED;
-            boolean urchin = !e.tag.isEmpty() && (r.mark == null || StatsService.dangerous(e.tag)); // a harmless note gives way to PIN, PARTY and MENTION
-            String tag = urchin ? tagLabel(e.tag) : r.mark != null ? r.mark : nick ? "NICK" : null;
-            if (tag != null) {
-                // the chip sits on the middle of the row's capitals, and its own letters on the middle of the chip
-                R.roundRect(5, y + 1.25f, 31, 8, 4, urchin ? tagColor(e.tag) : "PIN".equals(r.mark) ? 0xFF3D7BE0 : "PARTY".equals(r.mark) ? 0xFF2FA36B : "MENTION".equals(r.mark) ? 0xFFC9457F : 0xFF8E5BD9);
-                Fnt.centerB(tag, 20.5f, y + 1.6f, 5, 0xFFFFFFFF);
+            // every tag they have: one is written out, several stand side by side as initials
+            List<String> chips = new ArrayList<String>(4); List<Integer> tints = new ArrayList<Integer>(4);
+            String[] all = e.tags.length > 0 ? e.tags : e.tag.isEmpty() ? new String[0] : new String[]{e.tag};
+            for (int pass = 0; pass < 2; pass++) { // snipers and cheaters first, the harmless notes last
+                for (String t : all) {
+                    if (StatsService.dangerous(t) != (pass == 0)) continue;
+                    String l = tagLabel(t);
+                    if (!chips.contains(l)) { chips.add(l); tints.add(tagColor(t)); }
+                }
+                if (pass == 0) {
+                    if (nick) { chips.add("NICK"); tints.add(0xFF8E5BD9); }
+                    for (String mk : r.marks) { chips.add(mk); tints.add("PIN".equals(mk) ? 0xFF3D7BE0 : "PARTY".equals(mk) ? 0xFF2FA36B : 0xFFC9457F); }
+                }
+            }
+            // the chips sit on the middle of the row's capitals, and their letters on the middle of the chip
+            if (chips.size() == 1) {
+                R.roundRect(5, y + 1.25f, 31, 8, 4, tints.get(0));
+                Fnt.centerB(chips.get(0), 20.5f, y + 1.6f, 5, 0xFFFFFFFF);
+            } else if (chips.size() > 1) {
+                int n = Math.min(chips.size(), 5);
+                float cw = Math.min(8, (31 - (n - 1)) / (float) n), cx0 = 5;
+                for (int k = 0; k < n; k++) {
+                    R.roundRect(cx0, y + 1.25f, cw, 8, Math.min(4, cw / 2f), tints.get(k));
+                    Fnt.centerB(chips.get(k).substring(0, 1), cx0 + cw / 2f, y + 1.6f, 5, 0xFFFFFFFF);
+                    cx0 += cw + 1;
+                }
             }
             String name = r.name + (e.realName != null ? " (" + e.realName + ")" : "");
             Fnt.draw(Fnt.fit(name, 7, 108), 66, y + 0.6f, 7, r.color);

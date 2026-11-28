@@ -53,6 +53,8 @@ public final class StatsService {
         public volatile boolean winstreakGuess;
         /** Urchin tag ("" none) and its reason. */
         public volatile String tag = "", tagReason = "";
+        /** Every Urchin tag they carry, worst first (tag is the first of these). */
+        public volatile String[] tags = new String[0];
         /** Who a nicked player seems to be, from the skin they kept. */
         public volatile String realName;
         volatile long expires;
@@ -127,7 +129,7 @@ public final class StatsService {
         Entry e = CACHE.get(id);
         if (e != null && (e.state == PENDING || e.expires > now)) return e;
         final Entry fresh = new Entry(id, name);
-        if (e != null) { fresh.tag = e.tag; fresh.tagReason = e.tagReason; fresh.mfkdr = e.mfkdr; fresh.mbblr = e.mbblr; }
+        if (e != null) { fresh.tag = e.tag; fresh.tags = e.tags; fresh.tagReason = e.tagReason; fresh.mfkdr = e.mfkdr; fresh.mbblr = e.mbblr; }
         CACHE.put(id, fresh);
         POOL.execute(new Runnable() { public void run() {
             try { load(fresh, skinOwner, hypixelKey.trim(), urchinKey.trim()); }
@@ -203,14 +205,18 @@ public final class StatsService {
         JsonObject root = json(http(URCHIN + "/player/tags?player=" + uuid, "X-API-Key", key));
         JsonElement tags = root.get("tags");
         String best = "", reason = "";
+        java.util.List<String> all = new java.util.ArrayList<String>();
         if (tags != null && tags.isJsonArray()) {
             for (JsonElement t : (JsonArray) tags) {
                 if (!t.isJsonObject()) continue;
                 JsonObject o = t.getAsJsonObject();
                 String type = str(o, "tag_type"); if (type.isEmpty()) type = str(o, "type");
+                if (!type.isEmpty() && !all.contains(type)) all.add(type);
                 if (tagWeight(type) > tagWeight(best)) { best = type; reason = str(o, "reason"); }
             }
         }
+        java.util.Collections.sort(all, new java.util.Comparator<String>() { public int compare(String a, String b) { return tagWeight(b) - tagWeight(a); } });
+        e.tags = all.toArray(new String[0]);
         e.tag = best; e.tagReason = reason;
     }
 
