@@ -61,6 +61,7 @@ public class StatsOverlay extends HudModule {
     private final Setting.Num maxRows = num("Max Rows", 16, 4, 24, 1);
     private final Setting.Bool keep = bool("Keep Until Final Death", true);
     private final Setting.Bool showParty = bool("Show Party", true);
+    private final Setting.Bool groupTeams = bool("Group Teams", true);
     private final Setting.Bool showMentions = bool("Show Mentions", true);
     private final Setting.Num mentionTime = num("Mention Time (s)", 60, 10, 300, 10);
     private final Setting.Bool cFkdr = bool("Column: FKDR", true), cWlr = bool("Column: WLR", true), cBblr = bool("Column: BBLR", true),
@@ -73,7 +74,7 @@ public class StatsOverlay extends HudModule {
     private final Setting.Bool background = bool("Background", true);
     private final Setting.Col accent = col("Accent Color", 0xFF4C8DFF);
 
-    private static final class Row { Entry e; String name; int color; final List<String> marks = new ArrayList<String>(3); boolean named; }
+    private static final class Row { Entry e; String name; int color; final List<String> marks = new ArrayList<String>(3); boolean named, teamStart; }
     /** A player of this game, remembered while the server takes them off the tab list between deaths. */
     private static final class Seen { UUID id; String name, skin; int color; }
     private final Map<UUID, Seen> roster = new LinkedHashMap<UUID, Seen>();
@@ -238,6 +239,7 @@ public class StatsOverlay extends HudModule {
             return c != 0 ? c : a.name.compareToIgnoreCase(b.name);
         } });
         while (out.size() > maxRows.i()) out.remove(out.size() - 1);
+        if (groupTeams.on() && !pregame && (bedwars || other != 0)) group(out); // before the game the tab colours are ranks, not teams
         // the players you asked for, on top: looked up, then mentions, then your party
         List<Row> top = new ArrayList<Row>();
         extras(pins, "PIN", out, top);
@@ -251,6 +253,23 @@ public class StatsOverlay extends HudModule {
         top.addAll(out);
         noSource = none;
         rows = top;
+    }
+
+    /**
+     * In a team game, puts team-mates next to each other. The teams come in the order of their strongest player (the
+     * list is already sorted), and inside a team the order stays as it was.
+     */
+    private static void group(List<Row> out) {
+        Map<Integer, List<Row>> teams = new LinkedHashMap<Integer, List<Row>>();
+        boolean shared = false;
+        for (Row r : out) {
+            List<Row> t = teams.get(r.color);
+            if (t == null) teams.put(r.color, t = new ArrayList<Row>()); else shared = true;
+            t.add(r);
+        }
+        if (!shared || teams.size() < 2) return; // solos, or a lobby where nobody has a team yet
+        out.clear();
+        for (List<Row> t : teams.values()) { if (!out.isEmpty()) t.get(0).teamStart = true; out.addAll(t); }
     }
 
     /** Marks the listed players who are already on the overlay and adds the others by name. */
@@ -412,6 +431,7 @@ public class StatsOverlay extends HudModule {
         float y = 17;
         for (Row r : list) {
             Entry e = r.e;
+            if (r.teamStart) R.rect(6, y - 0.3f, W - 12, 0.5f, 0x38FFFFFF); // a faint line where the next team begins
             boolean nick = !r.named && e.id.version() != 4 || e.state == StatsService.NICKED;
             // every tag they have: one is written out, several stand side by side as initials
             List<String> chips = new ArrayList<String>(4); List<Integer> tints = new ArrayList<Integer>(4);
