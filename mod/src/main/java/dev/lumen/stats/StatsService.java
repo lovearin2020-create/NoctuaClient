@@ -49,6 +49,8 @@ public final class StatsService {
         }
         /** The last month's ratios (Urchin), -1 while unknown. */
         public volatile double mfkdr = -1, mbblr = -1;
+        /** Set while a newer copy of this entry is being fetched; this one keeps being shown until that is done. */
+        volatile boolean refreshing;
         /** The winstreak is Urchin's estimate, because Hypixel hides this player's. */
         public volatile boolean winstreakGuess;
         /** Urchin tag ("" none) and its reason. */
@@ -127,17 +129,24 @@ public final class StatsService {
     public static Entry get(final UUID id, final String name, final String skinOwner, final String hypixelKey, final String urchinKey) {
         long now = System.currentTimeMillis();
         Entry e = CACHE.get(id);
-        if (e != null && (e.state == PENDING || e.expires > now)) return e;
+        if (e != null && (e.state == PENDING || e.expires > now || e.refreshing)) return e;
         final Entry fresh = new Entry(id, name);
         if (e != null) { fresh.tag = e.tag; fresh.tags = e.tags; fresh.tagReason = e.tagReason; fresh.mfkdr = e.mfkdr; fresh.mbblr = e.mbblr; }
-        CACHE.put(id, fresh);
+        // Numbers that were good stay on screen while they are looked up again; only a first lookup shows as pending.
+        final Entry old = e != null && (e.state == OK || e.state == NICKED) ? e : null;
+        if (old != null) old.refreshing = true; else CACHE.put(id, fresh);
         POOL.execute(new Runnable() { public void run() {
             try { load(fresh, skinOwner, hypixelKey.trim(), urchinKey.trim()); }
             catch (NoSource n) { fresh.state = NO_SOURCE; }
             catch (Throwable t) { fresh.state = FAILED; problem = String.valueOf(t.getMessage()); }
-            fresh.expires = System.currentTimeMillis() + (fresh.state == OK || fresh.state == NICKED ? KEEP : RETRY);
+            boolean good = fresh.state == OK || fresh.state == NICKED;
+            fresh.expires = System.currentTimeMillis() + (good ? KEEP : RETRY);
+            if (old != null) {
+                if (good) CACHE.put(id, fresh);
+                else { old.expires = System.currentTimeMillis() + RETRY; old.refreshing = false; } // keep what we had and try again later
+            }
         } });
-        return fresh;
+        return old != null ? old : fresh;
     }
 
     private static void load(Entry e, String skinOwner, String hypixelKey, String urchinKey) throws Exception {
@@ -220,14 +229,42 @@ public final class StatsService {
         e.tag = best; e.tagReason = reason;
     }
 
+    /** Why the monthly numbers could not be read, said once in the log and in chat so it is not a silent blank. */
+    public static volatile String monthlyProblem = "";
+    private static boolean monthlyTold;
+
+    /** The first object anywhere inside that carries Bed Wars final kills. */
+    private static JsonObject bedwarsIn(JsonElement x, int depth) {
+        if (x == null || !x.isJsonObject() || depth > 5) return null;
+        JsonObject o = x.getAsJsonObject();
+        if (o.has("final_kills_bedwars") || o.has("final_deaths_bedwars") || o.has("beds_broken_bedwars")) return o;
+        for (java.util.Map.Entry<String, JsonElement> en : o.entrySet()) { JsonObject r = bedwarsIn(en.getValue(), depth + 1); if (r != null) return r; }
+        return null;
+    }
+
     /** What changed in the last month, from Urchin's own record of the player. */
     private static void monthly(Entry e, String uuid, String key) throws Exception {
-        JsonObject d = obj(json(http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", key)), "delta");
-        if (d == null) return;
-        if (obj(d, "Bedwars") != null) d = obj(d, "Bedwars");
-        if (!d.has("final_kills_bedwars") && !d.has("beds_broken_bedwars")) return;
+        String body;
+        try { body = http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", key); }
+        catch (Status st) { if (st.code != 404) monthlyFailed(st.code == 401 || st.code == 403 ? "HTTP " + st.code + " - this Urchin key is not allowed to read sessions" : "HTTP " + st.code); throw st; } // 404: no record of this player
+        catch (Throwable t) { monthlyFailed(String.valueOf(t)); throw new Exception(t); }
+        JsonObject root = json(body);
+        JsonObject d = bedwarsIn(root.get("delta"), 0);
+        if (d == null) d = bedwarsIn(root, 0);
+        if (d == null) { // a player Urchin has no month-old record of is normal; an answer with no such numbers at all is not
+            if (!root.has("delta") && !root.has("since")) monthlyFailed("unexpected answer: " + (body.length() > 160 ? body.substring(0, 160) : body));
+            return;
+        }
+        monthlyProblem = "";
         e.mfkdr = num(d, "final_kills_bedwars") / Math.max(1, num(d, "final_deaths_bedwars"));
         e.mbblr = num(d, "beds_broken_bedwars") / Math.max(1, num(d, "beds_lost_bedwars"));
+    }
+
+    private static void monthlyFailed(String why) {
+        monthlyProblem = why;
+        if (monthlyTold) return;
+        monthlyTold = true;
+        System.out.println("[Noctua] Monthly stats (Urchin) unavailable: " + why);
     }
 
     private static void winstreak(Entry e, String uuid, String key) throws Exception {

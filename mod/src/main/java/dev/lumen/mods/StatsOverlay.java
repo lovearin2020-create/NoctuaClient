@@ -82,6 +82,8 @@ public class StatsOverlay extends HudModule {
     /** Lower-case name to the name as written, for the party, the looked-up players and (with an expiry) mentions. */
     private final Map<String, String> party = new LinkedHashMap<String, String>(), pins = new LinkedHashMap<String, String>(), mentionNames = new LinkedHashMap<String, String>();
     private final Map<String, Long> mentionUntil = new LinkedHashMap<String, Long>();
+    private int steady, pending;
+    private boolean toldMonthly;
     private static StatsOverlay instance;
     private volatile List<Row> rows = new ArrayList<Row>();
     private final Set<UUID> warned = new HashSet<UUID>();
@@ -202,8 +204,21 @@ public class StatsOverlay extends HudModule {
     public void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !isEnabled() || mc.thePlayer == null || mc.theWorld == null || mc.getNetHandler() == null) return;
         if (++ticks % 10 != 0) return;
+        if (!toldMonthly && !StatsService.monthlyProblem.isEmpty() && (cMfkdr.on() || cMbblr.on())) {
+            toldMonthly = true;
+            mc.thePlayer.addChatMessage(new ChatComponentText("\u00a78[\u00a7bNoctua\u00a78] \u00a77Monthly FKDR is unavailable: \u00a7f" + StatsService.monthlyProblem));
+        }
         boolean hypixel = Util.onHypixel();
-        if (hypixel) readSidebar(); else { bedwars = false; pregame = false; other = 0; }
+        if (hypixel) {
+            readSidebar();
+            // The sidebar is rebuilt now and then and reads as empty for a moment. A change only counts once it has been
+            // seen twice in a row, so the overlay does not blink off and on.
+            int now = (bedwars ? 1 : 0) | (pregame ? 2 : 0) | other << 2;
+            if (now != steady) {
+                if (now == pending) steady = now; else pending = now;
+                bedwars = (steady & 1) != 0; pregame = (steady & 2) != 0; other = steady >> 2;
+            } else pending = now;
+        } else { bedwars = false; pregame = false; other = 0; steady = pending = 0; }
         game = bedwars ? 0 : other;
         final List<Row> out = new ArrayList<Row>();
         boolean none = false;
@@ -218,7 +233,9 @@ public class StatsOverlay extends HudModule {
                 if (v != 4 && v != 1) continue; // the lobby's NPCs
                 Seen s = playing ? roster.get(gp.getId()) : null;
                 if (s == null) { s = new Seen(); s.id = gp.getId(); if (playing && roster.size() < 40) roster.put(s.id, s); }
-                s.name = gp.getName(); s.color = teamColor(info);
+                s.name = gp.getName();
+                int tc = teamColor(info);
+                if (!(playing && s.color != 0 && tc == 0xFFFFFFFF)) s.color = tc; // a dead player loses the colour in the tab list for a while; keep their team's
                 s.skin = denick.on() && v == 1 ? skinOwner(gp) : null;
                 seen.add(s);
             }
