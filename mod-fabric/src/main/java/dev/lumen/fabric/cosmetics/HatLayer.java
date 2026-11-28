@@ -32,6 +32,7 @@ public class HatLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             else if (id.equals("hat_horns")) horns(b, p, lit);
             else if (id.equals("hat_catears")) catEars(b, p, lit);
             else if (id.equals("hat_wizard")) wizard(b, p, lit);
+            else for (float[] x : Art.hatBoxes(id, age)) Geo.box(b, p, lit, x[0], x[1], x[2], x[3], x[4], x[5], (int) x[6]);
         });
         ps.popPose();
     }

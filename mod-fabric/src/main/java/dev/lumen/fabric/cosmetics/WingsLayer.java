@@ -92,6 +92,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         if (id.equals("wings_dragon")) dragon(ps, out, light, -1, age, airborne);
         else if (id.equals("wings_shadow")) dragon(ps, out, light, 0xFF7A5BD6, age, airborne);
         else if (id.equals("wings_ruby")) dragon(ps, out, light, 0xFFFF3B55, age, airborne);
+        else if (Art.wings(id)) art(ps, out, id, age, airborne);
         else feathered(ps, out, light, id, age, airborne);
         ps.popPose();
     }
@@ -161,6 +162,30 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                     float w0 = 1.5f - i * 0.22f, w1 = 1.5f - (i + 1) * 0.22f;
                     Geo.twoSided(buf, pose, lit, 0.3f, tipC, ARM[i][0], ARM[i][1] - w0, rootC, ARM[i][0], ARM[i][1] + w0 * 0.6f,
                             rootC, ARM[i + 1][0], ARM[i + 1][1] + w1 * 0.6f, tipC, ARM[i + 1][0], ARM[i + 1][1] - w1);
+                }
+            });
+            ps.popPose();
+        }
+    }
+
+    /** The wings drawn from Art's flat pieces: butterfly, phoenix and void. They give off their own light. */
+    private void art(PoseStack ps, SubmitNodeCollector out, String id, float age, boolean airborne) {
+        float[] flap = Art.flap(id, age, airborne);
+        java.util.List<Art.Q> quads = Art.wing(id, age);
+        float s = 0.0625f * 0.92f;
+        ps.translate(0, 0.17f, 0.135f);
+        for (int side = -1; side <= 1; side += 2) {
+            ps.pushPose();
+            ps.translate(side * 0.06f, 0, 0);
+            ps.scale(side * s, s, s);
+            Draw.rotate(ps, Axis.YP.rotationDegrees(-flap[0]));
+            Draw.rotate(ps, Axis.ZP.rotationDegrees(flap[1]));
+            out.submitCustomGeometry(ps, Compat.translucentCull(Geo.white()), (pose, buf) -> {
+                for (Art.Q q : quads) {
+                    for (int pass = 0; pass < (q.lift > 0 ? 2 : 1); pass++) {
+                        float z = q.z + (pass == 0 ? q.lift : -q.lift);
+                        Geo.twoSided(buf, pose, 0xF000F0, z, q.c[0], q.p[0], q.p[1], q.c[1], q.p[2], q.p[3], q.c[2], q.p[4], q.p[5], q.c[3], q.p[6], q.p[7]);
+                    }
                 }
             });
             ps.popPose();

@@ -31,6 +31,7 @@ public class HatLayer implements LayerRenderer<AbstractClientPlayer> {
         else if (id.equals("hat_horns")) horns();
         else if (id.equals("hat_catears")) catEars();
         else if (id.equals("hat_wizard")) wizard();
+        else for (float[] b : Art.hatBoxes(id, age)) Shapes.box(b[0], b[1], b[2], b[3], b[4], b[5], (int) b[6]);
         Shapes.end();
         if (glow) { OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lx, ly); GlStateManager.enableLighting(); }
         GlStateManager.popMatrix();

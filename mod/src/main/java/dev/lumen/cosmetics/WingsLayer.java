@@ -114,6 +114,7 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
         if (id.equals("wings_dragon")) { renderDragon(p, 0, age); return; }
         if (id.equals("wings_shadow")) { renderDragon(p, 0xFF7A5BD6, age); return; }
         if (id.equals("wings_ruby")) { renderDragon(p, 0xFFFF3B55, age); return; }
+        if (Art.wings(id)) { renderArt(p, id, age); return; }
         boolean angel = id.equals("wings_angel");
         // feather colour at the root and at the tip, the edge line, and how solid the wing is
         int c = angel ? 0xFFFFFF : id.equals("wings_rose") ? 0xFF6FB5 : 0x4C8DFF;
@@ -184,6 +185,59 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
             GlStateManager.popMatrix();
         }
         GlStateManager.depthMask(true);
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.enableCull();
+        GlStateManager.enableLighting();
+        GlStateManager.enableTexture2D();
+        GlStateManager.disableBlend();
+        GL11.glColor4f(1f, 1f, 1f, 1f);
+        GlStateManager.resetColor();
+        GlStateManager.color(1, 1, 1, 1);
+        GlStateManager.popMatrix();
+    }
+
+    /** The wings that are drawn from Art's flat pieces: butterfly, phoenix and void. They give off their own light. */
+    private void renderArt(AbstractClientPlayer p, String id, float age) {
+        float[] flap = Art.flap(id, age, !p.onGround);
+        float s = 0.0625f * 0.92f;
+        float lx = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessX, ly = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessY;
+        java.util.List<Art.Q> quads = Art.wing(id, age);
+        GlStateManager.pushMatrix();
+        if (p.isSneaking()) {
+            GlStateManager.translate(0, 0.2f, 0);
+            GlStateManager.rotate(28.6f, 1, 0, 0);
+        }
+        GlStateManager.translate(0, 0.17f, 0.135f);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.disableTexture2D();
+        GlStateManager.disableLighting();
+        GlStateManager.disableCull();
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 240f, 240f);
+        if (Art.sheer(id)) GlStateManager.depthMask(false);
+        for (int side = -1; side <= 1; side += 2) {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(side * 0.06f, 0, 0);
+            GlStateManager.scale(side * s, s, s);
+            GlStateManager.rotate(-flap[0], 0, 1, 0);
+            GlStateManager.rotate(flap[1], 0, 0, 1);
+            GL11.glBegin(GL11.GL_QUADS);
+            for (Art.Q q : quads) {
+                for (int pass = 0; pass < (q.lift > 0 ? 2 : 1); pass++) {
+                    float z = q.z + (pass == 0 ? q.lift : -q.lift);
+                    for (int i = 0; i < 4; i++) {
+                        int c = q.c[i];
+                        GL11.glColor4f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, (c >>> 24) / 255f);
+                        GL11.glVertex3f(q.p[i * 2], q.p[i * 2 + 1], z);
+                    }
+                }
+            }
+            GL11.glEnd();
+            GlStateManager.popMatrix();
+        }
+        GlStateManager.depthMask(true);
+        net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, lx, ly);
         GlStateManager.shadeModel(GL11.GL_FLAT);
         GlStateManager.enableCull();
         GlStateManager.enableLighting();

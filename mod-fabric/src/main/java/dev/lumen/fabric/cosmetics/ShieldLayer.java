@@ -40,7 +40,7 @@ public class ShieldLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     private static String[] art(String id) {
-        return id.equals("shield_knight") ? KNIGHT : id.equals("shield_round") ? ROUND : id.equals("shield_lumen") ? LUMEN : id.equals("shield_ruby") ? RUBY : null;
+        return id.equals("shield_knight") ? KNIGHT : id.equals("shield_round") ? ROUND : id.equals("shield_lumen") ? LUMEN : id.equals("shield_ruby") ? RUBY : Art.shield(id);
     }
 
     @Override
@@ -56,11 +56,14 @@ public class ShieldLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         ps.translate(3.15f * 0.0625f, -1.6f * 0.0625f, 0f);
         Draw.rotate(ps, Axis.YP.rotationDegrees(90f)); // the art is drawn facing forwards; turn it to face outwards
         ps.scale(0.0625f * 0.9f, 0.0625f * 0.9f, 0.0625f);
+        boolean mine = Art.shield(id) != null;
+        int lit = Art.shieldGlows(id) ? 0xF000F0 : light;
+        float age = state.ageInTicks;
         out.submitCustomGeometry(ps, RenderTypes.entityCutout(Geo.white()), (p, b) -> {
             for (int row = 0; row < art.length; row++) {
                 for (int col = 0; col < art[row].length(); col++) {
-                    int c = color(art[row].charAt(col));
-                    if (c >= 0) Geo.box(b, p, light, col - 5f, row, 0f, col - 4f, row + 1f, 1f, c);
+                    int c = mine ? Art.shieldColor(id, art[row].charAt(col), row, col, age) : color(art[row].charAt(col));
+                    if (c >= 0) Geo.box(b, p, lit, col - 5f, row, 0f, col - 4f, row + 1f, 1f, c);
                 }
             }
         });

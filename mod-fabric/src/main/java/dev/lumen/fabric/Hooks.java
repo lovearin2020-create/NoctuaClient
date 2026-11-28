@@ -220,7 +220,10 @@ public final class Hooks {
     public static void outfit(Object entity, Object state) {
         if (!(state instanceof dev.lumen.fabric.cosmetics.OutfitState o)) return;
         boolean air = entity instanceof net.minecraft.world.entity.Entity e && !e.onGround();
-        o.lumen$outfit(dev.lumen.fabric.online.Online.wear(entity, "wings"), dev.lumen.fabric.online.Online.wear(entity, "hat"), dev.lumen.fabric.online.Online.wear(entity, "shield"), air);
+        String shield = dev.lumen.fabric.online.Online.wear(entity, "shield");
+        // the kite shield's field takes the colour of the wearer's team
+        if ("shield_kite".equals(shield) && entity instanceof net.minecraft.world.entity.Entity e && e.getTeam() != null) shield = dev.lumen.fabric.cosmetics.Art.withTeam(shield, e.getTeamColor());
+        o.lumen$outfit(dev.lumen.fabric.online.Online.wear(entity, "wings"), dev.lumen.fabric.online.Online.wear(entity, "hat"), shield, air);
     }
 
     public static boolean cullEntity(Entity e, double camX, double camY, double camZ) {
