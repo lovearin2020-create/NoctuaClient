@@ -200,6 +200,7 @@ public class ModMenuScreen extends GuiScreen {
 
     /** Breaks a description into at most {@code lines} lines that fit the width. */
     private static List<String> wrap(String text, int size, float w, int lines) {
+        text = dev.lumen.core.Ko.ui(text);
         List<String> out = new ArrayList<String>();
         String cur = "";
         for (String word : text.split(" ")) {

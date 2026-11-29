@@ -22,6 +22,45 @@ public final class Ko {
     /** For tests: whether a sentence has a translation. */
     public static boolean has(String en) { return T.containsKey(en); }
 
+    private static final java.util.List<Object[]> RULES = new java.util.ArrayList<Object[]>();
+    private static void r(String hint, String shape, String ko) { RULES.add(new Object[]{hint, java.util.regex.Pattern.compile(shape, java.util.regex.Pattern.DOTALL), ko}); }
+    private static final Map<String, String> SEEN = new HashMap<String, String>();
+    /** The colour codes and the client's tag that a chat line starts with; they are kept as they are. */
+    private static final java.util.regex.Pattern LEAD = java.util.regex.Pattern.compile("^((?:\u00a7.|\\[|\\]|Noctua|\\s)*)(.*)$", java.util.regex.Pattern.DOTALL);
+
+    /**
+     * Any sentence the client shows (a hint, a notice, a chat line of its own): Korean when the client is set to it
+     * and the sentence is known, itself otherwise. Labels, names and numbers are not in the table, so they pass through.
+     */
+    public static String ui(String s) {
+        if (s == null || Client.language.index != 1 || s.length() < 6) return s;
+        String hit = T.get(s);
+        if (hit != null) return hit;
+        synchronized (SEEN) {
+            hit = SEEN.get(s);
+            if (hit != null) return hit;
+            hit = work(s);
+            if (SEEN.size() > 1500) SEEN.clear();
+            SEEN.put(s, hit);
+            return hit;
+        }
+    }
+
+    private static String work(String s) {
+        if (s.indexOf(' ') < 0) return s;
+        java.util.regex.Matcher lead = LEAD.matcher(s);
+        String head = "", body = s;
+        if (lead.matches()) { head = lead.group(1); body = lead.group(2); }
+        String exact = T.get(body);
+        if (exact != null) return head + exact;
+        for (Object[] rule : RULES) {
+            if (!body.contains((String) rule[0])) continue;
+            java.util.regex.Matcher m = ((java.util.regex.Pattern) rule[1]).matcher(body);
+            if (m.matches()) return head + m.replaceFirst((String) rule[2]);
+        }
+        return s;
+    }
+
     static {
         t("1.7 block hitting and item swings.", "1.7 방식의 블록 히트와 아이템 휘두르기 모션.");
         t("Old-style held item: no cooldown dip or re-equip bob.", "구버전처럼 든 아이템이 쿨다운 때 내려가거나 바꿀 때 출렁이지 않습니다.");
@@ -115,5 +154,101 @@ public final class Ko {
         t("More vivid colours. Needs OptiFine Fast Render off.", "색을 더 선명하게 만듭니다. OptiFine의 Fast Render를 꺼야 합니다.");
         t("More vivid colours.", "색을 더 선명하게 만듭니다.");
         t("Hold the zoom key to zoom (set the key in Settings).", "줌 키를 누르고 있는 동안 확대합니다(키는 Settings에서 정합니다).");
+
+        // ---- the other sentences: hints, notices and messages ----
+        t("Copied chat message", "채팅 메시지를 복사했습니다");
+        t("Noctua recovered from a crash", "Noctua가 충돌에서 복구했습니다");
+        t("The game hit an error but did not have to close. You were disconnected to keep things stable.", "게임에 오류가 났지만 꺼지지는 않았습니다. 안정성을 위해 서버 연결을 끊었습니다.");
+        t("Drag to move   |   Scroll to resize   |   Right-click to reset size   |   ESC to save", "드래그: 이동   |   스크롤: 크기 조절   |   우클릭: 크기 초기화   |   ESC: 저장");
+        t("  -  click to update", "  -  클릭해서 업데이트");
+        t("Not affiliated with Mojang or Microsoft", "Mojang 및 Microsoft와 관련이 없습니다");
+        t("No servers yet. Press + ADD.", "서버가 없습니다. + ADD를 누르세요.");
+        t("No mods found", "찾는 모드가 없습니다");
+        t("Each profile stores every mod's on/off state, settings and HUD layout.", "프로필에는 모든 모드의 켬/끔 상태, 설정, HUD 배치가 저장됩니다.");
+        t("Every mod's on/off state, settings and HUD layout. Share makes a file a friend can import (without API keys).", "모든 모드의 켬/끔 상태, 설정, HUD 배치가 저장됩니다. Share는 친구가 가져올 수 있는 파일을 만듭니다(API 키 제외).");
+        t("New profile name...", "새 프로필 이름...");
+        t("No profiles yet. Type a name above and press Save.", "프로필이 없습니다. 위에 이름을 입력하고 Save를 누르세요.");
+        t("Put the file in noctua-profiles/import and press Import File again.", "파일을 noctua-profiles/import 폴더에 넣고 Import File을 다시 누르세요.");
+        t("Saved.", "저장했습니다.");
+        t("Enter a name first.", "먼저 이름을 입력하세요.");
+        t("Could not write the file.", "파일을 쓰지 못했습니다.");
+        t("File not found.", "파일을 찾을 수 없습니다.");
+        t("That file is too big to be a profile.", "프로필이라기엔 파일이 너무 큽니다.");
+        t("That file is not a Noctua profile.", "Noctua 프로필 파일이 아닙니다.");
+        t("Select a mod", "모드를 선택하면");
+        t("to see its settings here.", "여기에 설정이 표시됩니다.");
+        t("Press a key...", "키를 누르세요...");
+        t("Click to type...", "클릭해서 입력...");
+        t("Sign in with a Minecraft account to use the store.", "상점을 쓰려면 마인크래프트 계정으로 로그인하세요.");
+        t("Could not reach the Noctua servers.", "Noctua 서버에 연결하지 못했습니다.");
+        t("Kill message saved!", "킬 메시지를 저장했습니다!");
+        t("Daily Rubies claimed!", "오늘의 루비를 받았습니다!");
+        t("Not enough Rubies.", "루비가 부족합니다.");
+        t("You already own this.", "이미 가지고 있습니다.");
+        t("You do not own this.", "가지고 있지 않은 아이템입니다.");
+        t("Daily Rubies are not available right now.", "지금은 오늘의 루비를 받을 수 없습니다.");
+        t("This needs Noctua+.", "Noctua+가 필요합니다.");
+        t("Mojang could not confirm your account. Restart the game and try again.", "Mojang이 계정을 확인하지 못했습니다. 게임을 다시 켜고 시도해 주세요.");
+        t("Too many attempts. Try again in a few minutes.", "시도가 너무 많습니다. 몇 분 뒤에 다시 해 주세요.");
+        t("That item is no longer sold.", "더 이상 판매하지 않는 아이템입니다.");
+        t("No resource pack", "리소스 팩 없음");
+        t("Screenshot saved", "스크린샷 저장됨");
+        t("Copy the image to the clipboard", "이미지를 클립보드에 복사");
+        t("Delete this screenshot", "이 스크린샷 삭제");
+        t("Open the screenshots folder", "스크린샷 폴더 열기");
+        t("Copy the file path", "파일 경로 복사");
+        t("Screenshot copied to the clipboard.", "스크린샷을 클립보드에 복사했습니다.");
+        t("That screenshot no longer exists.", "그 스크린샷은 이미 없습니다.");
+        t("Your kill messages", "내 킬 메시지");
+        t("Buy it to write the lines shown for your kills, final kills and beds.", "구매하면 킬, 파이널 킬, 침대 파괴 때 나오는 문구를 직접 쓸 수 있습니다.");
+        t("The store is not available", "상점을 이용할 수 없습니다");
+        t("Connecting to the Noctua servers...", "Noctua 서버에 연결하는 중...");
+        t("Purchased!", "구매 완료!");
+        t("You do not own any of these yet.", "아직 가진 것이 없습니다.");
+        t("Nothing here yet.", "아직 아무것도 없습니다.");
+        t("Join a world to see it on you", "월드에 들어가면 착용한 모습을 볼 수 있습니다");
+        t("Click the card to select it", "카드를 클릭해서 고르세요");
+        t("It is yours now.", "이제 내 것입니다.");
+        t("Not a member", "가입하지 않음");
+        t("Noctua+ is given out by the admin.", "Noctua+는 관리자가 지급합니다.");
+        t("Contact the admin to join.", "가입하려면 관리자에게 문의하세요.");
+        t("Shown on your name tag, in chat and in the tab list for players using Noctua.", "Noctua를 쓰는 유저에게 이름표, 채팅, 탭 목록에서 보입니다.");
+        t("To buy Rubies, contact the admin.", "루비를 사려면 관리자에게 문의하세요.");
+        t("The admin adds the Rubies to your account by hand.", "관리자가 계정에 루비를 직접 넣어 줍니다.");
+        t("No stats source: set a Hypixel API key in this module's settings.", "스탯을 가져올 곳이 없습니다: 이 모듈 설정에 Hypixel API 키를 넣으세요.");
+        t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
+        t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
+        t("That is not a player name.", "플레이어 이름이 아닙니다.");
+        t("Turn Stats Overlay on first (Right Shift > Hypixel).", "먼저 Stats Overlay를 켜세요 (Right Shift > Hypixel).");
+        t("Removed.", "지웠습니다.");
+
+        // sentences with a name or a number in them: {a word they always contain, their shape, the Korean}
+        r("Report saved", "^Report saved to crash-reports/(.*)$", "보고서 저장 위치: crash-reports/$1");
+        r("click to update", "^Update (\\S+) available  -  click to update$", "업데이트 $1 사용 가능  -  클릭해서 받기");
+        r("available", "^Update (\\S+) available$", "업데이트 $1 사용 가능");
+        r("Downloading", "^Downloading (\\S+)  (\\d+)%$", "$1 내려받는 중  $2%");
+        r("restart to apply", "^(\\S+) is ready - restart to apply$", "$1 준비 완료 - 재시작하면 적용됩니다");
+        r("Update ", "^Update (\\S+): (.*)$", "업데이트 $1 실패: $2");
+        r("Press Load", "^Imported \\\"(.*)\\\"\\. Press Load to use it\\.$", "\"$1\" 프로필을 가져왔습니다. Load를 눌러 적용하세요.");
+        r("Press Load", "^Imported (\\d+) files? \\(\\\"(.*)\\\"\\)\\. Press Load to use it\\.$", "파일 $1개를 가져왔습니다(\"$2\"). Load를 눌러 적용하세요.");
+        r("Loaded ", "^Loaded (.*)\\.$", "$1 프로필을 불러왔습니다.");
+        r("Updated ", "^Updated (.*)\\.$", "$1 프로필을 덮어썼습니다.");
+        r("Deleted ", "^Deleted (.*)\\.$", "$1 삭제했습니다.");
+        r("send that file", "^Saved noctua-profiles/(.*) - send that file to a friend\\.$", "noctua-profiles/$1 저장 완료 - 이 파일을 친구에게 보내세요.");
+        r("same as above", "^same as above - e\\.g\\. (.*)$", "위와 같음 - 예: $1");
+        r("left as the server", "^left as the server writes it - e\\.g\\. (.*)$", "서버 문구 그대로 - 예: $1");
+        r("Rubies every day", "^Coloured name for every Noctua user  -  (.*) Rubies every day$", "모든 Noctua 유저에게 보이는 색 닉네임  -  매일 루비 $1개");
+        r("Active until", "^Active until (.*)$", "$1까지 이용 중");
+        r("servers answered", "^The Noctua servers answered: (.*)$", "Noctua 서버 응답: $1");
+        r("Could not copy", "^Could not copy the screenshot: (.*)$", "스크린샷을 복사하지 못했습니다: $1");
+        r("Could not delete", "^Could not delete (.*)\\.$", "$1 파일을 지우지 못했습니다.");
+        r("Build limit", "^Build limit(?: on (§f.*?§7))? is Y (§f\\S+?)§7\\. The top layer is darkened from now on\\.$", "건축 제한 높이 $1 Y $2§7. 이제 맨 위층이 어둡게 표시됩니다.");
+        r("Monthly FKDR is unavailable", "^Monthly FKDR is unavailable: (.*)$", "Monthly FKDR을 가져올 수 없습니다: $1");
+        r("Threat: ", "^Threat: (.*)$", "위험: $1");
+        r("on the overlay", "^Showing (.*) on the overlay\\. (.*) removes them\\.$", "$1 오버레이에 표시합니다. $2 로 지울 수 있습니다.");
+        r(" is empty.", "^Your (blacklist|safelist) is empty\\.$", "$1가 비어 있습니다.");
+        r("Removed ", "^Removed (.*)\\.$", "$1 지웠습니다.");
+        r(" is not on a list.", "^(.*) is not on a list\\.$", "$1 유저는 목록에 없습니다.");
+        r(" to your ", "^Added (.*) to your (blacklist|safelist)(.*)$", "$1 유저를 $2에 추가했습니다$3");
     }
 }

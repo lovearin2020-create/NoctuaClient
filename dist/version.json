@@ -1,20 +1,20 @@
 {
-  "version": "2.12.0",
+  "version": "2.12.1",
   "files": {
     "1.8.9": {
-      "name": "NoctuaClient-2.12.0-1.8.9.jar",
-      "sha256": "73a710169638fbaf31c5d2e94df40becb0665564bbcc7fd62e113496edeff7aa",
-      "size": 1875779
+      "name": "NoctuaClient-2.12.1-1.8.9.jar",
+      "sha256": "e2b8074d7768e4d62f8645231965fb27ca4ba5e9f61da518cea5ea6cd5017515",
+      "size": 2095492
     },
     "26.2": {
-      "name": "NoctuaClient-fabric-2.12.0+mc26.2.jar",
-      "sha256": "b3ec492847eebfc055048de2b485182ac1d02afbefe4f168622409d9c048e4ad",
-      "size": 739858
+      "name": "NoctuaClient-fabric-2.12.1+mc26.2.jar",
+      "sha256": "185ac94ce61a6f61d8fe3c52ec4afc18f4ae401de96b8e39348559a24aebe143",
+      "size": 955363
     },
     "26.3": {
-      "name": "NoctuaClient-fabric-2.12.0+mc26.3.jar",
-      "sha256": "ff6f71abcb886669f5f291b61491c021285cf22488c33d1b5a12bc62ba1b1e93",
-      "size": 739186
+      "name": "NoctuaClient-fabric-2.12.1+mc26.3.jar",
+      "sha256": "ef18fbe4b582eb4cc790a9ae5b54ec3fd992754dd883896274ec28fa1addf219",
+      "size": 954694
     }
   }
 }

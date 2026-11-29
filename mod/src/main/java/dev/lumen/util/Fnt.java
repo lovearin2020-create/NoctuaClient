@@ -1,5 +1,6 @@
 package dev.lumen.util;
 
+import dev.lumen.core.Ko;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -120,9 +121,102 @@ public final class Fnt {
         return true;
     }
 
+    // ---- Korean: a whole line is drawn once into its own small texture, in a Korean font beside the usual one ----
+
+    private static Font korean;
+    private static boolean koreanTried;
+    private static Font korean() {
+        if (!koreanTried) {
+            koreanTried = true;
+            try {
+                InputStream in = Fnt.class.getResourceAsStream("/assets/lumen/fonts/NoctuaKR-Medium.ttf");
+                try { korean = Font.createFont(Font.TRUETYPE_FONT, in); } finally { in.close(); }
+            } catch (Throwable t) { korean = null; }
+        }
+        return korean;
+    }
+
+    /** Whether the text has Hangul in it, and the Korean font is there to draw it. */
+    private static boolean hangul(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if ((c >= 0xAC00 && c <= 0xD7A3) || (c >= 0x3131 && c <= 0x318E)) return korean() != null;
+        }
+        return false;
+    }
+
+    private static final class Line { DynamicTexture tex; int w, h, advance; }
+    private static final Map<String, Line> LINES = new HashMap<String, Line>();
+
+    private static Line line(String s, int size, int weight) {
+        int px = Math.max(6, Math.round(size * k()));
+        String key = px + "|" + weight + "|" + s;
+        Line l = LINES.get(key);
+        if (l != null) return l;
+        if (LINES.size() > 220) { // menus show the same few dozen sentences; start over when something keeps changing
+            for (Line old : LINES.values()) if (old.tex != null) old.tex.deleteGlTexture();
+            LINES.clear();
+        }
+        l = new Line();
+        try {
+            Font latin = base(weight).deriveFont((float) px), ko = korean().deriveFont(weight == BOLD || weight == LOGO ? Font.BOLD : Font.PLAIN, (float) px);
+            BufferedImage probe = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D pg = probe.createGraphics();
+            FontMetrics lm = pg.getFontMetrics(latin), km = pg.getFontMetrics(ko);
+            pg.dispose();
+            int total = 0;
+            for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); total += (c >= FIRST && c <= LAST ? lm : km).charWidth(c); }
+            l.advance = total; l.w = total + PAD * 2; l.h = lm.getAscent() + lm.getDescent() + PAD * 2;
+            BufferedImage img = new BufferedImage(Math.max(1, l.w), Math.max(1, l.h), BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = img.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_OFF);
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g.setColor(Color.WHITE);
+            int pen = PAD, base = PAD + lm.getAscent();
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                boolean ascii = c >= FIRST && c <= LAST;
+                g.setFont(ascii ? latin : ko);
+                g.drawString(String.valueOf(c), pen, base);
+                pen += (ascii ? lm : km).charWidth(c);
+            }
+            g.dispose();
+            int[] data = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
+            for (int i = 0; i < data.length; i++) data[i] = (data[i] & 0xFF000000) | 0xFFFFFF;
+            img.setRGB(0, 0, img.getWidth(), img.getHeight(), data, 0, img.getWidth());
+            l.tex = new DynamicTexture(img);
+            GlStateManager.bindTexture(l.tex.getGlTextureId());
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        } catch (Throwable t) { l.tex = null; }
+        LINES.put(key, l);
+        return l;
+    }
+
+    private static void lineDraw(Line l, float x, float y, int color) {
+        float inv = 1f / k(), x0 = snapX(x) - PAD * inv, y0 = snapY(y) - PAD * inv, w = l.w * inv, h = l.h * inv;
+        GlStateManager.enableBlend();
+        GlStateManager.enableTexture2D();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.bindTexture(l.tex.getGlTextureId());
+        GlStateManager.resetColor();
+        GL11.glBegin(GL11.GL_QUADS);
+        vcolor(color);
+        GL11.glTexCoord2f(0, 0); GL11.glVertex2f(x0, y0);
+        GL11.glTexCoord2f(0, 1); GL11.glVertex2f(x0, y0 + h);
+        GL11.glTexCoord2f(1, 1); GL11.glVertex2f(x0 + w, y0 + h);
+        GL11.glTexCoord2f(1, 0); GL11.glVertex2f(x0 + w, y0);
+        GL11.glEnd();
+        GlStateManager.resetColor();
+        GlStateManager.color(1, 1, 1, 1);
+    }
+
     public static float width(String s, int size) { return width(s, size, REGULAR, 0); }
     public static float widthB(String s, int size) { return width(s, size, BOLD, 0); }
     public static float width(String s, int size, int weight, float spacing) {
+        s = Ko.ui(s);
+        if (!minecraft && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) return l.advance / k(); }
         if (minecraft || !plain(s)) return mcWidth(s, size, weight == BOLD || weight == LOGO) + spacing * Math.max(0, s.length() - 1);
         return of(size, weight).w(s) + spacing * Math.max(0, s.length() - 1);
     }
@@ -139,12 +233,15 @@ public final class Fnt {
 
     /** Full control: weight, extra letter spacing and a left-to-right colour gradient. */
     public static void draw(String s, float x, float y, int size, int weight, float spacing, int left, int right) {
+        s = Ko.ui(s);
+        if (!minecraft && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) { if ((left >>> 24) > 3) lineDraw(l, x, y, left); return; } }
         if (minecraft || !plain(s)) mcDraw(s, x, y, size, left, weight == BOLD || weight == LOGO, spacing);
         else of(size, weight).d(s, x, y, spacing, left, right);
     }
 
     /** Cuts the string with "..." so it fits into maxW. */
     public static String fit(String s, int size, float maxW) {
+        s = Ko.ui(s);
         if (width(s, size) <= maxW) return s;
         while (s.length() > 1 && width(s + "...", size) > maxW) s = s.substring(0, s.length() - 1);
         return s + "...";

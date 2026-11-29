@@ -196,7 +196,7 @@ public class StatsOverlay extends HudModule {
                 for (String n : a) if (NAME.matcher(n).matches() && o.pins.size() < 12) { o.pins.put(n.toLowerCase(), n); added.add(n); }
                 say = added.isEmpty() ? "\u00a7cThat is not a player name." : "\u00a77Showing \u00a7f" + added + "\u00a77 on the overlay. \u00a78/nstats clear\u00a77 removes them.";
             }
-            s.addChatMessage(new ChatComponentText("\u00a78[\u00a7bNoctua\u00a78] " + say));
+            s.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] " + say)));
         }
     }
 
@@ -206,7 +206,7 @@ public class StatsOverlay extends HudModule {
         if (++ticks % 10 != 0) return;
         if (!toldMonthly && !StatsService.monthlyProblem.isEmpty() && (cMfkdr.on() || cMbblr.on())) {
             toldMonthly = true;
-            mc.thePlayer.addChatMessage(new ChatComponentText("\u00a78[\u00a7bNoctua\u00a78] \u00a77Monthly FKDR is unavailable: \u00a7f" + StatsService.monthlyProblem));
+            mc.thePlayer.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] \u00a77Monthly FKDR is unavailable: \u00a7f" + StatsService.monthlyProblem)));
         }
         boolean hypixel = Util.onHypixel();
         if (hypixel) {
@@ -350,7 +350,7 @@ public class StatsOverlay extends HudModule {
         if (why == null) { if (e.state == StatsService.OK) warned.add(e.id); return; }
         warned.add(e.id);
         String who = r.name + (e.realName != null ? " §7(" + e.realName + ")" : "");
-        mc.thePlayer.addChatMessage(new ChatComponentText("§8[§bNoctua§8] §cThreat: §f" + who + " §8- " + why));
+        mc.thePlayer.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("§8[§bNoctua§8] §cThreat: §f" + who + " §8- " + why)));
         mc.thePlayer.playSound("note.pling", 0.7f, 1.6f);
     }
 

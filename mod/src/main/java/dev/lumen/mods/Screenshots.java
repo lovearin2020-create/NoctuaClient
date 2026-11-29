@@ -28,7 +28,7 @@ public class Screenshots extends Module {
     private static IChatComponent button(String label, EnumChatFormatting color, ClickEvent click, String hover) {
         ChatComponentText t = new ChatComponentText(" [" + label + "]");
         t.getChatStyle().setColor(color).setChatClickEvent(click)
-                .setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ChatComponentText(hover)));
+                .setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ChatComponentText(dev.lumen.core.Ko.ui(hover))));
         return t;
     }
 
@@ -54,7 +54,7 @@ public class Screenshots extends Module {
     }
 
     static void say(String s) {
-        if (mc.thePlayer != null) mc.thePlayer.addChatMessage(new ChatComponentText("§7[Noctua] " + s));
+        if (mc.thePlayer != null) mc.thePlayer.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("§7[Noctua] " + s)));
     }
 
     static void copy(final File f) {

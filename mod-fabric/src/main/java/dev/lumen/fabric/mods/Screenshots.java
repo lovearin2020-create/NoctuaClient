@@ -33,7 +33,7 @@ public class Screenshots extends Module {
             String name = arg instanceof Component c ? c.getString() : String.valueOf(arg);
             if (!name.matches("[\\w.\\-]+\\.png")) return original;
             File f = new File(dir(), name).getAbsoluteFile();
-            MutableComponent out = Component.literal("Screenshot saved");
+            MutableComponent out = Component.literal(dev.lumen.fabric.core.Ko.ui("Screenshot saved"));
             out.append(button("Open", ChatFormatting.GREEN, new ClickEvent.OpenFile(f), "Open " + name));
             out.append(button("Copy Path", ChatFormatting.AQUA, new ClickEvent.CopyToClipboard(f.getPath()), "Copy the file path"));
             out.append(button("Delete", ChatFormatting.RED, new ClickEvent.RunCommand("/" + COMMAND + " delete " + name), "Delete this screenshot"));
@@ -50,6 +50,6 @@ public class Screenshots extends Module {
         if (a.length != 3 || !a[1].equals("delete") || !a[2].matches("[\\w.\\-]+\\.png")) return;
         File f = new File(dir(), a[2]);
         String msg = !f.isFile() ? "That screenshot no longer exists." : f.delete() ? "Deleted " + a[2] + "." : "Could not delete " + a[2] + ".";
-        mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Noctua] " + msg).withStyle(ChatFormatting.GRAY));
+        mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Noctua] " + dev.lumen.fabric.core.Ko.ui(msg)).withStyle(ChatFormatting.GRAY));
     }
 }

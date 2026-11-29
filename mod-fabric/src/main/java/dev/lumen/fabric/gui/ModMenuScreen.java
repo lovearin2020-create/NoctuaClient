@@ -191,6 +191,7 @@ public class ModMenuScreen extends Screen {
 
     /** Breaks a description into at most {@code lines} lines that fit the width. */
     private static List<String> wrap(String text, float size, float w, int lines) {
+        text = dev.lumen.fabric.core.Ko.ui(text);
         List<String> out = new ArrayList<>();
         String cur = "";
         for (String word : text.split(" ")) {

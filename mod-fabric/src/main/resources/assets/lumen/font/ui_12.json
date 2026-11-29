@@ -1,1 +1,1 @@
-{"providers": [{"type": "ttf", "file": "lumen:poppins-medium.ttf", "shift": [0.0, 0.0], "size": 9.0, "oversample": 4.28}, {"type": "reference", "id": "minecraft:default"}]}
+{"providers": [{"type": "ttf", "file": "lumen:poppins-medium.ttf", "shift": [0.0, 0.0], "size": 9.0, "oversample": 4.28}, {"type": "ttf", "file": "lumen:noctua-kr.ttf", "shift": [0.0, 0.0], "size": 9.0, "oversample": 4.28}, {"type": "reference", "id": "minecraft:default"}]}

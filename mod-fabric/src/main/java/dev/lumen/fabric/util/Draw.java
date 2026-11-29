@@ -144,10 +144,11 @@ public final class Draw {
     /** True when the smooth font is available (mod resources are loaded by a resource loader, e.g. the one bundled with Sodium). */
     public static boolean smoothAvailable() { styles(); return regularAt != null; }
 
-    public static float uiWidth(String s, float size, boolean b) { return mc.font.width(comp(s, b, size)) * k(size); }
+    public static float uiWidth(String s, float size, boolean b) { s = dev.lumen.fabric.core.Ko.ui(s); return mc.font.width(comp(s, b, size)) * k(size); }
     public static float uiWidth(String s, float size) { return uiWidth(s, size, false); }
 
     public static void ui(String s, float x, float y, float size, int color, boolean b) {
+        s = dev.lumen.fabric.core.Ko.ui(s);
         if ((color >>> 24) < 8 || s.isEmpty()) return;
         float k = k(size);
         push(x, y + (size - 9f * k) * 0.5f, k);
@@ -169,6 +170,7 @@ public final class Draw {
     }
 
     public static String fit(String s, float size, float maxW) {
+        s = dev.lumen.fabric.core.Ko.ui(s);
         if (uiWidth(s, size) <= maxW) return s;
         while (s.length() > 1 && uiWidth(s + "...", size) > maxW) s = s.substring(0, s.length() - 1);
         return s + "...";

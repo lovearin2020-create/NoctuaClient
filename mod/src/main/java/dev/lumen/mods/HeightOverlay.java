@@ -87,8 +87,8 @@ public class HeightOverlay extends Module {
         limit = attemptY;
         if (!UNKNOWN.equals(map)) { learned().put(map, limit); save(); }
         if (announce.on() && mc.thePlayer != null) {
-            mc.thePlayer.addChatMessage(new ChatComponentText("§9[Noctua] §7Build limit" + (UNKNOWN.equals(map) ? "" : " on §f" + map + "§7") + " is Y §f" + limit
-                    + "§7. The top layer is darkened from now on."));
+            mc.thePlayer.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("§9[Noctua] §7Build limit" + (UNKNOWN.equals(map) ? "" : " on §f" + map + "§7") + " is Y §f" + limit
+                    + "§7. The top layer is darkened from now on.")));
         }
         ticks = 0;
     }

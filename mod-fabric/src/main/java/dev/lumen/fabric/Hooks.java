@@ -285,7 +285,7 @@ public final class Hooks {
             String s = ((dev.lumen.fabric.util.ChatAccess) mc.gui.hud.getChat()).lumen$messageAt(x, y, screenHeight);
             if (s == null) return false;
             mc.keyboardHandler.setClipboard(ChatTweaks.stripCounter(dev.lumen.fabric.util.Servers.strip(s)));
-            mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Copied chat message"), false);
+            mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(dev.lumen.fabric.core.Ko.ui("Copied chat message")), false);
             return true;
         } catch (Throwable e) { return false; }
     }
