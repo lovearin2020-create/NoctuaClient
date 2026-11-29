@@ -273,7 +273,7 @@ public class ModMenuScreen extends GuiScreen {
                     clip(x0 - 2, top, w + 4, viewH);
                 }
             }
-            List<String> desc = wrap(m.description, 6, cw - 14, 2);
+            List<String> desc = wrap(dev.lumen.core.Ko.of(m.description), 6, cw - 14, 2);
             for (int k = 0; k < desc.size(); k++) Fnt.draw(desc.get(k), cx + 7, cy + 18.5f + k * 8, 6, MUTED);
             toggle(cx + cw - 25, cy + 6, anim(m.name + "#on", m.isEnabled() ? 1 : 0));
         }
@@ -389,7 +389,7 @@ public class ModMenuScreen extends GuiScreen {
         }
         Fnt.drawB(Fnt.fit(open.name, 11, w - 26), x0, y0 + 1, 11, TEXT);
         toggle(x0 + w - 18, y0 + 3, anim(open.name + "#on", open.isEnabled() ? 1 : 0));
-        List<String> desc = wrap(open.description, 6, w, 2);
+        List<String> desc = wrap(dev.lumen.core.Ko.of(open.description), 6, w, 2);
         for (int k = 0; k < desc.size(); k++) Fnt.draw(desc.get(k), x0, y0 + 18 + k * 8, 6, MUTED);
         R.rect(x0, y0 + 39, w, 1, R.alpha(R.ACCENT, 0.75f));
 

@@ -265,7 +265,7 @@ public class ModMenuScreen extends Screen {
                     Draw.scissor(x0 - 2, top, w + 4, viewH);
                 }
             }
-            List<String> desc = wrap(m.description, 6, cw - 14, 2);
+            List<String> desc = wrap(dev.lumen.fabric.core.Ko.of(m.description), 6, cw - 14, 2);
             for (int k = 0; k < desc.size(); k++) Draw.ui(desc.get(k), cx + 7, u(cy + 18.5f + k * 8, 6), 6, MUTED);
             toggle(cx + cw - 25, cy + 6, anim(m.name + "#on", m.isEnabled() ? 1 : 0));
         }
@@ -374,7 +374,7 @@ public class ModMenuScreen extends Screen {
         }
         Draw.uiB(Draw.fit(open.name, 11, w - 30), x0, u(y0 + 1, 11), 11, TEXT);
         toggle(x0 + w - 18, y0 + 3, anim(open.name + "#on", open.isEnabled() ? 1 : 0));
-        List<String> desc = wrap(open.description, 6, w, 2);
+        List<String> desc = wrap(dev.lumen.fabric.core.Ko.of(open.description), 6, w, 2);
         for (int k = 0; k < desc.size(); k++) Draw.ui(desc.get(k), x0, u(y0 + 18 + k * 8, 6), 6, MUTED);
         Draw.rect(x0, y0 + 39, w, 1, Draw.alpha(Draw.ACCENT, 0.75f));
 

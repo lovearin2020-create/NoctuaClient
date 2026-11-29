@@ -18,13 +18,15 @@ public final class Client {
     public static final Setting.Mode font = new Setting.Mode("Font", "Smooth", "Smooth", "Minecraft");
     public static final Setting.Bool nameIcon = new Setting.Bool("Noctua Icon Next To Names", true);
     public static final Setting.Bool autoUpdate = new Setting.Bool("Auto Update", true);
+    /** The language of the descriptions. Names of mods and settings are English in both. */
+    public static final Setting.Mode language = new Setting.Mode("Language", "English", "English", "\ud55c\uad6d\uc5b4");
     public static final Setting.Key keyMenu = new Setting.Key("Key: Open This Menu", "RSHIFT");
     public static final Setting.Key keyZoom = new Setting.Key("Key: Zoom (hold)", "C");
     public static final Setting.Key keyQuickPlay = new Setting.Key("Key: Quick Play", "G");
     public static final Setting.Key keyKorean = new Setting.Key("Key: Korean / English", "RALT");
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, keyMenu, keyZoom, keyQuickPlay, keyKorean);
-    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, keyMenu, keyZoom, keyQuickPlay, keyKorean};
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean);
+    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean};
 
     private Client() {}
 
@@ -56,7 +58,7 @@ public final class Client {
     }
 
     private static String key(Setting s) {
-        return s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
+        return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
                 : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : "keyKorean";
     }
 }

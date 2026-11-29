@@ -1,1 +1,1 @@
-{ "providers": [ { "type": "ttf", "file": "lumen:poppins-semibold.ttf", "shift": [0.0, 0.0], "size": 9.0, "oversample": 6.51 } ] }
+{"providers": [{"type": "ttf", "file": "lumen:poppins-semibold.ttf", "shift": [0.0, 0.0], "size": 9.0, "oversample": 6.51}, {"type": "reference", "id": "minecraft:default"}]}
