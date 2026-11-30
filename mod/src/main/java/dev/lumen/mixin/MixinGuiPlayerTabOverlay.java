@@ -24,6 +24,15 @@ public abstract class MixinGuiPlayerTabOverlay {
         if (Hooks.tabPing(columnWidth, x, y, info)) ci.cancel();
     }
 
+    /** Stats Overlay's own tab list, with stats beside each name, when it is switched on and a Bed Wars game is running. */
+    @Inject(method = "renderPlayerlist", at = @At("HEAD"), cancellable = true)
+    private void lumen$stats(int width, Scoreboard scoreboard, ScoreObjective objective, CallbackInfo ci) {
+        if (Hooks.tabStats(width, scoreboard, objective, header, footer)) ci.cancel();
+    }
+
+    @org.spongepowered.asm.mixin.injection.Redirect(method = "renderPlayerlist", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiPlayerTabOverlay;drawRect(IIIII)V"))
+    private void lumen$rect(int l, int t, int r, int b, int color) { Hooks.tabRect(l, t, r, b, color); }
+
     @Inject(method = "renderPlayerlist", at = @At("HEAD"))
     private void lumen$hide(int width, Scoreboard scoreboard, ScoreObjective objective, CallbackInfo ci) {
         lumen$header = header; lumen$footer = footer; lumen$hidden = true;

@@ -12,6 +12,7 @@ import dev.lumen.stats.StatsService.Entry;
 import dev.lumen.util.Fnt;
 import dev.lumen.util.R;
 import dev.lumen.util.Util;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
@@ -62,6 +63,7 @@ public class StatsOverlay extends HudModule {
     private final Setting.Bool keep = bool("Keep Until Final Death", true);
     private final Setting.Bool showParty = bool("Show Party", true);
     private final Setting.Bool groupTeams = bool("Group Teams", true);
+    private final Setting.Bool tabStats = bool("Stats In Tab List", false);
     private final Setting.Bool showMentions = bool("Show Mentions", true);
     private final Setting.Num mentionTime = num("Mention Time (s)", 60, 10, 300, 10);
     private final Setting.Bool cFkdr = bool("Column: FKDR", true), cWlr = bool("Column: WLR", true), cBblr = bool("Column: BBLR", true),
@@ -398,8 +400,86 @@ public class StatsOverlay extends HudModule {
     protected boolean showing(boolean editing) {
         if (editing) return true;
         if (rows.isEmpty()) return false;
+        if (tabStats.on() && bedwars && mc.gameSettings.keyBindPlayerList.isKeyDown()) return false; // the tab list is showing them
         if (show.is("Tab Held")) return mc.gameSettings.keyBindPlayerList.isKeyDown();
         if (show.is("Before Game Only")) return pregame || !bedwars;
+        return true;
+    }
+
+    // ---- the stats inside the tab list ----
+
+    /**
+     * Draws the tab list with a column for stars, FKDR and winstreak beside every name (and the server's own number,
+     * such as health, at the end). Returns false when it is not our turn, and the game draws its usual list.
+     */
+    public static boolean drawTab(int width, net.minecraft.scoreboard.Scoreboard sb, net.minecraft.scoreboard.ScoreObjective objective,
+                                  net.minecraft.util.IChatComponent header, net.minecraft.util.IChatComponent footer) {
+        StatsOverlay o = instance;
+        if (o == null || !o.isEnabled() || !o.tabStats.on() || !o.bedwars || mc.thePlayer == null || mc.getNetHandler() == null) return false;
+        List<NetworkPlayerInfo> list = new ArrayList<NetworkPlayerInfo>(mc.getNetHandler().getPlayerInfoMap());
+        if (list.isEmpty() || list.size() > 24) return false; // a lobby full of people keeps the game's own columns
+        java.util.Collections.sort(list, new java.util.Comparator<NetworkPlayerInfo>() { public int compare(NetworkPlayerInfo a, NetworkPlayerInfo b) {
+            boolean sa = a.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR, sb2 = b.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR;
+            if (sa != sb2) return sa ? 1 : -1;
+            String ta = a.getPlayerTeam() == null ? "" : a.getPlayerTeam().getRegisteredName(), tb = b.getPlayerTeam() == null ? "" : b.getPlayerTeam().getRegisteredName();
+            int c = ta.compareTo(tb);
+            return c != 0 ? c : a.getGameProfile().getName().compareTo(b.getGameProfile().getName());
+        } });
+        net.minecraft.client.gui.FontRenderer f = mc.fontRendererObj;
+        int n = list.size();
+        String[] star = new String[n], name = new String[n], fk = new String[n], ws = new String[n], hp = new String[n], tag = new String[n];
+        int[] starC = new int[n], fkC = new int[n], wsC = new int[n], tagC = new int[n];
+        int starW = f.getStringWidth("Stars"), nameW = f.getStringWidth("Name"), fkW = f.getStringWidth("FKDR"), wsW = f.getStringWidth("WS"), hpW = objective == null ? 0 : f.getStringWidth("HP");
+        for (int i = 0; i < n; i++) {
+            NetworkPlayerInfo info = list.get(i);
+            GameProfile gp = info.getGameProfile();
+            name[i] = info.getDisplayName() != null ? info.getDisplayName().getFormattedText() : net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), gp.getName());
+            Entry e = gp.getId() == null ? null : lookup(gp.getId(), gp.getName());
+            boolean nick = gp.getId() != null && (gp.getId().version() == 1 || (e != null && e.state == StatsService.NICKED));
+            star[i] = "-"; starC[i] = 0xFF8089A0; fk[i] = "-"; fkC[i] = 0xFF8089A0; ws[i] = "-"; wsC[i] = 0xFF8089A0; tag[i] = "";
+            if (nick) { star[i] = "[NICK]"; starC[i] = 0xFFB07BFF; }
+            else if (e != null && e.state == StatsService.OK) {
+                star[i] = "[" + e.star + "\u272b]"; starC[i] = starColor(e.star);
+                fk[i] = String.format("%.2f", e.fkdr); fkC[i] = ratioColor(e.fkdr, 1);
+                ws[i] = e.winstreak < 0 ? "?" : (e.winstreakGuess ? "~" : "") + e.winstreak; wsC[i] = e.winstreak >= 10 ? 0xFFFF5A5A : e.winstreak >= 4 ? 0xFFFFD75E : 0xFFAAB2C5;
+            }
+            if (e != null && !e.tag.isEmpty()) { tag[i] = " [" + tagLabel(e.tag) + "]"; tagC[i] = tagColor(e.tag); }
+            if (objective != null) hp[i] = String.valueOf(sb.getValueFromObjective(gp.getName(), objective).getScorePoints());
+            starW = Math.max(starW, f.getStringWidth(star[i])); nameW = Math.max(nameW, f.getStringWidth(name[i]) + f.getStringWidth(tag[i]));
+            fkW = Math.max(fkW, f.getStringWidth(fk[i])); wsW = Math.max(wsW, f.getStringWidth(ws[i])); if (objective != null) hpW = Math.max(hpW, f.getStringWidth(hp[i]));
+        }
+        List<String> top = header == null ? new ArrayList<String>() : f.listFormattedStringToWidth(header.getFormattedText(), width - 50);
+        List<String> bottom = footer == null ? new ArrayList<String>() : f.listFormattedStringToWidth(footer.getFormattedText(), width - 50);
+        int gap = 8, w = 3 + starW + 4 + 9 + nameW + gap + fkW + gap + wsW + (objective == null ? 0 : gap + hpW) + 3;
+        for (String s : top) w = Math.max(w, f.getStringWidth(s) + 6);
+        for (String s : bottom) w = Math.max(w, f.getStringWidth(s) + 6);
+        int x0 = width / 2 - w / 2, y = 10, h = top.size() * 9 + 10 + n * 9 + (bottom.isEmpty() ? 0 : 1 + bottom.size() * 9) + 2;
+        if (dev.lumen.Hooks.tabBlur()) dev.lumen.util.R.blur(x0 - 1, y - 1, w + 2, h, dev.lumen.Hooks.tabBlurStrength());
+        net.minecraft.client.gui.Gui.drawRect(x0 - 1, y - 1, x0 + w + 1, y - 1 + h, 0x80000000);
+        for (String s : top) { f.drawStringWithShadow(s, width / 2 - f.getStringWidth(s) / 2, y, 0xFFFFFFFF); y += 9; }
+        int xs = x0 + 3 + starW, xn = xs + 4, xf = xn + 9 + nameW + gap + fkW, xw = xf + gap + wsW, xh = xw + gap + hpW;
+        f.drawStringWithShadow("Stars", xs - f.getStringWidth("Stars"), y, 0xFFFFFFFF); f.drawStringWithShadow("Name", xn + 9, y, 0xFFFFFFFF);
+        f.drawStringWithShadow("FKDR", xf - f.getStringWidth("FKDR"), y, 0xFFFFFFFF); f.drawStringWithShadow("WS", xw - f.getStringWidth("WS"), y, 0xFFFFFFFF);
+        if (objective != null) f.drawStringWithShadow("HP", xh - f.getStringWidth("HP"), y, 0xFFFFFFFF);
+        y += 10;
+        for (int i = 0; i < n; i++) {
+            NetworkPlayerInfo info = list.get(i);
+            net.minecraft.client.gui.Gui.drawRect(x0, y, x0 + w, y + 8, 0x20FFFFFF);
+            GlStateManager.color(1f, 1f, 1f, 1f); GlStateManager.enableAlpha(); GlStateManager.enableBlend();
+            f.drawStringWithShadow(star[i], xs - f.getStringWidth(star[i]), y, starC[i]);
+            mc.getTextureManager().bindTexture(info.getLocationSkin());
+            GlStateManager.color(1f, 1f, 1f, 1f);
+            net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(xn, y, 8f, 8f, 8, 8, 8, 8, 64f, 64f);
+            net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(xn, y, 40f, 8f, 8, 8, 8, 8, 64f, 64f);
+            f.drawStringWithShadow(name[i], xn + 9, y, info.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR ? 0x90FFFFFF : 0xFFFFFFFF);
+            if (!tag[i].isEmpty()) f.drawStringWithShadow(tag[i], xn + 9 + f.getStringWidth(name[i]), y, tagC[i]);
+            f.drawStringWithShadow(fk[i], xf - f.getStringWidth(fk[i]), y, fkC[i]);
+            f.drawStringWithShadow(ws[i], xw - f.getStringWidth(ws[i]), y, wsC[i]);
+            if (objective != null) f.drawStringWithShadow(hp[i], xh - f.getStringWidth(hp[i]), y, 0xFF55FF55);
+            y += 9;
+        }
+        if (!bottom.isEmpty()) { y += 1; for (String s : bottom) { f.drawStringWithShadow(s, width / 2 - f.getStringWidth(s) / 2, y, 0xFFFFFFFF); y += 9; } }
+        GlStateManager.color(1f, 1f, 1f, 1f);
         return true;
     }
 

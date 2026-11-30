@@ -81,6 +81,16 @@ public final class Hooks {
 
     public static boolean tabPing(int w, int x, int y, net.minecraft.client.network.NetworkPlayerInfo info) { return on(TabEditor.INSTANCE) && TabEditor.INSTANCE.drawPing(w, x, y, info); }
     public static boolean tabHideHeader() { return on(TabEditor.INSTANCE) && TabEditor.INSTANCE.hideHeader.on(); }
+    public static boolean tabBlur() { return on(TabEditor.INSTANCE) && TabEditor.INSTANCE.blur.on(); }
+    public static float tabBlurStrength() { return TabEditor.INSTANCE == null ? 6f : TabEditor.INSTANCE.blurStrength.f(); }
+    /** The game's own tab list paints its panels with this; the large ones get the picture behind them blurred first. */
+    public static void tabRect(int l, int t, int r, int b, int color) {
+        if (b - t > 9 && tabBlur()) dev.lumen.util.R.blur(l, t, r - l, b - t, tabBlurStrength());
+        net.minecraft.client.gui.Gui.drawRect(l, t, r, b, color);
+    }
+    public static boolean tabStats(int width, net.minecraft.scoreboard.Scoreboard sb, net.minecraft.scoreboard.ScoreObjective o, net.minecraft.util.IChatComponent header, net.minecraft.util.IChatComponent footer) {
+        try { return dev.lumen.mods.StatsOverlay.drawTab(width, sb, o, tabHideHeader() ? null : header, tabHideFooter() ? null : footer); } catch (Throwable t) { return false; }
+    }
     public static boolean tabHideFooter() { return on(TabEditor.INSTANCE) && TabEditor.INSTANCE.hideFooter.on(); }
 
     public static boolean hideTitles() { return on(Titles.INSTANCE) && Titles.INSTANCE.hide.on(); }

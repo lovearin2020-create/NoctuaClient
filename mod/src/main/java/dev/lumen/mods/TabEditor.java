@@ -11,9 +11,11 @@ public class TabEditor extends Module {
     private final Setting.Bool numbers = bool("Ping As Numbers", true);
     public final Setting.Bool hideHeader = bool("Hide Header", false);
     public final Setting.Bool hideFooter = bool("Hide Footer", false);
+    public final Setting.Bool blur = bool("Blur Background", true);
+    public final Setting.Num blurStrength = num("Blur Strength", 6, 2, 12, 1);
 
     public TabEditor() {
-        super("Tab Editor", "Ping numbers and cleaner tab list.", Category.HUD);
+        super("Tab Editor", "Ping numbers, a blurred background and a cleaner tab list.", Category.HUD);
         INSTANCE = this;
     }
 

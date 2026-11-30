@@ -29,6 +29,61 @@ public final class R {
         GlStateManager.color(1, 1, 1, 1);
     }
 
+    // ---- blur of what is already on screen, inside a rectangle ----
+    private static int blurTex = -1, blurW, blurH;
+
+    /**
+     * Blurs the picture drawn so far inside a rectangle (in the HUD's own coordinates, with no extra scaling in force).
+     * The area is copied into a texture, shrunk through its mipmaps and laid back over itself from several slightly
+     * shifted positions; no shader is needed, so it works with every graphics setting.
+     */
+    public static void blur(float x, float y, float w, float h, float strength) {
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+            int sf = new net.minecraft.client.gui.ScaledResolution(mc).getScaleFactor();
+            int px = Math.max(0, Math.round(x * sf)), py = Math.max(0, mc.displayHeight - Math.round((y + h) * sf));
+            int pw = Math.min(mc.displayWidth - px, Math.round(w * sf)), ph = Math.min(mc.displayHeight - py, Math.round(h * sf));
+            if (pw < 4 || ph < 4 || strength <= 0) return;
+            if (blurTex == -1) blurTex = GL11.glGenTextures();
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(blurTex);
+            boolean mip = org.lwjgl.opengl.GLContext.getCapabilities().OpenGL30;
+            if (pw != blurW || ph != blurH) {
+                GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGB, pw, ph, 0, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, (java.nio.ByteBuffer) null);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, mip ? GL11.GL_LINEAR_MIPMAP_LINEAR : GL11.GL_LINEAR);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE);
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE);
+                blurW = pw; blurH = ph;
+            }
+            GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, px, py, pw, ph);
+            float radius = strength * sf; // in screen pixels
+            if (mip) {
+                org.lwjgl.opengl.GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+                GL11.glTexParameterf(GL11.GL_TEXTURE_2D, org.lwjgl.opengl.GL14.GL_TEXTURE_LOD_BIAS, (float) Math.max(0, Math.log(radius / 1.6f) / Math.log(2)));
+            }
+            GlStateManager.enableBlend();
+            GlStateManager.disableAlpha();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            float qx = px / (float) sf, qy = (mc.displayHeight - py - ph) / (float) sf, qw = pw / (float) sf, qh = ph / (float) sf;
+            int taps = 13;
+            for (int i = 0; i < taps; i++) { // the first lies exactly on the picture; the rest average in around it
+                double a = i * 2.399963, r = i == 0 ? 0 : radius * Math.sqrt(i / (double) (taps - 1));
+                float du = (float) (Math.cos(a) * r / pw), dv = (float) (Math.sin(a) * r / ph);
+                GL11.glColor4f(1f, 1f, 1f, 1f / (i + 1));
+                GL11.glBegin(GL11.GL_QUADS);
+                GL11.glTexCoord2f(du, 1 + dv); GL11.glVertex2f(qx, qy);
+                GL11.glTexCoord2f(du, dv); GL11.glVertex2f(qx, qy + qh);
+                GL11.glTexCoord2f(1 + du, dv); GL11.glVertex2f(qx + qw, qy + qh);
+                GL11.glTexCoord2f(1 + du, 1 + dv); GL11.glVertex2f(qx + qw, qy);
+                GL11.glEnd();
+            }
+            GlStateManager.enableAlpha();
+            GlStateManager.resetColor();
+            GlStateManager.color(1f, 1f, 1f, 1f);
+        } catch (Throwable ignored) {}
+    }
+
     public static void rect(float x, float y, float w, float h, int color) {
         begin(color);
         GL11.glBegin(GL11.GL_QUADS);
