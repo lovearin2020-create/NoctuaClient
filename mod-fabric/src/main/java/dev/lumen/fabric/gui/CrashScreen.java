@@ -47,7 +47,7 @@ public class CrashScreen extends Screen {
     private void button(int mx, int my, float x, float y, String label, boolean primary) {
         boolean h = Draw.in(mx, my, x, y, 120, 22);
         Draw.roundRect(x, y, 120, 22, 6, primary ? (h ? 0xFF6AA0FF : Draw.ACCENT) : (h ? 0xFF303644 : 0xFF262B36));
-        Draw.uiCenter(label, x + 60, y + 6.5f, 9, 0xFFFFFFFF);
+        Draw.uiCenter(label, x + 60, y + 7.6f, 9, 0xFFFFFFFF);
     }
 
     @Override

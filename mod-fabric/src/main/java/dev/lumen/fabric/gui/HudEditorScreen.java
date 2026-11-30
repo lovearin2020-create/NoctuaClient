@@ -72,7 +72,7 @@ public class HudEditorScreen extends Screen {
 
         boolean bh = Draw.in(mx, my, width / 2f - 40, height / 2f - 11, 80, 22);
         Draw.roundBorder(width / 2f - 40, height / 2f - 11, 80, 22, 6, bh ? 0xFF283041 : 0xFF101216, bh ? Draw.ACCENT : 0xFF2B313D);
-        Draw.uiCenterB("MODS", width / 2f, height / 2f - 5, 10, 0xFFFFFFFF);
+        Draw.uiCenterB("MODS", width / 2f, height / 2f - 3.8f, 10, 0xFFFFFFFF);
 
         String hint = "Drag to move   |   Scroll to resize   |   Right-click to reset size   |   ESC to save";
         float hw = Draw.uiWidth(hint, 8) + 16;

@@ -212,6 +212,13 @@ public final class Fnt {
         GlStateManager.color(1, 1, 1, 1);
     }
 
+    /**
+     * Every caller places text as a box "size" tall and centres that box. The letters themselves sit lower in it than
+     * its middle (the font keeps room above for accents), so labels looked low in their buttons. The text is raised by
+     * this share of its size, which puts the middle of the capitals on the middle of the box.
+     */
+    private static final float RISE = Float.parseFloat(System.getProperty("lumen.font.rise", "0.22"));
+
     public static float width(String s, int size) { return width(s, size, REGULAR, 0); }
     public static float widthB(String s, int size) { return width(s, size, BOLD, 0); }
     public static float width(String s, int size, int weight, float spacing) {
@@ -234,6 +241,7 @@ public final class Fnt {
     /** Full control: weight, extra letter spacing and a left-to-right colour gradient. */
     public static void draw(String s, float x, float y, int size, int weight, float spacing, int left, int right) {
         s = Ko.ui(s);
+        if (!minecraft) y -= size * RISE;
         if (!minecraft && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) { if ((left >>> 24) > 3) lineDraw(l, x, y, left); return; } }
         if (minecraft || !plain(s)) mcDraw(s, x, y, size, left, weight == BOLD || weight == LOGO, spacing);
         else of(size, weight).d(s, x, y, spacing, left, right);

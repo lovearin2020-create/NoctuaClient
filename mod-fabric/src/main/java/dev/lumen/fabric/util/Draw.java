@@ -162,6 +162,7 @@ public final class Draw {
 
     /** Bold, letter-spaced, centred text (button labels). */
     public static void track(String s, float cx, float y, float size, float spacing, int color) {
+        s = dev.lumen.fabric.core.Ko.ui(s);
         float total = -spacing;
         float[] w = new float[s.length()];
         for (int i = 0; i < s.length(); i++) { w[i] = uiWidth(String.valueOf(s.charAt(i)), size, true); total += w[i] + spacing; }

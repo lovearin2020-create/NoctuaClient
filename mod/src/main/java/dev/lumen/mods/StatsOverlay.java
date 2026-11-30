@@ -467,13 +467,13 @@ public class StatsOverlay extends HudModule {
             // the chips sit on the middle of the row's capitals, and their letters on the middle of the chip
             if (chips.size() == 1) {
                 R.roundRect(5, y + 1.25f, 31, 8, 4, tints.get(0));
-                Fnt.centerB(chips.get(0), 20.5f, y + 1.6f, 5, 0xFFFFFFFF);
+                Fnt.centerB(chips.get(0), 20.5f, y + 2.8f, 5, 0xFFFFFFFF);
             } else if (chips.size() > 1) {
                 int n = Math.min(chips.size(), 5);
                 float cw = Math.min(8, (31 - (n - 1)) / (float) n), cx0 = 5;
                 for (int k = 0; k < n; k++) {
                     R.roundRect(cx0, y + 1.25f, cw, 8, Math.min(4, cw / 2f), tints.get(k));
-                    Fnt.centerB(chips.get(k).substring(0, 1), cx0 + cw / 2f, y + 1.6f, 5, 0xFFFFFFFF);
+                    Fnt.centerB(chips.get(k).substring(0, 1), cx0 + cw / 2f, y + 2.8f, 5, 0xFFFFFFFF);
                     cx0 += cw + 1;
                 }
             }

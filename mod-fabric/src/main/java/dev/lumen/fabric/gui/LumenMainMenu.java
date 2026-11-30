@@ -73,6 +73,7 @@ public class LumenMainMenu extends Screen {
     }
 
     private void spaced(String s, float x, float y, float size, float gap, int color) {
+        s = dev.lumen.fabric.core.Ko.ui(s);
         for (int i = 0; i < s.length(); i++) { String c = s.substring(i, i + 1); Draw.uiB(c, x, y, size, color); x += Draw.uiWidth(c, size, true) + gap; }
     }
 

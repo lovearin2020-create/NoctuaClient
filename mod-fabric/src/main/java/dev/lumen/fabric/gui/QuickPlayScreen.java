@@ -29,14 +29,14 @@ public class QuickPlayScreen extends Screen {
             float ty = y + 34 + i * 24;
             boolean h = Draw.in(mx, my, x + 8, ty, 80, 20);
             Draw.roundRect(x + 8, ty, 80, 20, 5, i == tab ? Draw.ACCENT : h ? 0xFF303644 : 0xFF222630);
-            Draw.ui(QuickPlay.GAMES[i][0], x + 16, ty + 5.5f, 9, 0xFFFFFFFF);
+            Draw.ui(QuickPlay.GAMES[i][0], x + 16, ty + 6.6f, 9, 0xFFFFFFFF);
         }
         String[] gm = QuickPlay.GAMES[tab];
         for (int i = 0; i * 2 + 1 < gm.length; i++) {
             float bx = x + 98 + (i % 2) * 98, by = y + 34 + (i / 2) * 22;
             boolean h = Draw.in(mx, my, bx, by, 94, 19);
             Draw.roundRect(bx, by, 94, 19, 5, h ? 0xFF3A4152 : 0xFF262B36);
-            Draw.uiCenter(gm[i * 2 + 1], bx + 47, by + 5, 9, 0xFFFFFFFF);
+            Draw.uiCenter(gm[i * 2 + 1], bx + 47, by + 6.1f, 9, 0xFFFFFFFF);
         }
     }
 

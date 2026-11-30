@@ -27,7 +27,8 @@ public class ModMenuScreen extends Screen {
     private static final int W = 600, H = 330, SIDE = 98, SETW = 190, CARD_H = 44, GAP = 11, ROW = 26, LINE = 20;
     private static final net.minecraft.resources.Identifier MOON = net.minecraft.resources.Identifier.fromNamespaceAndPath("lumen", "textures/title/moon.png");
     /** Where a line of letters goes so that it sits where the 1.8.9 menu puts it (there y is the top of the line box). */
-    private static float u(float y, float size) { return y + 0.3f * size; }
+    /** Where to start text that the layout places as a box "size" tall: the capitals end up in the middle of that box. */
+    private static float u(float y, float size) { return y + 0.12f * size; }
     private static final int TEXT = 0xFFF2F4F8, MUTED = 0xFF8891A5, GREEN = 0xFF2FBF71, OFF = 0xFF2B303B, RED = 0xFFB0344E;
     private static final int ESC = InputConstants.KEY_ESCAPE, ENTER = InputConstants.KEY_RETURN, BACKSPACE = InputConstants.KEY_BACKSPACE, KEY_V = InputConstants.KEY_V;
     private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT, RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
@@ -144,9 +145,10 @@ public class ModMenuScreen extends Screen {
     private static final int CAT_Y = 44, CAT_H = 20;
 
     private void spaced(String t, float x, float y, float size, float gap, int color, boolean bold) {
+        t = dev.lumen.fabric.core.Ko.ui(t);
         for (int i = 0; i < t.length(); i++) { String c = t.substring(i, i + 1); Draw.ui(c, x, y, size, color, bold); x += Draw.uiWidth(c, size, bold) + gap; }
     }
-    private float spacedW(String t, float size, float gap, boolean bold) { float w = 0; for (int i = 0; i < t.length(); i++) w += Draw.uiWidth(t.substring(i, i + 1), size, bold) + gap; return w - gap; }
+    private float spacedW(String t, float size, float gap, boolean bold) { t = dev.lumen.fabric.core.Ko.ui(t); float w = 0; for (int i = 0; i < t.length(); i++) w += Draw.uiWidth(t.substring(i, i + 1), size, bold) + gap; return w - gap; }
 
     private void drawSidebar(double mx, double my) {
         try {
@@ -302,19 +304,19 @@ public class ModMenuScreen extends Screen {
         boolean focus = editing == profileName;
         Draw.roundBorder(x0 + 8, ry + 3, 170, 16, 4, Theme.ctl, focus ? Draw.ACCENT : Theme.outline);
         String shown = profileName.value + (focus && System.currentTimeMillis() / 500 % 2 == 0 ? "|" : "");
-        if (shown.isEmpty()) Draw.ui("New profile name...", x0 + 14, ry + 7, 8, 0xFF8089A0); else Draw.ui(shown, x0 + 14, ry + 7, 8, TEXT);
+        if (shown.isEmpty()) Draw.ui("New profile name...", x0 + 14, ry + 8f, 8, 0xFF8089A0); else Draw.ui(shown, x0 + 14, ry + 8f, 8, TEXT);
         boolean sh = Draw.in(mx, my, x0 + w - 118, ry + 3, 110, 16);
         Draw.roundRect(x0 + w - 118, ry + 3, 110, 16, 4, sh ? 0xFF6AA0FF : Draw.ACCENT);
-        Draw.uiCenter("Save Current Settings", x0 + w - 63, ry + 7, 8, 0xFFFFFFFF);
-        if (!profileNote.isEmpty()) Draw.ui(profileNote, x0 + 186, ry + 7, 8, MUTED);
+        Draw.uiCenter("Save Current Settings", x0 + w - 63, ry + 8f, 8, 0xFFFFFFFF);
+        if (!profileNote.isEmpty()) Draw.ui(profileNote, x0 + 186, ry + 8f, 8, MUTED);
 
         float y = ry + ROW + 4;
         if (list.isEmpty()) Draw.uiCenter("No profiles yet. Type a name above and press Save.", x0 + w / 2f, y + 8, 9, MUTED);
         for (String name : list) {
             boolean active = name.equals(Config.activeProfile);
             if (active) Draw.roundBorder(x0, y, w, ROW - 4, 5, Theme.card, 0xFF24764D); else Draw.roundRect(x0, y, w, ROW - 4, 5, Theme.card);
-            Draw.ui(name, x0 + 10, y + 6.5f, 9, TEXT);
-            if (active) Draw.ui("ACTIVE", x0 + 16 + Draw.uiWidth(name, 9), y + 7.5f, 7, GREEN);
+            Draw.ui(name, x0 + 10, y + 7.6f, 9, TEXT);
+            if (active) Draw.ui("ACTIVE", x0 + 16 + Draw.uiWidth(name, 9), y + 8.4f, 7, GREEN);
             String[] labels = {"Load", "Overwrite", "Delete"};
             float bx = x0 + w - 8;
             for (int i = labels.length - 1; i >= 0; i--) {
@@ -322,7 +324,7 @@ public class ModMenuScreen extends Screen {
                 bx -= bw;
                 boolean hov = Draw.in(mx, my, bx, y + 3, bw, 16);
                 Draw.roundRect(bx, y + 3, bw, 16, 4, hov ? (i == 2 ? 0xFFE0526A : i == 0 ? Draw.ACCENT : Theme.ctlHover) : Theme.ctl);
-                Draw.uiCenter(labels[i], bx + bw / 2f, y + 7, 8, TEXT);
+                Draw.uiCenter(labels[i], bx + bw / 2f, y + 8f, 8, TEXT);
                 bx -= 4;
             }
             y += ROW;
