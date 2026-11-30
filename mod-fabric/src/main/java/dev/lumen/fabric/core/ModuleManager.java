@@ -16,7 +16,7 @@ public final class ModuleManager {
         add(new Fps(), true); add(new Cps(), true); add(new Keystrokes(), true); add(new Coordinates(), true);
         add(new ArmorStatus(), true); add(new PotionEffects(), true); add(new InventoryHud(), false); add(new Ping(), false);
         add(new Clock(), false); add(new ServerAddress(), false); add(new Speedometer(), false); add(new Memory(), false);
-        add(new Combo(), false); add(new Reach(), false); add(new PotCounter(), false); add(new ToggleSprint(), true);
+        add(new Combo(), false); add(new PlayerModel(), false); add(new Reach(), false); add(new PotCounter(), false); add(new ToggleSprint(), true);
         add(new ScoreboardMod(), false); add(new BossBarMod(), false);
         add(new Cooldowns(), false); add(new TargetHud(), false); add(new Vibrance(), false); add(new GameFont(), false);
         add(new ToggleSneak(), false); add(new ItemCounter(), false); add(new DirectionHud(), false);

@@ -125,7 +125,7 @@ public class LumenMainMenu extends GuiScreen {
             int tone = ready ? 0xFF2FBF71 : bad ? 0xFFE0A050 : R.ACCENT;
             R.roundRect(slide + 12, 360 - 62, PANEL - 26, 16, 5, R.alpha(tone, (uh ? 0.34f : 0.2f) * in));
             if (dev.lumen.update.Updater.state == dev.lumen.update.Updater.State.DOWNLOADING) R.roundRect(slide + 12, 360 - 62, (PANEL - 26) * Math.max(0.06f, dev.lumen.update.Updater.progress), 16, 5, R.alpha(tone, 0.3f * in));
-            Fnt.draw(Fnt.fit(up + (click ? "  -  click to update" : ""), 6, PANEL - 38), slide + 18, 360 - 62 + 5.6f - 6 * 0.31f, 6, R.alpha(TEXT, in));
+            Fnt.draw(Fnt.fit(up + (click ? "  -  click to update" : ""), 6, PANEL - 38), slide + 18, 360 - 62 + 5.6f - 6 * 0.09f, 6, R.alpha(TEXT, in));
         }
 
         quickPlay(mx, my, ease(450, 700));

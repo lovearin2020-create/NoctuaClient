@@ -156,6 +156,7 @@ public final class Ko {
         t("More vivid colours.", "색을 더 선명하게 만듭니다.");
         t("Hold the zoom key to zoom (set the key in Settings).", "줌 키를 누르고 있는 동안 확대합니다(키는 Settings에서 정합니다).");
 
+        t("Your own character on screen, as others see you: skin, items, name and health.", "내 캐릭터를 화면에 띄웁니다. 남이 보는 모습 그대로 스킨, 아이템, 이름, 체력이 보입니다.");
         // ---- the other sentences: hints, notices and messages ----
         t("Copied chat message", "채팅 메시지를 복사했습니다");
         t("Noctua recovered from a crash", "Noctua가 충돌에서 복구했습니다");

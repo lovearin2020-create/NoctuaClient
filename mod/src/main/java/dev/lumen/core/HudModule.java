@@ -37,9 +37,9 @@ public abstract class HudModule extends Module {
         R.gradient(x + 4, y + 1, w - 8, Math.min(9, h / 2), 0x14FFFFFF, 0x00FFFFFF);
     }
     /** The y that puts a line of Noctua's letters (their capitals and digits) in the middle of a box. */
-    protected static float mid(float top, float h, float size) { return top + h / 2f - 0.68f * size; }
+    protected static float mid(float top, float h, float size) { return top + h / 2f - 0.46f * size; }
     /** The y that puts the top of the capitals at this height. */
-    protected static float cap(float inkTop, float size) { return inkTop - 0.31f * size; }
+    protected static float cap(float inkTop, float size) { return inkTop - 0.09f * size; }
     /** The box behind an element, in whichever look is chosen. */
     protected void box(float x, float y, float w, float h) { if (lumen()) panel(x, y, w, h); else R.roundRect(x, y, w, h, 3, 0x70000000); }
 
