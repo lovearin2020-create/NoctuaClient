@@ -405,7 +405,7 @@ public class StatsOverlay extends HudModule {
     protected boolean showing(boolean editing) {
         if (editing) return true;
         if (rows.isEmpty()) return false;
-        if (tabStats.on() && bedwars && mc.gameSettings.keyBindPlayerList.isKeyDown()) return false; // the tab list is showing them
+        if (tabStats.on() && bedwars) return false; // the tab list shows them instead
         if (show.is("Tab Held")) return mc.gameSettings.keyBindPlayerList.isKeyDown();
         if (show.is("Before Game Only")) return pregame || !bedwars;
         return true;
@@ -432,39 +432,54 @@ public class StatsOverlay extends HudModule {
         } });
         net.minecraft.client.gui.FontRenderer f = mc.fontRendererObj;
         int n = list.size();
-        String[] star = new String[n], name = new String[n], fk = new String[n], ws = new String[n], hp = new String[n], tag = new String[n];
-        int[] starC = new int[n], fkC = new int[n], wsC = new int[n], tagC = new int[n];
-        int starW = f.getStringWidth("Stars"), nameW = f.getStringWidth("Name"), fkW = f.getStringWidth("FKDR"), wsW = f.getStringWidth("WS"), hpW = objective == null ? 0 : f.getStringWidth("HP");
+        // the same columns, in the same order, as the panel's "Column: ..." switches
+        Setting.Bool[] all = {o.cFkdr, o.cWlr, o.cBblr, o.cWs, o.cMfkdr, o.cMbblr, o.cFinals, o.cBeds, o.cWins, o.cFpl};
+        int k = 0;
+        for (Setting.Bool b : all) if (b.on()) k++;
+        int[] col = new int[k], colW = new int[k];
+        for (int i = 0, j = 0; i < all.length; i++) if (all[i].on()) { col[j] = i; colW[j] = f.getStringWidth(LABELS[i]); j++; }
+        String[] star = new String[n], name = new String[n], hp = new String[n], tag = new String[n];
+        String[][] cell = new String[n][k];
+        int[][] cellC = new int[n][k];
+        int[] starC = new int[n], tagC = new int[n];
+        int starW = f.getStringWidth("Stars"), nameW = f.getStringWidth("Name"), hpW = objective == null ? 0 : f.getStringWidth("HP");
         for (int i = 0; i < n; i++) {
             NetworkPlayerInfo info = list.get(i);
             GameProfile gp = info.getGameProfile();
             name[i] = info.getDisplayName() != null ? info.getDisplayName().getFormattedText() : net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), gp.getName());
             Entry e = gp.getId() == null ? null : lookup(gp.getId(), gp.getName());
             boolean nick = gp.getId() != null && (gp.getId().version() == 1 || (e != null && e.state == StatsService.NICKED));
-            star[i] = "-"; starC[i] = 0xFF8089A0; fk[i] = "-"; fkC[i] = 0xFF8089A0; ws[i] = "-"; wsC[i] = 0xFF8089A0; tag[i] = "";
+            star[i] = "-"; starC[i] = 0xFF8089A0; tag[i] = "";
+            boolean ok = !nick && e != null && e.state == StatsService.OK;
             if (nick) { star[i] = "[NICK]"; starC[i] = 0xFFB07BFF; }
-            else if (e != null && e.state == StatsService.OK) {
-                star[i] = "[" + e.star + "\u272b]"; starC[i] = starColor(e.star);
-                fk[i] = String.format("%.2f", e.fkdr); fkC[i] = ratioColor(e.fkdr, 1);
-                ws[i] = e.winstreak < 0 ? "?" : (e.winstreakGuess ? "~" : "") + e.winstreak; wsC[i] = e.winstreak >= 10 ? 0xFFFF5A5A : e.winstreak >= 4 ? 0xFFFFD75E : 0xFFAAB2C5;
+            else if (ok) { star[i] = "[" + e.star + "\u272b]"; starC[i] = starColor(e.star); }
+            for (int j = 0; j < k; j++) {
+                cell[i][j] = e == null || nick ? "-" : bedwarsCell(e, col[j], ok, e.state == StatsService.PENDING ? "..." : "-", 0xFF8089A0);
+                cellC[i][j] = e == null || nick ? 0xFF8089A0 : cellColor;
+                colW[j] = Math.max(colW[j], f.getStringWidth(cell[i][j]));
             }
             if (e != null && !e.tag.isEmpty()) { tag[i] = " [" + tagLabel(e.tag) + "]"; tagC[i] = tagColor(e.tag); }
             if (objective != null) hp[i] = String.valueOf(sb.getValueFromObjective(gp.getName(), objective).getScorePoints());
             starW = Math.max(starW, f.getStringWidth(star[i])); nameW = Math.max(nameW, f.getStringWidth(name[i]) + f.getStringWidth(tag[i]));
-            fkW = Math.max(fkW, f.getStringWidth(fk[i])); wsW = Math.max(wsW, f.getStringWidth(ws[i])); if (objective != null) hpW = Math.max(hpW, f.getStringWidth(hp[i]));
+            if (objective != null) hpW = Math.max(hpW, f.getStringWidth(hp[i]));
         }
         List<String> top = header == null ? new ArrayList<String>() : f.listFormattedStringToWidth(header.getFormattedText(), width - 50);
         List<String> bottom = footer == null ? new ArrayList<String>() : f.listFormattedStringToWidth(footer.getFormattedText(), width - 50);
-        int gap = 8, w = 3 + starW + 4 + 9 + nameW + gap + fkW + gap + wsW + (objective == null ? 0 : gap + hpW) + 3;
+        int gap = 8, w = 3 + starW + 4 + 9 + nameW + (objective == null ? 0 : gap + hpW) + 3;
+        for (int j = 0; j < k; j++) w += gap + colW[j];
         for (String s : top) w = Math.max(w, f.getStringWidth(s) + 6);
         for (String s : bottom) w = Math.max(w, f.getStringWidth(s) + 6);
         int x0 = width / 2 - w / 2, y = 10, h = top.size() * 9 + 10 + n * 9 + (bottom.isEmpty() ? 0 : 1 + bottom.size() * 9) + 2;
         if (dev.lumen.Hooks.tabBlur()) dev.lumen.util.R.blur(x0 - 1, y - 1, w + 2, h, dev.lumen.Hooks.tabBlurStrength());
         net.minecraft.client.gui.Gui.drawRect(x0 - 1, y - 1, x0 + w + 1, y - 1 + h, 0x80000000);
         for (String s : top) { f.drawStringWithShadow(s, width / 2 - f.getStringWidth(s) / 2, y, 0xFFFFFFFF); y += 9; }
-        int xs = x0 + 3 + starW, xn = xs + 4, xf = xn + 9 + nameW + gap + fkW, xw = xf + gap + wsW, xh = xw + gap + hpW;
+        int xs = x0 + 3 + starW, xn = xs + 4;
+        int[] colX = new int[k]; // right edge of each column
+        int edge = xn + 9 + nameW;
+        for (int j = 0; j < k; j++) { edge += gap + colW[j]; colX[j] = edge; }
+        int xh = edge + gap + hpW;
         f.drawStringWithShadow("Stars", xs - f.getStringWidth("Stars"), y, 0xFFFFFFFF); f.drawStringWithShadow("Name", xn + 9, y, 0xFFFFFFFF);
-        f.drawStringWithShadow("FKDR", xf - f.getStringWidth("FKDR"), y, 0xFFFFFFFF); f.drawStringWithShadow("WS", xw - f.getStringWidth("WS"), y, 0xFFFFFFFF);
+        for (int j = 0; j < k; j++) f.drawStringWithShadow(LABELS[col[j]], colX[j] - f.getStringWidth(LABELS[col[j]]), y, 0xFFFFFFFF);
         if (objective != null) f.drawStringWithShadow("HP", xh - f.getStringWidth("HP"), y, 0xFFFFFFFF);
         y += 10;
         for (int i = 0; i < n; i++) {
@@ -478,8 +493,7 @@ public class StatsOverlay extends HudModule {
             net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(xn, y, 40f, 8f, 8, 8, 8, 8, 64f, 64f);
             f.drawStringWithShadow(name[i], xn + 9, y, info.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR ? 0x90FFFFFF : 0xFFFFFFFF);
             if (!tag[i].isEmpty()) f.drawStringWithShadow(tag[i], xn + 9 + f.getStringWidth(name[i]), y, tagC[i]);
-            f.drawStringWithShadow(fk[i], xf - f.getStringWidth(fk[i]), y, fkC[i]);
-            f.drawStringWithShadow(ws[i], xw - f.getStringWidth(ws[i]), y, wsC[i]);
+            for (int j = 0; j < k; j++) f.drawStringWithShadow(cell[i][j], colX[j] - f.getStringWidth(cell[i][j]), y, cellC[i][j]);
             if (objective != null) f.drawStringWithShadow(hp[i], xh - f.getStringWidth(hp[i]), y, 0xFF55FF55);
             y += 9;
         }
@@ -590,26 +604,37 @@ public class StatsOverlay extends HudModule {
                         case 4: v = count(e.sDeaths); c = 0xFFDDE3F0; break;
                         default: v = count(e.sLosses); c = 0xFFDDE3F0;
                     }
-                } else if (i == 4 || i == 5) { // Urchin's, with or without Hypixel's
-                    double m = i == 4 ? e.mfkdr : e.mbblr;
-                    if (m >= 0) { v = String.format("%.2f", m); c = ratioColor(m, i == 4 ? 1 : 0.7); } else if (ok) v = "-";
-                } else if (ok) {
-                    switch (i) {
-                        case 0: v = String.format("%.2f", e.fkdr); c = ratioColor(e.fkdr, 1); break;
-                        case 1: v = String.format("%.2f", e.wlr); c = ratioColor(e.wlr, 0.5); break;
-                        case 2: v = String.format("%.2f", e.bblr); c = ratioColor(e.bblr, 0.7); break;
-                        case 3: v = e.winstreak < 0 ? "?" : (e.winstreakGuess ? "~" : "") + e.winstreak; c = e.winstreak >= 10 ? 0xFFFF5A5A : e.winstreak >= 4 ? 0xFFFFD75E : 0xFFAAB2C5; break;
-                        case 6: v = count(e.finals); c = 0xFFDDE3F0; break;
-                        case 7: v = count(e.beds); c = 0xFFDDE3F0; break;
-                        case 8: v = count(e.wins); c = 0xFFDDE3F0; break;
-                        default: double f = e.finals / (double) Math.max(1, e.star); v = String.format("%.1f", f); c = ratioColor(f, 5);
-                    }
-                }
+                } else { v = bedwarsCell(e, i, ok, wait, dim); c = cellColor; }
                 right(v, cx[i], y + 0.6f, c);
             }
             y += ROW;
         }
         if (noSource) Fnt.draw("No stats source: set a Hypixel API key in this module's settings.", 7, y + 2, 6, 0xFFFFB454);
+    }
+
+    /** Colour of the cell bedwarsCell() has just worked out. */
+    private static int cellColor;
+
+    /** One Bed Wars column of one player, the same for the panel and for the tab list. */
+    private static String bedwarsCell(Entry e, int i, boolean ok, String wait, int dim) {
+        String v = wait; int c = dim;
+        if (i == 4 || i == 5) { // Urchin's, with or without Hypixel's
+            double m = i == 4 ? e.mfkdr : e.mbblr;
+            if (m >= 0) { v = String.format("%.2f", m); c = ratioColor(m, i == 4 ? 1 : 0.7); } else if (ok) v = "-";
+        } else if (ok) {
+            switch (i) {
+                case 0: v = String.format("%.2f", e.fkdr); c = ratioColor(e.fkdr, 1); break;
+                case 1: v = String.format("%.2f", e.wlr); c = ratioColor(e.wlr, 0.5); break;
+                case 2: v = String.format("%.2f", e.bblr); c = ratioColor(e.bblr, 0.7); break;
+                case 3: v = e.winstreak < 0 ? "?" : (e.winstreakGuess ? "~" : "") + e.winstreak; c = e.winstreak >= 10 ? 0xFFFF5A5A : e.winstreak >= 4 ? 0xFFFFD75E : 0xFFAAB2C5; break;
+                case 6: v = count(e.finals); c = 0xFFDDE3F0; break;
+                case 7: v = count(e.beds); c = 0xFFDDE3F0; break;
+                case 8: v = count(e.wins); c = 0xFFDDE3F0; break;
+                default: double f = e.finals / (double) Math.max(1, e.star); v = String.format("%.1f", f); c = ratioColor(f, 5);
+            }
+        }
+        cellColor = c;
+        return v;
     }
 
     private static String count(int n) { return n >= 100000 ? String.format("%.0fk", n / 1000.0) : n >= 10000 ? String.format("%.1fk", n / 1000.0) : String.valueOf(n); }
