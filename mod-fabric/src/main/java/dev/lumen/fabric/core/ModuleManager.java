@@ -39,7 +39,7 @@ public final class ModuleManager {
         add(new Performance(), true); add(new Items2D(), false); add(new MemoryOptimizer(), true); add(new CrashPatcher(), true);
     }
 
-    private void add(Module m, boolean on) { all.add(m); if (on) defaultOn.add(m); }
+    private void add(Module m, boolean on) { all.add(m); byType.put(m.getClass(), m); if (on) defaultOn.add(m); }
 
     public List<Module> of(Category c) {
         List<Module> out = new ArrayList<>();
@@ -48,8 +48,8 @@ public final class ModuleManager {
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends Module> T get(Class<T> type) {
-        for (Module m : all) if (m.getClass() == type) return (T) m;
-        return null;
-    }
+    public <T extends Module> T get(Class<T> type) { return (T) byType.get(type); }
+
+    /** Looked up many times a frame (once per hook, per entity), so not by walking the list. */
+    private final java.util.Map<Class<?>, Module> byType = new java.util.IdentityHashMap<>();
 }

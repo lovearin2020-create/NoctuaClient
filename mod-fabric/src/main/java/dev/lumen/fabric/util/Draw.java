@@ -35,11 +35,11 @@ public final class Draw {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
         float p = pixelsPerUnit();
         int ux = Math.round(x), uy = Math.round(y), ux2 = Math.round(x + w), uy2 = Math.round(y + h);
-        if (p == Math.rint(p)) { g.fill(ux, uy, ux2, uy2, color); return; }
+        if (p == Math.rint(p)) { fill(ux, uy, ux2, uy2, color); return; }
         // Same pixel snapping as roundRect, so straight and rounded pieces always line up.
         g.pose().pushMatrix();
         g.pose().scale(1f / p, 1f / p);
-        g.fill(Math.round(ux * p), Math.round(uy * p), Math.round(ux2 * p), Math.round(uy2 * p), color);
+        fill(Math.round(ux * p), Math.round(uy * p), Math.round(ux2 * p), Math.round(uy2 * p), color);
         g.pose().popMatrix();
     }
 
@@ -56,14 +56,77 @@ public final class Draw {
         int r = Math.max(0, Math.min(Math.round(Math.round(fr) * p), Math.min(w, h) / 2));
         g.pose().pushMatrix();
         g.pose().scale(1f / p, 1f / p);
-        for (int i = 0; i < r; i++) {
-            double dy = r - i - 0.5;
-            int inset = r - (int) Math.round(Math.sqrt(r * r - dy * dy));
-            g.fill(x + inset, y + i, x + w - inset, y + i + 1, color);
-            g.fill(x + inset, y + h - i - 1, x + w - inset, y + h - i, color);
+        // Rows that are equally wide become one rectangle, and all of them go to the game as one piece (see Pieces):
+        // the game compares every piece of the interface with the others each frame.
+        batch(x, y, x + w, y + h, color);
+        int from = 0, last = -1, body = r;
+        for (int i = 0; i <= r; i++) {
+            int inset = i == r ? 0 : inset(r, i);
+            if (inset == 0) { body = i; }
+            if (inset != last || inset == 0) {
+                if (last > 0) { fill(x + last, y + from, x + w - last, y + i, color); fill(x + last, y + h - i, x + w - last, y + h - from, color); }
+                from = i; last = inset;
+            }
+            if (inset == 0) break;
         }
-        g.fill(x, y + r, x + w, y + h - r, color);
+        fill(x, y + body, x + w, y + h - body, color);
+        flush();
         g.pose().popMatrix();
+    }
+
+    /** How far row {@code i} (from the top) of a corner of radius {@code r} is cut in, in pixels. */
+    private static int inset(int r, int i) {
+        double dy = r - i - 0.5;
+        return r - (int) Math.round(Math.sqrt(r * r - dy * dy));
+    }
+
+    /** Counts the rectangles handed to the game, for measuring. */
+    public static long fills;
+    private static void fill(int x0, int y0, int x1, int y1, int color) {
+        if (batching) {
+            if (x1 <= x0 || y1 <= y0) return;
+            if (batchN + 4 > batchQuads.length) batchQuads = java.util.Arrays.copyOf(batchQuads, batchQuads.length * 2);
+            batchQuads[batchN++] = x0; batchQuads[batchN++] = y0; batchQuads[batchN++] = x1; batchQuads[batchN++] = y1;
+            return;
+        }
+        fills++;
+        g.fill(x0, y0, x1, y1, color);
+    }
+
+    // ---- one piece for many rectangles -------------------------------------------------------------------------
+    private static boolean batching, batchWorks = true, swapped;
+    private static int[] batchQuads = new int[256];
+    private static int batchN, bx0, by0, bx1, by1, batchColor;
+    private static int[] handover;
+    private static int handoverN;
+
+    /** From here until flush(), fill() only collects rectangles; they lie inside the given area. */
+    private static void batch(int x0, int y0, int x1, int y1, int color) {
+        if (!batchWorks) return;
+        batching = true; batchN = 0; bx0 = x0; by0 = y0; bx1 = x1; by1 = y1; batchColor = color;
+    }
+
+    private static void flush() {
+        if (!batching) return;
+        batching = false;
+        if (batchN == 0) return;
+        handover = java.util.Arrays.copyOf(batchQuads, batchN); handoverN = batchN;
+        swapped = false;
+        fills++;
+        g.fill(bx0, by0, bx1, by1, batchColor); // the game builds a plain rectangle for the area; swap() replaces it
+        handover = null;
+        if (!swapped) { // the hook is missing on this game version: go back to separate rectangles from now on
+            batchWorks = false;
+            System.err.println("[Noctua] Drawing rounded panels piece by piece (the one-piece hook is unavailable).");
+        }
+    }
+
+    /** Called from the game while it adds the rectangle of flush(): our rows take its place. */
+    public static net.minecraft.client.renderer.state.gui.GuiElementRenderState swap(net.minecraft.client.renderer.state.gui.GuiElementRenderState plain) {
+        int[] q = handover;
+        if (q == null || !(plain instanceof net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState c)) return plain;
+        handover = null; swapped = true;
+        return new dev.lumen.fabric.compat.Pieces(c, q, handoverN, batchColor);
     }
 
     /** One pixel outline with clipped corners. */
@@ -201,20 +264,31 @@ public final class Draw {
         int ri = r - t;
         g.pose().pushMatrix();
         g.pose().scale(1f / p, 1f / p);
-        g.fill(x + r, y, x + w - r, y + t, color);
-        g.fill(x + r, y + h - t, x + w - r, y + h, color);
-        g.fill(x, y + r, x + t, y + h - r, color);
-        g.fill(x + w - t, y + r, x + w, y + h - r, color);
-        for (int i = 0; i < r; i++) {
-            double dy = r - i - 0.5;
-            int outer = r - (int) Math.round(Math.sqrt(r * r - dy * dy));
-            int inner = i < t ? r : t + ri - (int) Math.round(Math.sqrt(Math.max(0, ri * ri - dy * dy)));
-            inner = Math.max(outer + 1, Math.min(r, inner));
-            g.fill(x + outer, y + i, x + inner, y + i + 1, color);
-            g.fill(x + w - inner, y + i, x + w - outer, y + i + 1, color);
-            g.fill(x + outer, y + h - i - 1, x + inner, y + h - i, color);
-            g.fill(x + w - inner, y + h - i - 1, x + w - outer, y + h - i, color);
+        batch(x, y, x + w, y + h, color);
+        fill(x + r, y, x + w - r, y + t, color);
+        fill(x + r, y + h - t, x + w - r, y + h, color);
+        fill(x, y + r, x + t, y + h - r, color);
+        fill(x + w - t, y + r, x + w, y + h - r, color);
+        int from = 0, lastOuter = -1, lastInner = -1;
+        for (int i = 0; i <= r; i++) { // equal rows go out as one rectangle, as in roundRect
+            int outer = -2, inner = -2;
+            if (i < r) {
+                double dy = r - i - 0.5;
+                outer = r - (int) Math.round(Math.sqrt(r * r - dy * dy));
+                inner = i < t ? r : t + ri - (int) Math.round(Math.sqrt(Math.max(0, ri * ri - dy * dy)));
+                inner = Math.max(outer + 1, Math.min(r, inner));
+            }
+            if (outer != lastOuter || inner != lastInner) {
+                if (lastOuter >= 0) {
+                    fill(x + lastOuter, y + from, x + lastInner, y + i, color);
+                    fill(x + w - lastInner, y + from, x + w - lastOuter, y + i, color);
+                    fill(x + lastOuter, y + h - i, x + lastInner, y + h - from, color);
+                    fill(x + w - lastInner, y + h - i, x + w - lastOuter, y + h - from, color);
+                }
+                from = i; lastOuter = outer; lastInner = inner;
+            }
         }
+        flush();
         g.pose().popMatrix();
     }
 
