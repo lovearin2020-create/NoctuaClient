@@ -183,20 +183,25 @@ public class StatsOverlay extends HudModule {
     /** /nstats: look players up by name and keep them on the overlay. */
     public static final class Command extends net.minecraft.command.CommandBase {
         public String getCommandName() { return "nstats"; }
-        public String getCommandUsage(net.minecraft.command.ICommandSender s) { return "/nstats <player...> | remove <player> | clear"; }
+        public List<String> getCommandAliases() { return java.util.Arrays.asList("ns"); }
+        public String getCommandUsage(net.minecraft.command.ICommandSender s) { return "/ns <player...> | detail <player> | remove <player> | c"; }
         public int getRequiredPermissionLevel() { return 0; }
         public boolean canCommandSenderUseCommand(net.minecraft.command.ICommandSender s) { return true; }
         public void processCommand(net.minecraft.command.ICommandSender s, String[] a) {
             StatsOverlay o = instance;
             String say;
-            if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";
+            if (o != null && a.length >= 1 && (a[0].equalsIgnoreCase("detail") || a[0].equalsIgnoreCase("d"))) { // works with the overlay off too
+                if (a.length == 2 && NAME.matcher(a[1]).matches()) { dev.lumen.gui.StatsScreen.openLater(a[1], o.hypixelKey.value); return; }
+                say = "\u00a77/ns detail <player>";
+            }
+            else if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";
             else if (a.length == 0) say = "\u00a77" + getCommandUsage(s) + (o.pins.isEmpty() ? "" : "  \u00a78|\u00a77  shown: \u00a7f" + o.pins.values());
-            else if (a[0].equalsIgnoreCase("clear")) { o.pins.clear(); say = "\u00a77Looked-up players cleared."; }
+            else if (a[0].equalsIgnoreCase("clear") || a[0].equalsIgnoreCase("c")) { o.pins.clear(); say = "\u00a77Looked-up players cleared."; }
             else if (a[0].equalsIgnoreCase("remove") && a.length > 1) { for (int i = 1; i < a.length; i++) o.pins.remove(a[i].toLowerCase()); say = "\u00a77Removed."; }
             else {
                 List<String> added = new ArrayList<String>();
                 for (String n : a) if (NAME.matcher(n).matches() && o.pins.size() < 12) { o.pins.put(n.toLowerCase(), n); added.add(n); }
-                say = added.isEmpty() ? "\u00a7cThat is not a player name." : "\u00a77Showing \u00a7f" + added + "\u00a77 on the overlay. \u00a78/nstats clear\u00a77 removes them.";
+                say = added.isEmpty() ? "\u00a7cThat is not a player name." : "\u00a77Showing \u00a7f" + added + "\u00a77 on the overlay. \u00a78/ns c\u00a77 removes them.";
             }
             s.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] " + say)));
         }

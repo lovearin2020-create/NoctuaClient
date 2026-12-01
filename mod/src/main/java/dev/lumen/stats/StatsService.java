@@ -192,6 +192,24 @@ public final class StatsService {
         if (e.winstreak < 0 && !urchinKey.isEmpty()) { try { winstreak(e, uuid, urchinKey); } catch (Throwable ignored) {} }
     }
 
+    /**
+     * Waits for the answer (call it off the game's thread): the whole Hypixel player object of the account with this name.
+     * who[0] is filled with the account id and who[1] with the name as its owner writes it. Null when Hypixel has never
+     * seen the account; throws when the name does not exist or there is nothing to ask with.
+     */
+    public static JsonObject playerByName(String name, String hypixelKey, String[] who) throws Exception {
+        try {
+            JsonObject o = json(http(MOJANG + "/users/profiles/minecraft/" + URLEncoder.encode(name, "UTF-8"), null, null));
+            who[0] = o.get("id").getAsString().replace("-", "");
+            who[1] = o.get("name").getAsString();
+        } catch (Throwable t) { throw new java.io.FileNotFoundException(name); }
+        return player(who[0], hypixelKey == null ? "" : hypixelKey.trim());
+    }
+
+    public static boolean isNoSource(Throwable t) { return t instanceof NoSource; }
+    public static boolean isNotFound(Throwable t) { return t instanceof java.io.FileNotFoundException; }
+    public static void run(Runnable r) { POOL.execute(r); }
+
     /** The player object of Hypixel's API, null when Hypixel has no such player (a nick). */
     private static JsonObject player(String uuid, String hypixelKey) throws Exception {
         String body;

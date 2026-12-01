@@ -35,13 +35,14 @@ import java.util.Map;
 
 /**
  * Named places shown as floating labels with their distance: the middle of the map (0, 0) and any you add yourself
- * with /nwp. A waypoint is a fixed spot you chose; it never follows players or anything else in the world.
+ * with the New Waypoint key (M) or /nwp; the Waypoint List key (N) shows, hides, edits and removes them. Both keys are
+ * set in the menu's Settings tab. A waypoint is a fixed spot you chose; it never follows players or anything else in the world.
  */
 public class Waypoints extends Module {
     public static Waypoints INSTANCE;
-    public static final class Point { public String name; public double x, y, z; public int color; }
+    public static final class Point { public String name; public double x, y, z; public int color; public boolean hidden; }
 
-    private static final int[] COLORS = {0xFF4C8DFF, 0xFF4ADE80, 0xFFFF7AC8, 0xFFFFA24D, 0xFFB48CFF, 0xFF4DE1E1};
+    public static final int[] COLORS = {0xFF4C8DFF, 0xFF4ADE80, 0xFFFF7AC8, 0xFFFFA24D, 0xFFB48CFF, 0xFF4DE1E1};
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final Setting.Bool middle = bool("Middle (0, 0)", true);
     private final Setting.Bool distance = bool("Show Distance", true);
@@ -49,7 +50,7 @@ public class Waypoints extends Module {
     private final Setting.Num hide = num("Hide Within (blocks)", 6, 0, 30, 1);
     private Map<String, List<Point>> all;
 
-    public Waypoints() { super("Waypoints", "Floating labels for the map middle (0, 0) and places you add with /nwp.", Category.VISUAL); INSTANCE = this; }
+    public Waypoints() { super("Waypoints", "Floating labels for the map middle (0, 0) and your own places. M adds one, N lists them (keys are set in Settings).", Category.VISUAL); INSTANCE = this; }
 
     private static File file() { return new File(Config.dir(), "waypoints.json"); }
 
@@ -69,7 +70,7 @@ public class Waypoints extends Module {
         return all;
     }
 
-    private void save() {
+    public void save() {
         try {
             Writer w = new OutputStreamWriter(new FileOutputStream(file()), "UTF-8");
             try { GSON.toJson(all(), w); } finally { w.close(); }
@@ -94,7 +95,7 @@ public class Waypoints extends Module {
         RenderManager rm = mc.getRenderManager();
         if (middle.on()) label("Middle", 0.5, rm.viewerPosY + mc.thePlayer.getEyeHeight(), 0.5, 0xFFFFC83D, rm);
         List<Point> l = all().get(place());
-        if (l != null) for (int i = 0; i < l.size(); i++) { Point p = l.get(i); label(p.name, p.x, p.y + 1.2, p.z, p.color, rm); }
+        if (l != null) for (int i = 0; i < l.size(); i++) { Point p = l.get(i); if (!p.hidden) label(p.name, p.x, p.y + 1.2, p.z, p.color, rm); }
     }
 
     private void label(String name, double x, double y, double z, int color, RenderManager rm) {

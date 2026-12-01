@@ -24,9 +24,11 @@ public final class Client {
     public static final Setting.Key keyZoom = new Setting.Key("Key: Zoom (hold)", "C");
     public static final Setting.Key keyQuickPlay = new Setting.Key("Key: Quick Play", "G");
     public static final Setting.Key keyKorean = new Setting.Key("Key: Korean / English", "RALT");
+    public static final Setting.Key keyWaypointNew = new Setting.Key("Key: New Waypoint", "M");
+    public static final Setting.Key keyWaypointList = new Setting.Key("Key: Waypoint List", "N");
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean);
-    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean};
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
 
@@ -59,6 +61,6 @@ public final class Client {
 
     private static String key(Setting s) {
         return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
-                : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : "keyKorean";
+                : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : s == keyWaypointNew ? "keyWaypointNew" : s == keyWaypointList ? "keyWaypointList" : "keyKorean";
     }
 }

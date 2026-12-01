@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "2.13.1";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "2.13.2";
 
     public static ModuleManager modules;
 
@@ -90,6 +90,10 @@ public class Lumen {
         int key = Keyboard.getEventKey();
         if (dev.lumen.core.Client.keyMenu.is(key)) mc.displayGuiScreen(new ModMenuScreen());
         else if (dev.lumen.core.Client.keyQuickPlay.is(key) && dev.lumen.mods.QuickPlay.INSTANCE != null && dev.lumen.mods.QuickPlay.INSTANCE.isEnabled()) dev.lumen.mods.QuickPlay.INSTANCE.open();
+        else if (dev.lumen.mods.Waypoints.INSTANCE != null && dev.lumen.mods.Waypoints.INSTANCE.isEnabled() && mc.thePlayer != null) {
+            if (dev.lumen.core.Client.keyWaypointNew.is(key)) mc.displayGuiScreen(new dev.lumen.gui.WaypointScreen(null));
+            else if (dev.lumen.core.Client.keyWaypointList.is(key)) mc.displayGuiScreen(new dev.lumen.gui.WaypointListScreen());
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
