@@ -61,6 +61,12 @@ public final class Hooks {
         }
     }
 
+    /** Drop Guard: true when the drop key must do nothing because a guarded weapon is in hand. */
+    public static boolean dropGuard(net.minecraft.client.player.LocalPlayer player) {
+        dev.lumen.fabric.mods.DropGuard g = Lumen.modules == null ? null : Lumen.modules.get(dev.lumen.fabric.mods.DropGuard.class);
+        return g != null && g.isEnabled() && player != null && g.blocks(player.getMainHandItem());
+    }
+
     /** @return true when the key event was used by Lumen and must not reach the game. */
     public static boolean key(KeyEvent event, int action) {
         int key = event.key();

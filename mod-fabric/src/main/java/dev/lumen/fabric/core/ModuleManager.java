@@ -21,6 +21,7 @@ public final class ModuleManager {
         add(new Cooldowns(), false); add(new TargetHud(), false); add(new Vibrance(), false); add(new GameFont(), false);
         add(new ToggleSneak(), false); add(new ItemCounter(), false); add(new DirectionHud(), false);
         add(new ResourceTimer(), false); add(new ResourceCount(), false); add(new SessionStats(), false); add(new BowCharge(), false); add(new BlockCount(), false);
+        add(new FatigueAlert(), false); add(new DropGuard(), false);
         add(new Saturation(), false); add(new TabEditor(), false); add(new Titles(), false); add(new PackDisplay(), false);
         // Hypixel
         add(new AutoGG(), true); add(new AutoTip(), true); add(new QuickPlay(), true);
@@ -30,6 +31,7 @@ public final class ModuleManager {
         add(new TimeChanger(), false); add(new Crosshair(), false); add(new BlockOverlay(), false); add(new Nametags(), false);
         add(new ChatTweaks(), false); add(new HurtCam(), false); add(new FovTweaks(), false); add(new FireOverlay(), false);
         add(new ItemPhysics(), true); add(new HitColor(), false); add(new TntTimer(), true); add(new Hitboxes(), false); add(new Particles(), false);
+        add(new OpenedChests(), false); add(new BigDrops(), false); add(new Waypoints(), false);
         add(new MenuBlur(), true); add(new MotionBlur(), false); add(new CleanView(), false); add(new MainMenu(), true);
         add(new Screenshots(), true); add(new NickHider(), false); add(new KoreanInput(), true);
         // Cosmetics

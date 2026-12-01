@@ -16,7 +16,7 @@ import java.util.WeakHashMap;
 
 /** Dropped-item transforms for Item Physics and 2D Items. */
 public final class ItemRender {
-    private record Info(boolean onGround, int id) {}
+    private record Info(boolean onGround, int id, float scale) {}
     private static final Map<ItemEntityRenderState, Info> INFO = new WeakHashMap<>();
 
     private static ItemPhysics physics() { ItemPhysics m = Lumen.modules == null ? null : Lumen.modules.get(ItemPhysics.class); return m != null && m.isEnabled() ? m : null; }
@@ -25,16 +25,18 @@ public final class ItemRender {
 
     public static void extract(ItemEntity entity, ItemEntityRenderState state) {
         if (Lumen.modules == null) return;
-        INFO.put(state, new Info(entity.onGround(), entity.getId()));
+        dev.lumen.fabric.mods.BigDrops big = Lumen.modules.get(dev.lumen.fabric.mods.BigDrops.class);
+        INFO.put(state, new Info(entity.onGround(), entity.getId(), big != null && big.isEnabled() ? big.scale(entity.getItem()) : 1f));
         if (flatMode()) state.count = 1;
     }
 
     /** Replaces the vanilla "bob up and down" translation. */
     public static void translate(PoseStack ps, float x, float y, float z, ItemEntityRenderState s) {
         Info info = INFO.get(s);
-        if (physics() == null || info == null) { ps.translate(x, y, z); return; }
-        if (flat(s)) ps.translate(0, info.onGround() ? 0.02f : 0.18f, 0);
+        if (physics() == null || info == null) ps.translate(x, y, z);
+        else if (flat(s)) ps.translate(0, info.onGround() ? 0.02f : 0.18f, 0);
         else ps.translate(0, -((float) s.item.getModelBoundingBox().minY) + 0.0625f, 0);
+        if (info != null && info.scale() != 1f) ps.scale(info.scale(), info.scale(), info.scale()); // Big Drops
     }
 
     /** Replaces the vanilla spin. */

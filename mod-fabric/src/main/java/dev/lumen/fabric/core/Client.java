@@ -23,10 +23,12 @@ public final class Client {
     public static final Setting.Key keyMenu = new Setting.Key("Key: Open This Menu", "RSHIFT");
     public static final Setting.Key keyZoom = new Setting.Key("Key: Zoom (hold)", "C");
     public static final Setting.Key keyQuickPlay = new Setting.Key("Key: Quick Play", "G");
+    public static final Setting.Key keyWaypointNew = new Setting.Key("Key: New Waypoint", "M");
+    public static final Setting.Key keyWaypointList = new Setting.Key("Key: Waypoint List", "N");
     public static final Setting.Key keyKorean = new Setting.Key("Key: Korean / English", "RALT");
     /** Shown in the Settings tab, in this order. */
-    public static final List<Setting> shown = List.of(theme, corners, menuSize, blur, blurStrength, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean);
-    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean};
+    public static final List<Setting> shown = List.of(theme, corners, menuSize, blur, blurStrength, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
 
@@ -63,6 +65,6 @@ public final class Client {
 
     private static String key(Setting s) {
         return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
-                : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : "keyKorean";
+                : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : s == keyWaypointNew ? "keyWaypointNew" : s == keyWaypointList ? "keyWaypointList" : "keyKorean";
     }
 }
