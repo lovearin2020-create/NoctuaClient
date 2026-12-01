@@ -11,7 +11,13 @@ import java.util.Locale;
 public final class Profile {
     public static final int GOOD = 0, BAD = 1, RATIO = 2, PLAIN = 3;
     public static final class Tile { public final String label, value; public final int kind; Tile(String l, String v, int k) { label = l; value = v; kind = k; } }
-    public static final class Mode { public final String name; public final List<Tile> tiles = new ArrayList<Tile>(); Mode(String n) { name = n; } }
+    public static final class Mode {
+        public final String name;
+        public final List<Tile> tiles = new ArrayList<Tile>();
+        /** Shown in place of the numbers while they are fetched, or when there are none. */
+        public volatile String message;
+        Mode(String n) { name = n; }
+    }
     public static final class Game {
         public final String title;
         public String level = "", note = "";
@@ -94,7 +100,27 @@ public final class Profile {
             trio(m, "Beds Broken", num(bw, k + "beds_broken_bedwars"), "Beds Lost", num(bw, k + "beds_lost_bedwars"), "BBLR");
             g.modes.add(m);
         }
+        Mode monthly = new Mode("Monthly");
+        monthly.message = "Loading...";
+        g.modes.add(monthly);
         return g;
+    }
+
+    /** Fills Bed Wars' Monthly mode with what changed over the last month, or with the reason there is nothing to show. */
+    public void monthly(JsonObject d, String problem) {
+        List<Mode> modes = games.get(0).modes;
+        Mode m = modes.get(modes.size() - 1);
+        if (d == null) { m.message = problem; return; }
+        Mode f = new Mode("Monthly");
+        trio(f, "Wins", num(d, "wins_bedwars"), "Losses", num(d, "losses_bedwars"), "WLR");
+        trio(f, "Final Kills", num(d, "final_kills_bedwars"), "Final Deaths", num(d, "final_deaths_bedwars"), "FKDR");
+        trio(f, "Kills", num(d, "kills_bedwars"), "Deaths", num(d, "deaths_bedwars"), "KDR");
+        trio(f, "Beds Broken", num(d, "beds_broken_bedwars"), "Beds Lost", num(d, "beds_lost_bedwars"), "BBLR");
+        f.tiles.add(new Tile("Games Played", n(num(d, "wins_bedwars") + num(d, "losses_bedwars")), PLAIN));
+        f.tiles.add(new Tile("Stars Gained", String.format(Locale.US, "%.2f", num(d, "Experience") / 4870.0), PLAIN));
+        f.tiles.add(new Tile("Finals / Game", ratio(num(d, "final_kills_bedwars"), num(d, "wins_bedwars") + num(d, "losses_bedwars")), RATIO));
+        m.tiles.addAll(f.tiles);
+        m.message = null;
     }
 
     private static Game skywars(JsonObject sw) {

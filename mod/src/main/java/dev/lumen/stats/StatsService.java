@@ -278,6 +278,22 @@ public final class StatsService {
         e.mbblr = num(d, "beds_broken_bedwars") / Math.max(1, num(d, "beds_lost_bedwars"));
     }
 
+    /**
+     * Waits for the answer: what changed in the player's Bed Wars numbers over the last month, from Urchin. Null when
+     * Urchin has no month-old record of the player; throws with a short reason when it cannot be asked.
+     */
+    public static JsonObject monthlyDelta(String uuid, String urchinKey) throws Exception {
+        String body;
+        try { body = http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", urchinKey.trim()); }
+        catch (Status st) {
+            if (st.code == 404) return null;
+            throw new Exception(st.code == 401 || st.code == 403 ? "this Urchin key is not allowed to read sessions (HTTP " + st.code + ")" : "HTTP " + st.code);
+        }
+        JsonObject root = json(body);
+        JsonObject d = bedwarsIn(root.get("delta"), 0);
+        return d != null ? d : bedwarsIn(root, 0);
+    }
+
     private static void monthlyFailed(String why) {
         monthlyProblem = why;
         if (monthlyTold) return;

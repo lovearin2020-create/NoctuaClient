@@ -191,7 +191,7 @@ public class StatsOverlay extends HudModule {
             StatsOverlay o = instance;
             String say;
             if (o != null && a.length >= 1 && (a[0].equalsIgnoreCase("detail") || a[0].equalsIgnoreCase("d"))) { // works with the overlay off too
-                if (a.length == 2 && NAME.matcher(a[1]).matches()) { dev.lumen.gui.StatsScreen.openLater(a[1], o.hypixelKey.value); return; }
+                if (a.length == 2 && NAME.matcher(a[1]).matches()) { dev.lumen.gui.StatsScreen.openLater(a[1], o.hypixelKey.value, o.urchinKey.value); return; }
                 say = "\u00a77/ns detail <player>";
             }
             else if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";

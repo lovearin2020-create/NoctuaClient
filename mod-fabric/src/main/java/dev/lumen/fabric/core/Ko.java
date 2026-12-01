@@ -157,6 +157,8 @@ public final class Ko {
         t("MINING FATIGUE", "채굴 피로");
         t("Middle", "중앙");
         t("Middle (0, 0)", "중앙 (0, 0)");
+        t("Monthly needs an Urchin API key (Stats Overlay settings).", "월간 스탯은 Urchin API 키가 필요합니다(Stats Overlay 설정).");
+        t("Urchin has no record of this player from a month ago.", "Urchin에 이 플레이어의 한 달 전 기록이 없습니다.");
         t("Key: New Waypoint", "키: 웨이포인트 만들기");
         t("Key: Waypoint List", "키: 웨이포인트 목록");
         t("New Waypoint", "새 웨이포인트");

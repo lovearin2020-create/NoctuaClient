@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /** /ns detail <player>: one player's Bed Wars, SkyWars, UHC and Duels numbers, by mode. */
 public class StatsScreen extends GuiScreen {
-    private static final int W = 430, H = 252, SIDE = 112;
+    private static final int W = 430, H = 262, SIDE = 112;
     private static StatsScreen waiting;
     private static boolean listening;
 
@@ -35,15 +35,23 @@ public class StatsScreen extends GuiScreen {
     private int game, mode;
     private final long openedAt = System.currentTimeMillis();
 
-    public StatsScreen(String name, final String hypixelKey) {
+    public StatsScreen(String name, final String hypixelKey, final String urchinKey) {
         asked = name;
         StatsService.run(new Runnable() { public void run() {
             try {
                 String[] who = new String[2];
                 JsonObject player = StatsService.playerByName(asked, hypixelKey, who);
                 if (player == null) { problem = "This player has never joined Hypixel."; return; }
-                profile = Profile.of(player, who[0], who[1]);
+                Profile p = Profile.of(player, who[0], who[1]);
+                profile = p;
                 loadSkin(who[0], who[1]);
+                if (urchinKey == null || urchinKey.trim().isEmpty()) p.monthly(null, "Monthly needs an Urchin API key (Stats Overlay settings).");
+                else {
+                    try {
+                        JsonObject d = StatsService.monthlyDelta(who[0], urchinKey);
+                        p.monthly(d, "Urchin has no record of this player from a month ago.");
+                    } catch (Throwable t) { p.monthly(null, "Monthly is unavailable: " + t.getMessage()); }
+                }
             } catch (Throwable t) {
                 problem = StatsService.isNotFound(t) ? "There is no player with that name."
                         : StatsService.isNoSource(t) ? "No stats source: set a Hypixel API key in Stats Overlay's settings."
@@ -53,7 +61,7 @@ public class StatsScreen extends GuiScreen {
     }
 
     /** A chat command closes whatever screen is open once it has run, so the window is opened on the next tick. */
-    public static void openLater(String name, String hypixelKey) {
+    public static void openLater(String name, String hypixelKey, String urchinKey) {
         if (!listening) { listening = true; MinecraftForge.EVENT_BUS.register(new Object() {
             @SubscribeEvent public void tick(TickEvent.ClientTickEvent e) {
                 if (e.phase != TickEvent.Phase.END || waiting == null) return;
@@ -61,7 +69,7 @@ public class StatsScreen extends GuiScreen {
                 Minecraft.getMinecraft().displayGuiScreen(s);
             }
         }); }
-        waiting = new StatsScreen(name, hypixelKey);
+        waiting = new StatsScreen(name, hypixelKey, urchinKey);
     }
 
     private void loadSkin(String id, String name) {
@@ -169,6 +177,8 @@ public class StatsScreen extends GuiScreen {
 
         // the numbers, three to a row
         List<Profile.Tile> tiles = g.modes.get(mode).tiles;
+        String note = g.modes.get(mode).message;
+        if (note != null) Fnt.center(note, rx + rw / 2f, top + 50, 8, note.startsWith("Loading") ? 0xFF9AA3B5 : 0xFFFFB86B);
         int rows = (tiles.size() + 2) / 3;
         float gap = 5, tw = (rw - gap * 2) / 3f, th = Math.min(40, (y + H - 10 - top - gap * (rows - 1)) / Math.max(1, rows));
         for (int i = 0; i < tiles.size(); i++) {
@@ -177,8 +187,13 @@ public class StatsScreen extends GuiScreen {
             int c = t.kind == Profile.GOOD ? 0xFF4ADE80 : t.kind == Profile.BAD ? 0xFFFF6B6B : t.kind == Profile.RATIO ? 0xFFFFC83D : 0xFFE6E9F0;
             R.roundRect(tx, ty, tw, th, 6, 0xFF1B1F2A);
             R.roundRect(tx, ty, 2.5f, th, 1.25f, R.alpha(c, 0.75f));
-            Fnt.center(t.label, tx + tw / 2f, ty + th / 2f - 13, 7, 0xFF9AA3B5);
-            Fnt.centerB(t.value, tx + tw / 2f, ty + th / 2f - 3, 13, c);
+            if (th < 34) { // five rows: a tighter tile
+                Fnt.center(t.label, tx + tw / 2f, ty + th / 2f - 11.5f, 6, 0xFF9AA3B5);
+                Fnt.centerB(t.value, tx + tw / 2f, ty + th / 2f - 3.5f, 11, c);
+            } else {
+                Fnt.center(t.label, tx + tw / 2f, ty + th / 2f - 13, 7, 0xFF9AA3B5);
+                Fnt.centerB(t.value, tx + tw / 2f, ty + th / 2f - 3, 13, c);
+            }
         }
         R.reset();
     }
