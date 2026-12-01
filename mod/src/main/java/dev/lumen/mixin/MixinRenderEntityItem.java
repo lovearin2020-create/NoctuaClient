@@ -20,6 +20,17 @@ public abstract class MixinRenderEntityItem {
     private void lumen$position(EntityItem item, double x, double y, double z, float partialTicks, IBakedModel model, CallbackInfoReturnable<Integer> cir) {
         if (item == null || model == null || item.getEntityItem() == null) return;
         int n = Hooks.itemTransform(item, x, y, z, partialTicks, model, this.func_177078_a(item.getEntityItem()));
-        if (n >= 0) cir.setReturnValue(n);
+        if (n >= 0) { lumen$big(item); cir.setReturnValue(n); }
+    }
+
+    /** Big Drops: after the item has been put in place, and before it is drawn, make it larger. */
+    @Inject(method = "func_177077_a", at = @At("RETURN"))
+    private void lumen$bigVanilla(EntityItem item, double x, double y, double z, float partialTicks, IBakedModel model, CallbackInfoReturnable<Integer> cir) {
+        if (item != null) lumen$big(item); // not reached when our own positioning above has already answered
+    }
+
+    private static void lumen$big(EntityItem item) {
+        float s = Hooks.dropScale(item.getEntityItem());
+        if (s != 1f) net.minecraft.client.renderer.GlStateManager.scale(s, s, s);
     }
 }

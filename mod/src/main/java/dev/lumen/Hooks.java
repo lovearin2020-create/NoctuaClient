@@ -112,6 +112,15 @@ public final class Hooks {
 
     public static boolean fastItems() { return on(Performance.INSTANCE) && Performance.INSTANCE.fastItems.on() && Performance.fastOk() && !Performance.OPTIFINE && Minecraft.getMinecraft().isCallingFromMinecraftThread(); }
 
+    public static boolean dropGuard(net.minecraft.client.entity.EntityPlayerSP p) {
+        return on(dev.lumen.mods.DropGuard.INSTANCE) && p != null && dev.lumen.mods.DropGuard.INSTANCE.blocks(p.getHeldItem());
+    }
+
+    /** Big Drops: 1 for items that keep their normal size. */
+    public static float dropScale(net.minecraft.item.ItemStack s) {
+        return on(dev.lumen.mods.BigDrops.INSTANCE) ? dev.lumen.mods.BigDrops.INSTANCE.scale(s) : 1f;
+    }
+
     public static boolean cullEntity(Entity e, double x, double y, double z) { return on(Performance.INSTANCE) && e != null && Performance.INSTANCE.cull(e, x, y, z); }
 
     public static boolean cullTile(double distSq) { return on(Performance.INSTANCE) && Performance.INSTANCE.cullTile(distSq); }

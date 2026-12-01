@@ -21,6 +21,7 @@ public final class ModuleManager {
         add(new ScoreboardMod()); add(new BossBarMod());
         add(new Cooldowns()); add(new TargetHud()); add(new ToggleSneak()); add(new ItemCounter()); add(new DirectionHud());
         add(new ResourceTimer()); add(new ResourceCount()); add(new TeamUpgrades()); add(new HeightOverlay()); add(new ColoredBeds()); add(new SessionStats()); add(new PlayerModel()); add(new StatsOverlay()); add(new BowCharge()); add(new BlockCount());
+        add(new FatigueAlert()); add(new ArrowHit()); add(new DropGuard());
         add(new Saturation()); add(new TabEditor()); add(new Titles()); add(new PackDisplay());
         // Hypixel
         on(new AutoGG()); on(new AutoTip()); on(new QuickPlay());
@@ -31,6 +32,7 @@ public final class ModuleManager {
         add(new TimeChanger()); add(new Crosshair()); add(new BlockOverlay()); add(new Nametags());
         add(new ChatTweaks()); add(new HurtCam()); add(new FovTweaks()); add(new FireOverlay());
         on(new ItemPhysics()); add(new HitColor()); on(new TntTimer()); add(new Hitboxes()); add(new Particles());
+        add(new OpenedChests()); add(new BigDrops()); add(new Waypoints());
         add(new MenuBlur()); add(new MotionBlur()); add(new CleanView()); on(new MainMenu());
         on(new Screenshots()); add(new NickHider()); add(new Vibrance()); add(new GameFont());
         on(new KoreanInput());

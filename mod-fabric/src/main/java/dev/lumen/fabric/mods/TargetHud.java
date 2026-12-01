@@ -10,8 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 
 /**
- * A card for the player you are fighting: face, name, health and distance. Hypixel does not allow showing other
- * players' health or distance, so the card stays hidden there.
+ * A card for the player you are fighting: face, name, health and distance. Hypixel's rules do not allow showing other
+ * players' health or distance, so there the card shows only when "Show On Hypixel" is switched on.
  */
 public class TargetHud extends HudModule {
     private static final int W = 150, H = 44;
@@ -21,12 +21,13 @@ public class TargetHud extends HudModule {
     private final Setting.Bool compare = bool("Show Winning / Losing", true);
     private final Setting.Bool background = bool("Background", true);
     private final Setting.Col accent = col("Bar Color", 0xFF3DDC84);
+    private final Setting.Bool hypixel = bool("Show On Hypixel", false);
 
     private AbstractClientPlayer target;
     private long seenAt;
     private float fade, bar = 1f, trail = 1f;
 
-    public TargetHud() { super("Target HUD", "The player you are fighting. Off on Hypixel (not allowed there).", CENTER, 14, CENTER, 26); }
+    public TargetHud() { super("Target HUD", "The player you are fighting. Hypixel's rules forbid it: there it shows only if you turn on Show On Hypixel.", CENTER, 14, CENTER, 26); }
 
     protected boolean hasLumenStyle() { return false; }
     public float width() { return W; }
@@ -53,7 +54,7 @@ public class TargetHud extends HudModule {
     public void draw(boolean editing) {
         if (mc.player == null) return;
         AbstractClientPlayer t = editing ? mc.player : target;
-        boolean live = editing || (!Servers.onHypixel() && t != null && !t.isRemoved() && System.currentTimeMillis() - seenAt <= (long) (keep.value * 1000));
+        boolean live = editing || ((hypixel.on() || !Servers.onHypixel()) && t != null && !t.isRemoved() && System.currentTimeMillis() - seenAt <= (long) (keep.value * 1000));
         fade = Draw.lerp(fade, live ? 1f : 0f, 0.25f);
         if (t == null || fade < 0.02f) return;
 

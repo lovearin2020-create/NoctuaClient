@@ -14,8 +14,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 /**
- * A card for the player you are fighting: face, name, health and distance. Hypixel does not allow showing other
- * players' health or distance, so the card stays hidden there.
+ * A card for the player you are fighting: face, name, health and distance. Hypixel's rules do not allow showing other
+ * players' health or distance, so there it only shows when the player has switched "Show On Hypixel" on.
  */
 public class TargetHud extends HudModule {
     private static final int W = 150, H = 44;
@@ -25,12 +25,14 @@ public class TargetHud extends HudModule {
     private final Setting.Bool compare = bool("Show Winning / Losing", true);
     private final Setting.Bool background = bool("Background", true);
     private final Setting.Col accent = col("Bar Color", 0xFF3DDC84);
+    private final Setting.Bool hypixel = bool("Show On Hypixel", HYPIXEL_DEFAULT);
+    private static final boolean HYPIXEL_DEFAULT = dev.lumen.Lumen.VERSION.contains("private");
 
     private AbstractClientPlayer target;
     private long seenAt;
     private float fade, bar = 1f, trail = 1f;
 
-    public TargetHud() { super("Target HUD", "The player you are fighting. Off on Hypixel (not allowed there).", CENTER, 14, CENTER, 26); }
+    public TargetHud() { super("Target HUD", "The player you are fighting. Hypixel's rules forbid it: there it shows only if you turn on Show On Hypixel.", CENTER, 14, CENTER, 26); }
 
     protected boolean hasLumenStyle() { return false; }
     public float width() { return W; }
@@ -43,7 +45,7 @@ public class TargetHud extends HudModule {
         seenAt = System.currentTimeMillis();
     }
 
-    private static float ratio(AbstractClientPlayer p) { return Math.max(0f, Math.min(1f, p.getHealth() / Math.max(1f, p.getMaxHealth()))); }
+    private float ratio(AbstractClientPlayer p) { return Math.max(0f, Math.min(1f, health(p) / Math.max(1f, p.getMaxHealth()))); }
 
     @SubscribeEvent
     public void onAttack(AttackEntityEvent e) { if (e.entityPlayer == mc.thePlayer) set(e.target); }
@@ -57,7 +59,21 @@ public class TargetHud extends HudModule {
         }
     }
 
-    protected boolean allowed() { return !Util.onHypixel(); }
+    protected boolean allowed() { return hypixel.on() || !Util.onHypixel(); }
+
+    /** Servers that hide real health usually still show it under the name; use that number when it is there. */
+    private float health(AbstractClientPlayer p) {
+        float h = p.getHealth();
+        try {
+            net.minecraft.scoreboard.Scoreboard sb = p.getWorldScoreboard();
+            net.minecraft.scoreboard.ScoreObjective o = sb.getObjectiveInDisplaySlot(2);
+            if (o != null && Util.strip(o.getDisplayName()).contains("\u2764")) {
+                int v = sb.getValueFromObjective(p.getName(), o).getScorePoints();
+                if (v > 0) return v;
+            }
+        } catch (Throwable ignored) {}
+        return h;
+    }
 
     public void draw(boolean editing) {
         if (mc.thePlayer == null) return;
@@ -66,7 +82,7 @@ public class TargetHud extends HudModule {
         fade = Util.lerp(fade, live ? 1f : 0f, 0.25f);
         if (t == null || fade < 0.02f) return;
 
-        float hp = t.getHealth() + t.getAbsorptionAmount(), r = ratio(t);
+        float hp = health(t) + t.getAbsorptionAmount(), r = ratio(t);
         bar = Util.lerp(bar, r, 0.25f);
         trail = trail < bar ? bar : Util.lerp(trail, bar, 0.06f); // the pale part that lags behind shows the last hit
         float a = fade;

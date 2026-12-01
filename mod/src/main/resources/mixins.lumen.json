@@ -30,7 +30,8 @@
     "MixinResourceManager",
     "MixinScreenShotHelper",
     "MixinBlockModelRenderer",
-    "MixinRenderGlobal"
+    "MixinRenderGlobal",
+    "MixinEntityPlayerSP"
   ],
   "injectors": {
     "defaultRequire": 0
