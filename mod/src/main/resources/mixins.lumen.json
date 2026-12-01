@@ -28,7 +28,9 @@
     "MixinGuiTextField",
     "MixinFontRenderer",
     "MixinResourceManager",
-    "MixinScreenShotHelper"
+    "MixinScreenShotHelper",
+    "MixinBlockModelRenderer",
+    "MixinRenderGlobal"
   ],
   "injectors": {
     "defaultRequire": 0

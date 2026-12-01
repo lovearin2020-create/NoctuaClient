@@ -123,6 +123,9 @@ public final class Ko {
         t("Shows your active resource pack.", "사용 중인 리소스 팩을 보여 줍니다.");
         t("More crit and sharpness particles on hit.", "타격 시 크리티컬·날카로움 입자를 더 많이 냅니다.");
         t("Render-distance culling and other FPS tweaks.", "보이지 않는 것을 그리지 않는 등 FPS를 올리는 조정.");
+        t("Fast Text", "빠른 글자 그리기");
+        t("Fast Items", "빠른 아이템 그리기");
+        t("Game Priority (Windows)", "게임 우선순위 (Windows)");
         t("Your latency to the server.", "서버와의 지연 시간(핑).");
         t("Healing items left.", "남은 회복 아이템 수.");
         t("Active effects and durations.", "걸려 있는 효과와 남은 시간.");

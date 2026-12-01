@@ -105,6 +105,13 @@ public final class Hooks {
 
     public static boolean noHurtCam() { return on(HurtCam.INSTANCE); }
 
+    public static final net.minecraft.util.EnumFacing[] FACES = net.minecraft.util.EnumFacing.values();
+
+    /** Only on the game's own thread: the loading screen draws text from another one, with its own graphics context. */
+    public static boolean fastText() { return on(Performance.INSTANCE) && Performance.INSTANCE.fastText.on() && Performance.fastOk() && Minecraft.getMinecraft().isCallingFromMinecraftThread(); }
+
+    public static boolean fastItems() { return on(Performance.INSTANCE) && Performance.INSTANCE.fastItems.on() && Performance.fastOk() && !Performance.OPTIFINE && Minecraft.getMinecraft().isCallingFromMinecraftThread(); }
+
     public static boolean cullEntity(Entity e, double x, double y, double z) { return on(Performance.INSTANCE) && e != null && Performance.INSTANCE.cull(e, x, y, z); }
 
     public static boolean cullTile(double distSq) { return on(Performance.INSTANCE) && Performance.INSTANCE.cullTile(distSq); }
