@@ -297,6 +297,8 @@ public class StatsOverlay extends HudModule {
     }
 
     /** Marks the listed players who are already on the overlay and adds the others by name. */
+    private static boolean expired(Long until) { return until != null && until < System.currentTimeMillis(); }
+
     /** The stats of a player added with /ns. */
     Entry pinEntry(String name) { return StatsService.byName(name, hypixelKey.value, urchinKey.value); }
 
@@ -434,17 +436,25 @@ public class StatsOverlay extends HudModule {
             return c != 0 ? c : a.getGameProfile().getName().compareTo(b.getGameProfile().getName());
         } });
         net.minecraft.client.gui.FontRenderer f = mc.fontRendererObj;
-        // players added with /ns who are not in this lobby get a row of their own under the list
+        // players added with /ns, and (with "Show Mentions") players named in chat, who are not in this lobby
+        // get a row of their own under the list
         List<Entry> pinned = new ArrayList<Entry>();
         List<String> pinnedName = new ArrayList<String>();
-        for (String name : new ArrayList<String>(o.pins.values())) {
+        List<String> pinnedMark = new ArrayList<String>();
+        Map<String, String> wanted = new java.util.LinkedHashMap<String, String>();
+        for (String name : new ArrayList<String>(o.pins.values())) wanted.put(name.toLowerCase(java.util.Locale.ROOT), name);
+        int asked = wanted.size();
+        if (o.showMentions.on()) for (String name : new ArrayList<String>(o.mentionNames.values())) if (!expired(o.mentionUntil.get(name.toLowerCase())) && !wanted.containsKey(name.toLowerCase(java.util.Locale.ROOT))) wanted.put(name.toLowerCase(java.util.Locale.ROOT), name);
+        int at = 0;
+        for (String name : wanted.values()) {
+            String mark = at++ < asked ? " [/ns]" : " [@]";
             Entry pe = o.pinEntry(name);
             boolean here = false;
             for (NetworkPlayerInfo info : list) {
                 GameProfile gp = info.getGameProfile();
                 if (name.equalsIgnoreCase(gp.getName()) || (gp.getId() != null && gp.getId().equals(pe.id))) here = true;
             }
-            if (!here) { pinned.add(pe); pinnedName.add(pe.state == StatsService.PENDING || pe.state == StatsService.FAILED || pe.name == null || pe.name.isEmpty() ? name : pe.name); }
+            if (!here) { pinned.add(pe); pinnedMark.add(mark); pinnedName.add(pe.state == StatsService.PENDING || pe.state == StatsService.FAILED || pe.name == null || pe.name.isEmpty() ? name : pe.name); }
         }
         int listed = list.size(), n = listed + pinned.size();
         // the same columns, in the same order, as the panel's "Column: ..." switches
@@ -474,7 +484,7 @@ public class StatsOverlay extends HudModule {
                 colW[j] = Math.max(colW[j], f.getStringWidth(cell[i][j]));
             }
             if (e != null && !e.tag.isEmpty()) { tag[i] = " [" + tagLabel(e.tag) + "]"; tagC[i] = tagColor(e.tag); }
-            if (info == null) { tag[i] = " [/ns]" + tag[i]; if (tagC[i] == 0) tagC[i] = 0xFF55FFFF; }
+            if (info == null) { tag[i] = pinnedMark.get(i - listed) + tag[i]; if (tagC[i] == 0) tagC[i] = pinnedMark.get(i - listed).equals(" [@]") ? 0xFFFFAA00 : 0xFF55FFFF; }
             if (objective != null) hp[i] = info == null ? "" : String.valueOf(sb.getValueFromObjective(gp.getName(), objective).getScorePoints());
             starW = Math.max(starW, f.getStringWidth(star[i])); nameW = Math.max(nameW, f.getStringWidth(name[i]) + f.getStringWidth(tag[i]));
             if (objective != null) hpW = Math.max(hpW, f.getStringWidth(hp[i]));
