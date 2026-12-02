@@ -166,5 +166,8 @@ public final class Hooks {
         try { return on(ChatTweaks.INSTANCE) && ChatTweaks.INSTANCE.print(chat, c); } catch (Throwable t) { return false; }
     }
 
-    public static void title(String title) { if (on(SessionStats.INSTANCE)) SessionStats.INSTANCE.onTitle(title); }
+    public static void title(String title) {
+        if (on(SessionStats.INSTANCE)) SessionStats.INSTANCE.onTitle(title);
+        if (on(GameTimer.INSTANCE)) GameTimer.INSTANCE.onTitle(title);
+    }
 }

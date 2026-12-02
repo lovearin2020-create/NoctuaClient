@@ -201,7 +201,7 @@ public class StatsOverlay extends HudModule {
             else {
                 List<String> added = new ArrayList<String>();
                 for (String n : a) if (NAME.matcher(n).matches() && o.pins.size() < 12) { o.pins.put(n.toLowerCase(), n); added.add(n); }
-                say = added.isEmpty() ? "\u00a7cThat is not a player name." : "\u00a77Showing \u00a7f" + added + "\u00a77 on the overlay. \u00a78/ns c\u00a77 removes them.";
+                say = added.isEmpty() ? "\u00a7cThat is not a player name." : "\u00a77Showing \u00a7f" + added + "\u00a77 on the overlay and the tab list. \u00a78/ns c\u00a77 removes them.";
             }
             s.addChatMessage(new ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] " + say)));
         }
@@ -297,6 +297,9 @@ public class StatsOverlay extends HudModule {
     }
 
     /** Marks the listed players who are already on the overlay and adds the others by name. */
+    /** The stats of a player added with /ns. */
+    Entry pinEntry(String name) { return StatsService.byName(name, hypixelKey.value, urchinKey.value); }
+
     private void extras(Map<String, String> names, String mark, List<Row> lobby, List<Row> top) {
         for (String name : new ArrayList<String>(names.values())) {
             Entry e = StatsService.byName(name, hypixelKey.value, urchinKey.value);
@@ -431,7 +434,19 @@ public class StatsOverlay extends HudModule {
             return c != 0 ? c : a.getGameProfile().getName().compareTo(b.getGameProfile().getName());
         } });
         net.minecraft.client.gui.FontRenderer f = mc.fontRendererObj;
-        int n = list.size();
+        // players added with /ns who are not in this lobby get a row of their own under the list
+        List<Entry> pinned = new ArrayList<Entry>();
+        List<String> pinnedName = new ArrayList<String>();
+        for (String name : new ArrayList<String>(o.pins.values())) {
+            Entry pe = o.pinEntry(name);
+            boolean here = false;
+            for (NetworkPlayerInfo info : list) {
+                GameProfile gp = info.getGameProfile();
+                if (name.equalsIgnoreCase(gp.getName()) || (gp.getId() != null && gp.getId().equals(pe.id))) here = true;
+            }
+            if (!here) { pinned.add(pe); pinnedName.add(pe.state == StatsService.PENDING || pe.state == StatsService.FAILED || pe.name == null || pe.name.isEmpty() ? name : pe.name); }
+        }
+        int listed = list.size(), n = listed + pinned.size();
         // the same columns, in the same order, as the panel's "Column: ..." switches
         Setting.Bool[] all = {o.cFkdr, o.cWlr, o.cBblr, o.cWs, o.cMfkdr, o.cMbblr, o.cFinals, o.cBeds, o.cWins, o.cFpl};
         int k = 0;
@@ -444,11 +459,11 @@ public class StatsOverlay extends HudModule {
         int[] starC = new int[n], tagC = new int[n];
         int starW = f.getStringWidth("Stars"), nameW = f.getStringWidth("Name"), hpW = objective == null ? 0 : f.getStringWidth("HP");
         for (int i = 0; i < n; i++) {
-            NetworkPlayerInfo info = list.get(i);
-            GameProfile gp = info.getGameProfile();
-            name[i] = info.getDisplayName() != null ? info.getDisplayName().getFormattedText() : net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), gp.getName());
-            Entry e = gp.getId() == null ? null : lookup(gp.getId(), gp.getName());
-            boolean nick = gp.getId() != null && (gp.getId().version() == 1 || (e != null && e.state == StatsService.NICKED));
+            NetworkPlayerInfo info = i < listed ? list.get(i) : null;
+            GameProfile gp = info == null ? null : info.getGameProfile();
+            name[i] = info == null ? pinnedName.get(i - listed) : info.getDisplayName() != null ? info.getDisplayName().getFormattedText() : net.minecraft.scoreboard.ScorePlayerTeam.formatPlayerName(info.getPlayerTeam(), gp.getName());
+            Entry e = info == null ? pinned.get(i - listed) : gp.getId() == null ? null : lookup(gp.getId(), gp.getName());
+            boolean nick = info == null ? e.state == StatsService.NICKED : gp.getId() != null && (gp.getId().version() == 1 || (e != null && e.state == StatsService.NICKED));
             star[i] = "-"; starC[i] = 0xFF8089A0; tag[i] = "";
             boolean ok = !nick && e != null && e.state == StatsService.OK;
             if (nick) { star[i] = "[NICK]"; starC[i] = 0xFFB07BFF; }
@@ -459,7 +474,8 @@ public class StatsOverlay extends HudModule {
                 colW[j] = Math.max(colW[j], f.getStringWidth(cell[i][j]));
             }
             if (e != null && !e.tag.isEmpty()) { tag[i] = " [" + tagLabel(e.tag) + "]"; tagC[i] = tagColor(e.tag); }
-            if (objective != null) hp[i] = String.valueOf(sb.getValueFromObjective(gp.getName(), objective).getScorePoints());
+            if (info == null) { tag[i] = " [/ns]" + tag[i]; if (tagC[i] == 0) tagC[i] = 0xFF55FFFF; }
+            if (objective != null) hp[i] = info == null ? "" : String.valueOf(sb.getValueFromObjective(gp.getName(), objective).getScorePoints());
             starW = Math.max(starW, f.getStringWidth(star[i])); nameW = Math.max(nameW, f.getStringWidth(name[i]) + f.getStringWidth(tag[i]));
             if (objective != null) hpW = Math.max(hpW, f.getStringWidth(hp[i]));
         }
@@ -483,15 +499,15 @@ public class StatsOverlay extends HudModule {
         if (objective != null) f.drawStringWithShadow("HP", xh - f.getStringWidth("HP"), y, 0xFFFFFFFF);
         y += 10;
         for (int i = 0; i < n; i++) {
-            NetworkPlayerInfo info = list.get(i);
-            net.minecraft.client.gui.Gui.drawRect(x0, y, x0 + w, y + 8, 0x20FFFFFF);
+            NetworkPlayerInfo info = i < listed ? list.get(i) : null;
+            net.minecraft.client.gui.Gui.drawRect(x0, y, x0 + w, y + 8, info == null ? 0x2055FFFF : 0x20FFFFFF);
             GlStateManager.color(1f, 1f, 1f, 1f); GlStateManager.enableAlpha(); GlStateManager.enableBlend();
             f.drawStringWithShadow(star[i], xs - f.getStringWidth(star[i]), y, starC[i]);
-            mc.getTextureManager().bindTexture(info.getLocationSkin());
+            mc.getTextureManager().bindTexture(info == null ? net.minecraft.client.resources.DefaultPlayerSkin.getDefaultSkinLegacy() : info.getLocationSkin());
             GlStateManager.color(1f, 1f, 1f, 1f);
             net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(xn, y, 8f, 8f, 8, 8, 8, 8, 64f, 64f);
             net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(xn, y, 40f, 8f, 8, 8, 8, 8, 64f, 64f);
-            f.drawStringWithShadow(name[i], xn + 9, y, info.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR ? 0x90FFFFFF : 0xFFFFFFFF);
+            f.drawStringWithShadow(name[i], xn + 9, y, info != null && info.getGameType() == net.minecraft.world.WorldSettings.GameType.SPECTATOR ? 0x90FFFFFF : 0xFFFFFFFF);
             if (!tag[i].isEmpty()) f.drawStringWithShadow(tag[i], xn + 9 + f.getStringWidth(name[i]), y, tagC[i]);
             for (int j = 0; j < k; j++) f.drawStringWithShadow(cell[i][j], colX[j] - f.getStringWidth(cell[i][j]), y, cellC[i][j]);
             if (objective != null) f.drawStringWithShadow(hp[i], xh - f.getStringWidth(hp[i]), y, 0xFF55FF55);

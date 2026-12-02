@@ -278,6 +278,13 @@ public final class Ko {
         t("No stats source: set a Hypixel API key in this module's settings.", "스탯을 가져올 곳이 없습니다: 이 모듈 설정에 Hypixel API 키를 넣으세요.");
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
+        t("Bed Wars: how long the game took, with a record for every mode.", "배드워즈: 게임이 얼마나 걸렸는지 재고, 모드별 기록을 기억합니다.");
+        t("Chat At End", "끝날 때 채팅으로");
+        t("Display", "화면에 표시");
+        t("Both", "둘 다");
+        t("Record On Display", "화면에 기록 표시");
+        t("Game Timer records cleared.", "게임 타이머 기록을 지웠습니다.");
+        t("No finished game yet. Records appear after a Bed Wars game ends.", "아직 끝난 게임이 없습니다. 배드워즈 게임이 끝나면 기록이 생깁니다.");
         t("That is not a player name.", "플레이어 이름이 아닙니다.");
         t("Turn Stats Overlay on first (Right Shift > Hypixel).", "먼저 Stats Overlay를 켜세요 (Right Shift > Hypixel).");
         t("Removed.", "지웠습니다.");
@@ -305,7 +312,7 @@ public final class Ko {
         r("Build limit", "^Build limit(?: on (§f.*?§7))? is Y (§f\\S+?)§7\\. The top layer is darkened from now on\\.$", "건축 제한 높이 $1 Y $2§7. 이제 맨 위층이 어둡게 표시됩니다.");
         r("Monthly FKDR is unavailable", "^Monthly FKDR is unavailable: (.*)$", "Monthly FKDR을 가져올 수 없습니다: $1");
         r("Threat: ", "^Threat: (.*)$", "위험: $1");
-        r("on the overlay", "^Showing (.*) on the overlay\\. (.*) removes them\\.$", "$1 오버레이에 표시합니다. $2 로 지울 수 있습니다.");
+        r("on the overlay", "^Showing (.*) on the overlay and the tab list\\. (.*) removes them\\.$", "$1 오버레이와 탭 목록에 표시합니다. $2 로 지울 수 있습니다.");
         r(" is empty.", "^Your (blacklist|safelist) is empty\\.$", "$1가 비어 있습니다.");
         r("Removed ", "^Removed (.*)\\.$", "$1 지웠습니다.");
         r(" is not on a list.", "^(.*) is not on a list\\.$", "$1 유저는 목록에 없습니다.");
