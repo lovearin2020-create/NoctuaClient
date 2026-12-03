@@ -116,7 +116,8 @@ public final class Config {
             JsonObject root = parse(base);
             if (root == null) root = new JsonObject();
             JsonObject client = child(root, "_client");
-            Client.save(client);
+            Client.save(client, target.equals(file()));
+            Client.adopt(root, false);
             client.addProperty("profile", activeProfile);
             root.add("_client", client);
             for (Module m : Lumen.modules.all) {
@@ -165,7 +166,8 @@ public final class Config {
             }
         }
         try {
-            if (root != null && root.has("_client")) Client.load(root.getAsJsonObject("_client"));
+            if (root != null && root.has("_client")) Client.load(root.getAsJsonObject("_client"), f.equals(file()));
+            if (root != null && f.equals(file())) Client.adopt(root, true);
         } catch (Throwable ignored) {}
         for (Module m : Lumen.modules.all) {
             boolean enabled = Lumen.modules.defaultOn.contains(m);

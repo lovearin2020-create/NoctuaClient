@@ -37,7 +37,51 @@ public class LumenMainMenu extends GuiScreen {
     private String editName = "", editAddress = "";
     private boolean addressFocus;
 
+    /** The API keys box: open or not, and which of its fields is being typed in (-1 none). */
+    private boolean keysOpen;
+    private int keyFocus = -1;
+    private static final String[] KEY_LABEL = {"HYPIXEL API KEY", "URCHIN API KEY", "SERAPH API KEY"};
+    private static final String[] KEY_SITE = {"https://developer.hypixel.net/dashboard", "https://urchin.gg", "https://seraph.si"};
+    private static final float KW = 250, KH = 142;
+
     public LumenMainMenu() { introPlayed = true; }
+
+    private float kbx() { return vw() - 112; }
+    private float kby() { return essential() ? 32 : 12; }
+    private float kx() { return (vw() - KW) / 2f; }
+    private float ky() { return (360 - KH) / 2f; }
+
+    private void closeKeys() {
+        keysOpen = false; keyFocus = -1;
+        for (dev.lumen.core.Setting.Text k : dev.lumen.core.Client.apiKeys) k.value = k.value.trim();
+        dev.lumen.core.Config.save();
+    }
+
+    private void keysBox(float mx, float my) {
+        float x = kx(), y = ky();
+        R.rect(0, 0, vw(), 360, 0xA0000000);
+        R.roundRect(x, y, KW, KH, 7, 0xF0090C14);
+        R.roundOutline(x, y, KW, KH, 7, 1f, 0x22FFFFFF);
+        Fnt.draw("API KEYS", x + 12, y + 10, 6, Fnt.BOLD, 0.9f, TEXT, TEXT);
+        R.rect(x + 12, y + 21, KW - 24, 1, R.alpha(R.ACCENT, 0.6f));
+        for (int i = 0; i < KEY_LABEL.length; i++) {
+            float fy = y + 27 + i * 28, fw = KW - 24 - 48;
+            String v = dev.lumen.core.Client.apiKeys[i].value;
+            boolean focus = keyFocus == i;
+            // a key is only readable while you are typing it
+            String shown = focus ? v : v.isEmpty() ? "" : (v.length() > 4 ? v.substring(0, 4) : "") + " ********";
+            field(KEY_LABEL[i], shown, focus, x + 12, fy, fw);
+            if (v.isEmpty() && !focus) Fnt.draw("Click, then type or paste (Ctrl+V)", x + 17, fy + 11.5f, 6, 0xFF6F778A);
+            boolean hv = R.in(mx, my, x + KW - 56, fy + 8, 44, 14);
+            R.roundRect(x + KW - 56, fy + 8, 44, 14, 4, hv ? R.ACCENT : R.alpha(R.ACCENT, 0.3f));
+            Fnt.track("GET KEY", x + KW - 34, fy + 12.6f, 5, Fnt.BOLD, 0.6f, TEXT);
+        }
+        Fnt.draw("Stats Overlay and /ns need the Hypixel key.", x + 12, y + KH - 27, 5, DIM);
+        Fnt.draw("Saved on this PC only. Never shared with a profile.", x + 12, y + KH - 18, 5, DIM);
+        boolean dh = R.in(mx, my, x + KW - 56, y + KH - 26, 44, 14);
+        R.roundRect(x + KW - 56, y + KH - 26, 44, 14, 4, dh ? R.ACCENT : R.alpha(R.ACCENT, 0.85f));
+        Fnt.track("DONE", x + KW - 34, y + KH - 21.4f, 5, Fnt.BOLD, 0.7f, TEXT);
+    }
 
     public boolean doesGuiPauseGame() { return false; }
     public void initGui() { Keyboard.enableRepeatEvents(true); }
@@ -139,6 +183,16 @@ public class LumenMainMenu extends GuiScreen {
             R.roundRect(vw - 112, 12, 98, 16, 5, R.alpha(h ? R.ACCENT : 0x85060910, f));
             Fnt.center("Accounts (Essential)", vw - 63, 16.5f, 6, R.alpha(TEXT, f));
         }
+        {   // the keys Stats Overlay needs: how many are set, and the box to enter them
+            int set = dev.lumen.core.Client.keysSet();
+            boolean h = !keysOpen && editing == -2 && R.in(mx, my, kbx(), kby(), 98, 16);
+            R.roundRect(kbx(), kby(), 98, 16, 5, R.alpha(h ? R.ACCENT : 0x85060910, f));
+            R.circle(kbx() + 9, kby() + 8, 1.8f, R.alpha(dev.lumen.core.Client.hypixelKey.value.trim().isEmpty() ? 0xFFE0A050 : 0xFF3DD68C, f));
+            Fnt.draw("API KEYS", kbx() + 16, kby() + 5.2f, 6, R.alpha(TEXT, f));
+            String n = set + "/" + dev.lumen.core.Client.apiKeys.length;
+            Fnt.draw(n, kbx() + 98 - 8 - Fnt.width(n, 6), kby() + 5.2f, 6, R.alpha(DIM, f));
+        }
+        if (keysOpen) keysBox(mx, my);
         GlStateManager.popMatrix();
         Fnt.transform(1f, 0, 0);
         R.reset();
@@ -211,6 +265,18 @@ public class LumenMainMenu extends GuiScreen {
     protected void mouseClicked(int rawX, int rawY, int button) throws IOException {
         float s = s(), mx = rawX / s, my = rawY / s, vw = vw();
         float x = qx(), y = qy();
+        if (keysOpen) {
+            float bx = kx(), by = ky();
+            if (!R.in(mx, my, bx, by, KW, KH) || R.in(mx, my, bx + KW - 56, by + KH - 26, 44, 14)) { closeKeys(); return; }
+            keyFocus = -1;
+            for (int i = 0; i < KEY_LABEL.length; i++) {
+                float fy = by + 27 + i * 28;
+                if (R.in(mx, my, bx + KW - 56, fy + 8, 44, 14)) { try { java.awt.Desktop.getDesktop().browse(new java.net.URI(KEY_SITE[i])); } catch (Throwable ignored) {} return; }
+                if (R.in(mx, my, bx + 12, fy + 8, KW - 24 - 48, 14)) keyFocus = i;
+            }
+            return;
+        }
+        if (editing == -2 && button == 0 && R.in(mx, my, kbx(), kby(), 98, 16)) { keysOpen = true; keyFocus = dev.lumen.core.Client.hypixelKey.value.trim().isEmpty() ? 0 : -1; return; }
         if (editing == -2 && button == 0 && dev.lumen.update.Updater.clickable() && R.in(mx, my, 12, 360 - 62, PANEL - 26, 16)) { dev.lumen.update.Updater.download(); return; }
         if (editing != -2) {
             if (!R.in(mx, my, x, y, QW, qh())) { editing = -2; return; }
@@ -258,6 +324,18 @@ public class LumenMainMenu extends GuiScreen {
     }
 
     protected void keyTyped(char c, int key) {
+        if (keysOpen) {
+            if (key == Keyboard.KEY_ESCAPE || key == Keyboard.KEY_RETURN) { closeKeys(); return; }
+            if (key == Keyboard.KEY_TAB) { keyFocus = (keyFocus + 1) % KEY_LABEL.length; return; }
+            if (keyFocus < 0) return;
+            dev.lumen.core.Setting.Text k = dev.lumen.core.Client.apiKeys[keyFocus];
+            String v = k.value;
+            if (key == Keyboard.KEY_BACK) { if (isCtrlKeyDown()) v = ""; else if (!v.isEmpty()) v = v.substring(0, v.length() - 1); }
+            else if (key == Keyboard.KEY_V && isCtrlKeyDown()) v += ChatAllowedCharacters.filterAllowedCharacters(getClipboardString()).trim();
+            else if (ChatAllowedCharacters.isAllowedCharacter(c) && c != ' ') v += c;
+            k.value = v.length() > k.max ? v.substring(0, k.max) : v;
+            return;
+        }
         if (editing != -2) {
             String v = addressFocus ? editAddress : editName;
             if (key == Keyboard.KEY_ESCAPE) { editing = -2; return; }
@@ -276,4 +354,5 @@ public class LumenMainMenu extends GuiScreen {
 
     /** For screenshots and tests. */
     public LumenMainMenu editDemo(int index) { startEdit(index); return this; }
+    public LumenMainMenu keysDemo(int focus) { keysOpen = true; keyFocus = focus; return this; }
 }

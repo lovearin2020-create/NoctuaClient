@@ -26,8 +26,15 @@ public final class Client {
     public static final Setting.Key keyKorean = new Setting.Key("Key: Korean / English", "RALT");
     public static final Setting.Key keyWaypointNew = new Setting.Key("Key: New Waypoint", "M");
     public static final Setting.Key keyWaypointList = new Setting.Key("Key: Waypoint List", "N");
+    /** The keys Stats Overlay and /ns look players up with. They belong to this PC, not to a profile. */
+    public static final Setting.Text hypixelKey = new Setting.Text("Hypixel API Key", "", 80);
+    public static final Setting.Text urchinKey = new Setting.Text("Urchin API Key", "", 80);
+    public static final Setting.Text seraphKey = new Setting.Text("Seraph API Key", "", 80);
+    public static final Setting.Text[] apiKeys = {hypixelKey, urchinKey, seraphKey};
+    private static final String[] apiKeyNames = {"hypixelKey", "urchinKey", "seraphKey"};
+
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, hypixelKey, urchinKey, seraphKey, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
     private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
@@ -45,12 +52,41 @@ public final class Client {
         dev.lumen.gui.Theme.apply();
     }
 
-    public static void save(JsonObject client) {
+    /** @param keys false for a profile file: API keys are never written into one */
+    public static void save(JsonObject client, boolean keys) {
         client.addProperty("font", Fnt.minecraft ? "minecraft" : "smooth");
         for (Setting s : saved) client.add(key(s), s.save());
+        for (int i = 0; i < apiKeys.length; i++) { if (keys) client.add(apiKeyNames[i], apiKeys[i].save()); else client.remove(apiKeyNames[i]); }
     }
 
-    public static void load(JsonObject client) {
+    /** @param keys false for a profile file: loading a profile leaves your API keys alone */
+    public static void load(JsonObject client, boolean keys) {
+        if (keys) for (int i = 0; i < apiKeys.length; i++) {
+            JsonElement e = client.get(apiKeyNames[i]);
+            if (e != null) try { apiKeys[i].load(e); apiKeys[i].value = apiKeys[i].value.trim(); } catch (Throwable ignored) {}
+        }
+        load(client);
+    }
+
+    /** Before 2.16 the keys were Stats Overlay settings: they are taken over once, and no longer kept there. */
+    public static void adopt(JsonObject root, boolean take) {
+        try {
+            JsonObject s = root.getAsJsonObject("Stats Overlay").getAsJsonObject("settings");
+            Setting.Text[] to = {hypixelKey, urchinKey};
+            String[] old = {"Hypixel API Key", "Urchin API Key"};
+            for (int i = 0; i < old.length; i++) {
+                JsonElement e = s.get(old[i]);
+                if (e == null) continue;
+                if (take && to[i].value.trim().isEmpty()) try { to[i].load(e); to[i].value = to[i].value.trim(); } catch (Throwable ignored) {}
+                s.remove(old[i]);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** How many of the keys are filled in. */
+    public static int keysSet() { int n = 0; for (Setting.Text k : apiKeys) if (!k.value.trim().isEmpty()) n++; return n; }
+
+    private static void load(JsonObject client) {
         try { if (client.has("font")) Fnt.minecraft = "minecraft".equals(client.get("font").getAsString()); } catch (Throwable ignored) {}
         for (Setting s : saved) {
             JsonElement e = client.get(key(s));

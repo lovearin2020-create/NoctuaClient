@@ -45,7 +45,7 @@ public class StatsScreen extends GuiScreen {
                 Profile p = Profile.of(player, who[0], who[1]);
                 profile = p;
                 loadSkin(who[0], who[1]);
-                if (urchinKey == null || urchinKey.trim().isEmpty()) p.monthly(null, "Monthly needs an Urchin API key (Stats Overlay settings).");
+                if (urchinKey == null || urchinKey.trim().isEmpty()) p.monthly(null, "Monthly needs an Urchin API key (Settings or the title screen).");
                 else {
                     try {
                         JsonObject d = StatsService.monthlyDelta(who[0], urchinKey);
@@ -54,7 +54,7 @@ public class StatsScreen extends GuiScreen {
                 }
             } catch (Throwable t) {
                 problem = StatsService.isNotFound(t) ? "There is no player with that name."
-                        : StatsService.isNoSource(t) ? "No stats source: set a Hypixel API key in Stats Overlay's settings."
+                        : StatsService.isNoSource(t) ? "No stats source: set a Hypixel API key in Settings or on the title screen."
                         : "Could not load the stats (" + t.getMessage() + ").";
             }
         } });

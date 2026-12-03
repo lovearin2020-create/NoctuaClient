@@ -50,8 +50,6 @@ public class StatsOverlay extends HudModule {
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
     private static final Set<String> NICK_SKINS = new HashSet<String>();
 
-    private final Setting.Text urchinKey = text("Urchin API Key", "", 80);
-    private final Setting.Text hypixelKey = text("Hypixel API Key", "", 80);
     private final Setting.Mode show = mode("Show", "Always", "Always", "Tab Held", "Before Game Only");
     private final Setting.Mode sortBy = mode("Sort By", "Threat", "Threat", "Stars", "FKDR", "WLR", "BBLR", "Winstreak", "Finals", "Monthly FKDR", "Name");
     private final Setting.Bool onlyBedwars = bool("Only In Games", true);
@@ -177,7 +175,7 @@ public class StatsOverlay extends HudModule {
     public static Entry lookup(UUID id, String name) {
         StatsOverlay o = instance;
         if (o == null || id == null || id.version() != 4) return null;
-        return StatsService.get(id, name, null, o.hypixelKey.value, o.urchinKey.value);
+        return StatsService.get(id, name, null, dev.lumen.core.Client.hypixelKey.value, dev.lumen.core.Client.urchinKey.value);
     }
 
     /** /nstats: look players up by name and keep them on the overlay. */
@@ -191,7 +189,7 @@ public class StatsOverlay extends HudModule {
             StatsOverlay o = instance;
             String say;
             if (o != null && a.length >= 1 && (a[0].equalsIgnoreCase("detail") || a[0].equalsIgnoreCase("d"))) { // works with the overlay off too
-                if (a.length == 2 && NAME.matcher(a[1]).matches()) { dev.lumen.gui.StatsScreen.openLater(a[1], o.hypixelKey.value, o.urchinKey.value); return; }
+                if (a.length == 2 && NAME.matcher(a[1]).matches()) { dev.lumen.gui.StatsScreen.openLater(a[1], dev.lumen.core.Client.hypixelKey.value, dev.lumen.core.Client.urchinKey.value); return; }
                 say = "\u00a77/ns detail <player>";
             }
             else if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";
@@ -251,7 +249,7 @@ public class StatsOverlay extends HudModule {
                 if (out.size() >= 40) break;
                 Row r = new Row();
                 r.name = s.name; r.color = s.color;
-                r.e = StatsService.get(s.id, s.name, s.skin, hypixelKey.value, urchinKey.value);
+                r.e = StatsService.get(s.id, s.name, s.skin, dev.lumen.core.Client.hypixelKey.value, dev.lumen.core.Client.urchinKey.value);
                 if (r.e.state == StatsService.NO_SOURCE) none = true;
                 out.add(r);
                 if (warn.on() && bedwars && pregame) warn(r);
@@ -300,11 +298,11 @@ public class StatsOverlay extends HudModule {
     private static boolean expired(Long until) { return until != null && until < System.currentTimeMillis(); }
 
     /** The stats of a player added with /ns. */
-    Entry pinEntry(String name) { return StatsService.byName(name, hypixelKey.value, urchinKey.value); }
+    Entry pinEntry(String name) { return StatsService.byName(name, dev.lumen.core.Client.hypixelKey.value, dev.lumen.core.Client.urchinKey.value); }
 
     private void extras(Map<String, String> names, String mark, List<Row> lobby, List<Row> top) {
         for (String name : new ArrayList<String>(names.values())) {
-            Entry e = StatsService.byName(name, hypixelKey.value, urchinKey.value);
+            Entry e = StatsService.byName(name, dev.lumen.core.Client.hypixelKey.value, dev.lumen.core.Client.urchinKey.value);
             Row found = null;
             for (Row r : lobby) if (r.name.equalsIgnoreCase(name) || r.e.id.equals(e.id) || name.equalsIgnoreCase(r.e.realName)) found = r;
             for (Row r : top) if (r.name.equalsIgnoreCase(name)) found = r;
@@ -635,7 +633,7 @@ public class StatsOverlay extends HudModule {
             }
             y += ROW;
         }
-        if (noSource) Fnt.draw("No stats source: set a Hypixel API key in this module's settings.", 7, y + 2, 6, 0xFFFFB454);
+        if (noSource) Fnt.draw("No stats source: set a Hypixel API key in Settings or on the title screen.", 7, y + 2, 6, 0xFFFFB454);
     }
 
     /** Colour of the cell bedwarsCell() has just worked out. */

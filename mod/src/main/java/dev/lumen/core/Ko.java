@@ -160,7 +160,7 @@ public final class Ko {
         t("MINING FATIGUE", "채굴 피로");
         t("Middle", "중앙");
         t("Middle (0, 0)", "중앙 (0, 0)");
-        t("Monthly needs an Urchin API key (Stats Overlay settings).", "월간 스탯은 Urchin API 키가 필요합니다(Stats Overlay 설정).");
+        t("Monthly needs an Urchin API key (Settings or the title screen).", "월간 스탯은 Urchin API 키가 필요합니다(설정 탭 또는 메인 화면).");
         t("Urchin has no record of this player from a month ago.", "Urchin에 이 플레이어의 한 달 전 기록이 없습니다.");
         t("Key: New Waypoint", "키: 웨이포인트 만들기");
         t("Key: Waypoint List", "키: 웨이포인트 목록");
@@ -182,7 +182,17 @@ public final class Ko {
         t("Floating labels for the map middle (0, 0) and your own places. M adds one, N lists them (keys are set in Settings).", "맵 중앙(0, 0)과 직접 만든 장소를 떠 있는 표지로 보여 줍니다. M으로 만들고 N으로 목록을 엽니다(키는 Settings에서 정합니다).");
         t("This player has never joined Hypixel.", "하이픽셀에 접속한 적이 없는 플레이어입니다.");
         t("There is no player with that name.", "그런 이름의 플레이어가 없습니다.");
-        t("No stats source: set a Hypixel API key in Stats Overlay's settings.", "스탯을 가져올 곳이 없습니다: Stats Overlay 설정에 Hypixel API 키를 넣으세요.");
+        t("No stats source: set a Hypixel API key in Settings or on the title screen.", "스탯을 가져올 곳이 없습니다: 설정 탭이나 메인 화면에서 Hypixel API 키를 넣으세요.");
+        t("API KEYS", "API 키");
+        t("HYPIXEL API KEY", "HYPIXEL API 키");
+        t("URCHIN API KEY", "URCHIN API 키");
+        t("SERAPH API KEY", "SERAPH API 키");
+        t("GET KEY", "키 받기");
+        t("DONE", "완료");
+        t("Click, then type or paste (Ctrl+V)", "클릭한 뒤 입력하거나 붙여넣기 (Ctrl+V)");
+        t("Saved on this PC only. Never shared with a profile.", "이 PC에만 저장됩니다. 프로필과 함께 공유되지 않습니다.");
+        t("Stats Overlay and /ns need the Hypixel key.", "Stats Overlay와 /ns 에는 Hypixel 키가 필요합니다.");
+        t("Seraph API Key", "Seraph API 키");
         t("Sound", "소리");
         t("Show Text", "글자 표시");
         t("Stay For (seconds)", "표시 시간(초)");
@@ -275,7 +285,6 @@ public final class Ko {
         t("Shown on your name tag, in chat and in the tab list for players using Noctua.", "Noctua를 쓰는 유저에게 이름표, 채팅, 탭 목록에서 보입니다.");
         t("To buy Rubies, contact the admin.", "루비를 사려면 관리자에게 문의하세요.");
         t("The admin adds the Rubies to your account by hand.", "관리자가 계정에 루비를 직접 넣어 줍니다.");
-        t("No stats source: set a Hypixel API key in this module's settings.", "스탯을 가져올 곳이 없습니다: 이 모듈 설정에 Hypixel API 키를 넣으세요.");
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
         t("Bed Wars: how long the game took, with a record for every mode.", "배드워즈: 게임이 얼마나 걸렸는지 재고, 모드별 기록을 기억합니다.");
