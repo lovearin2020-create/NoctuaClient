@@ -287,6 +287,9 @@ public final class Ko {
         t("The admin adds the Rubies to your account by hand.", "관리자가 계정에 루비를 직접 넣어 줍니다.");
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
+        t("Hide Cheater Tag For", "치터 태그를 숨길 유저");
+        r("Cheater tags are shown", "^Cheater tags are shown for everyone\\. (.*)$", "모든 유저의 치터 태그를 표시합니다. $1");
+        r("Cheater tags hidden", "^Cheater tags hidden on this PC for: (.*)$", "이 PC에서 치터 태그를 숨긴 유저: $1");
         t("Held item drawn smaller and swung slower (looks only).", "든 아이템을 작게 그리고 천천히 휘두릅니다(보이는 것만 바뀝니다).");
         t("Swing Speed", "휘두르는 속도");
         t("Swords Only", "검일 때만");

@@ -30,11 +30,13 @@ public final class Client {
     public static final Setting.Text hypixelKey = new Setting.Text("Hypixel API Key", "", 80);
     public static final Setting.Text urchinKey = new Setting.Text("Urchin API Key", "", 80);
     public static final Setting.Text seraphKey = new Setting.Text("Seraph API Key", "", 80);
+    /** Players whose Urchin cheater tags this PC does not show, separated by commas. Other tags stay. */
+    public static final Setting.Text hideCheatTag = new Setting.Text("Hide Cheater Tag For", "", 120);
     public static final Setting.Text[] apiKeys = {hypixelKey, urchinKey, seraphKey};
     private static final String[] apiKeyNames = {"hypixelKey", "urchinKey", "seraphKey"};
 
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, hypixelKey, urchinKey, seraphKey, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, hypixelKey, urchinKey, seraphKey, hideCheatTag, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
     private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
@@ -57,10 +59,12 @@ public final class Client {
         client.addProperty("font", Fnt.minecraft ? "minecraft" : "smooth");
         for (Setting s : saved) client.add(key(s), s.save());
         for (int i = 0; i < apiKeys.length; i++) { if (keys) client.add(apiKeyNames[i], apiKeys[i].save()); else client.remove(apiKeyNames[i]); }
+        if (keys) client.add("hideCheatTag", hideCheatTag.save()); else client.remove("hideCheatTag");
     }
 
     /** @param keys false for a profile file: loading a profile leaves your API keys alone */
     public static void load(JsonObject client, boolean keys) {
+        if (keys) { JsonElement h = client.get("hideCheatTag"); if (h != null) try { hideCheatTag.load(h); } catch (Throwable ignored) {} }
         if (keys) for (int i = 0; i < apiKeys.length; i++) {
             JsonElement e = client.get(apiKeyNames[i]);
             if (e != null) try { apiKeys[i].load(e); apiKeys[i].value = apiKeys[i].value.trim(); } catch (Throwable ignored) {}
@@ -81,6 +85,13 @@ public final class Client {
                 s.remove(old[i]);
             }
         } catch (Throwable ignored) {}
+    }
+
+    /** True when that player's cheater tags are not to be shown on this PC. */
+    public static boolean hidesCheatTag(String player) {
+        if (player == null || hideCheatTag.value.trim().isEmpty()) return false;
+        for (String n : hideCheatTag.value.split("[,\\s]+")) if (n.equalsIgnoreCase(player.trim())) return true;
+        return false;
     }
 
     /** How many of the keys are filled in. */

@@ -238,6 +238,7 @@ public final class StatsService {
                 if (!t.isJsonObject()) continue;
                 JsonObject o = t.getAsJsonObject();
                 String type = str(o, "tag_type"); if (type.isEmpty()) type = str(o, "type");
+                if (type.contains("cheater") && dev.lumen.core.Client.hidesCheatTag(e.name)) continue; // the player's own list of names to leave out
                 if (!type.isEmpty() && !all.contains(type)) all.add(type);
                 if (tagWeight(type) > tagWeight(best)) { best = type; reason = str(o, "reason"); }
             }

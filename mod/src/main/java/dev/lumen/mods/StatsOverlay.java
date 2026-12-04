@@ -195,6 +195,13 @@ public class StatsOverlay extends HudModule {
             else if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";
             else if (a.length == 0) say = "\u00a77" + getCommandUsage(s) + (o.pins.isEmpty() ? "" : "  \u00a78|\u00a77  shown: \u00a7f" + o.pins.values());
             else if (a[0].equalsIgnoreCase("clear") || a[0].equalsIgnoreCase("c")) { o.pins.clear(); say = "\u00a77Looked-up players cleared."; }
+            else if (a[0].equalsIgnoreCase("hidetag")) {
+                dev.lumen.core.Setting.Text h = dev.lumen.core.Client.hideCheatTag;
+                if (a.length == 2 && a[1].equalsIgnoreCase("clear")) h.value = "";
+                else for (int i = 1; i < a.length; i++) if (NAME.matcher(a[i]).matches() && !dev.lumen.core.Client.hidesCheatTag(a[i]) && (h.value + ", " + a[i]).length() <= h.max) h.value = h.value.trim().isEmpty() ? a[i] : h.value.trim() + ", " + a[i];
+                if (a.length > 1) { StatsService.clear(); dev.lumen.core.Config.save(); }
+                say = h.value.trim().isEmpty() ? "\u00a77Cheater tags are shown for everyone. \u00a78/ns hidetag <player>" : "\u00a77Cheater tags hidden on this PC for: \u00a7f" + h.value + " \u00a78(/ns hidetag clear)";
+            }
             else if (a[0].equalsIgnoreCase("remove") && a.length > 1) { for (int i = 1; i < a.length; i++) o.pins.remove(a[i].toLowerCase()); say = "\u00a77Removed."; }
             else {
                 List<String> added = new ArrayList<String>();
