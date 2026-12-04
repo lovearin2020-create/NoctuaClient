@@ -275,6 +275,9 @@ public final class Ko {
         t("No stats source: set a Hypixel API key in this module's settings.", "스탯을 가져올 곳이 없습니다: 이 모듈 설정에 Hypixel API 키를 넣으세요.");
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
+        t("Held item drawn smaller and swung slower (looks only).", "든 아이템을 작게 그리고 천천히 휘두릅니다(보이는 것만 바뀝니다).");
+        t("Swing Speed", "휘두르는 속도");
+        t("Swords Only", "검일 때만");
         t("That is not a player name.", "플레이어 이름이 아닙니다.");
         t("Turn Stats Overlay on first (Right Shift > Hypixel).", "먼저 Stats Overlay를 켜세요 (Right Shift > Hypixel).");
         t("Removed.", "지웠습니다.");

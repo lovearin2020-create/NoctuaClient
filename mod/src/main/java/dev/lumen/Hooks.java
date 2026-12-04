@@ -20,6 +20,10 @@ public final class Hooks {
 
     public static void firstPersonStart(float partialTicks) { OldAnimations.partialTicks = partialTicks; }
 
+    public static float heldScale() { return on(SlowHold.INSTANCE) ? SlowHold.INSTANCE.scale() : 1f; }
+    public static int swingTicks(Object entity, int original) {
+        return on(SlowHold.INSTANCE) && entity == net.minecraft.client.Minecraft.getMinecraft().thePlayer ? SlowHold.INSTANCE.swingTicks(original) : original;
+    }
     public static float swingProgress(float original) { return on(OldAnimations.INSTANCE) ? OldAnimations.INSTANCE.swingProgress(original) : original; }
 
     public static boolean armorTint() { return on(OldAnimations.INSTANCE) && OldAnimations.INSTANCE.armorTint.on(); }

@@ -16,6 +16,13 @@ public abstract class MixinItemRenderer {
     @ModifyVariable(method = "transformFirstPersonItem", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private float lumen$swing(float swingProgress) { return Hooks.swingProgress(swingProgress); }
 
+    /** Slow Hold: the held item is scaled after the game has placed it, so it shrinks where it is. */
+    @Inject(method = "transformFirstPersonItem", at = @At("RETURN"))
+    private void lumen$heldScale(float equipProgress, float swingProgress, CallbackInfo ci) {
+        float s = Hooks.heldScale();
+        if (s != 1f) net.minecraft.client.renderer.GlStateManager.scale(s, s, s);
+    }
+
     @Inject(method = "renderFireInFirstPerson", at = @At("HEAD"))
     private void lumen$firePre(float partialTicks, CallbackInfo ci) { Hooks.firePre(); }
 

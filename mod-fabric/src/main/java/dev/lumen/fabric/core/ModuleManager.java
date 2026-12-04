@@ -31,7 +31,7 @@ public final class ModuleManager {
         add(new TimeChanger(), false); add(new Crosshair(), false); add(new BlockOverlay(), false); add(new Nametags(), false);
         add(new ChatTweaks(), false); add(new HurtCam(), false); add(new FovTweaks(), false); add(new FireOverlay(), false);
         add(new ItemPhysics(), true); add(new HitColor(), false); add(new TntTimer(), true); add(new Hitboxes(), false); add(new Particles(), false);
-        add(new OpenedChests(), false); add(new BigDrops(), false); add(new Waypoints(), false);
+        add(new OpenedChests(), false); add(new BigDrops(), false); add(new SlowHold(), false); add(new Waypoints(), false);
         add(new MenuBlur(), true); add(new MotionBlur(), false); add(new CleanView(), false); add(new MainMenu(), true);
         add(new Screenshots(), true); add(new NickHider(), false); add(new KoreanInput(), true);
         // Cosmetics

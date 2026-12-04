@@ -61,6 +61,19 @@ public final class Hooks {
         }
     }
 
+    /** Slow Hold: the scale of the first-person item in that arm (1 = untouched). */
+    public static float heldScale(net.minecraft.world.entity.HumanoidArm arm) {
+        dev.lumen.fabric.mods.SlowHold s = Lumen.modules == null ? null : Lumen.modules.get(dev.lumen.fabric.mods.SlowHold.class);
+        return s != null && s.isEnabled() ? s.scale(arm) : 1f;
+    }
+
+    /** Slow Hold: how long your own arm swing lasts, in ticks. Other entities keep the game's number. */
+    public static int swingTicks(Object entity, int original) {
+        if (!(entity instanceof net.minecraft.client.player.LocalPlayer)) return original;
+        dev.lumen.fabric.mods.SlowHold s = Lumen.modules == null ? null : Lumen.modules.get(dev.lumen.fabric.mods.SlowHold.class);
+        return s != null && s.isEnabled() ? s.swingTicks(original) : original;
+    }
+
     /** Drop Guard: true when the drop key must do nothing because a guarded weapon is in hand. */
     public static boolean dropGuard(net.minecraft.client.player.LocalPlayer player) {
         dev.lumen.fabric.mods.DropGuard g = Lumen.modules == null ? null : Lumen.modules.get(dev.lumen.fabric.mods.DropGuard.class);

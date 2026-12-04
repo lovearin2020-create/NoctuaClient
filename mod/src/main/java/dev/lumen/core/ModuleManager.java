@@ -32,7 +32,7 @@ public final class ModuleManager {
         add(new TimeChanger()); add(new Crosshair()); add(new BlockOverlay()); add(new Nametags());
         add(new ChatTweaks()); add(new HurtCam()); add(new FovTweaks()); add(new FireOverlay());
         on(new ItemPhysics()); add(new HitColor()); on(new TntTimer()); add(new Hitboxes()); add(new Particles());
-        add(new OpenedChests()); add(new BigDrops()); add(new Waypoints());
+        add(new OpenedChests()); add(new BigDrops()); add(new SlowHold()); add(new Waypoints());
         add(new MenuBlur()); add(new MotionBlur()); add(new CleanView()); on(new MainMenu());
         on(new Screenshots()); add(new NickHider()); add(new Vibrance()); add(new GameFont());
         on(new KoreanInput());

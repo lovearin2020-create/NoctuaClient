@@ -287,6 +287,9 @@ public final class Ko {
         t("The admin adds the Rubies to your account by hand.", "관리자가 계정에 루비를 직접 넣어 줍니다.");
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
+        t("Held item drawn smaller and swung slower (looks only).", "든 아이템을 작게 그리고 천천히 휘두릅니다(보이는 것만 바뀝니다).");
+        t("Swing Speed", "휘두르는 속도");
+        t("Swords Only", "검일 때만");
         t("Bed Wars: how long the game took, with a record for every mode.", "배드워즈: 게임이 얼마나 걸렸는지 재고, 모드별 기록을 기억합니다.");
         t("Chat At End", "끝날 때 채팅으로");
         t("Display", "화면에 표시");
