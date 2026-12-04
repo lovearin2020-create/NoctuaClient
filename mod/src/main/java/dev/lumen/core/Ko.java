@@ -288,6 +288,9 @@ public final class Ko {
         t("Quick Play only works on Hypixel.", "Quick Play는 하이픽셀에서만 됩니다.");
         t("Looked-up players cleared.", "검색한 유저를 모두 지웠습니다.");
         t("Hide Cheater Tag For", "치터 태그를 숨길 유저");
+        t("Hypixel Nick", "하이픽셀 닉");
+        r("No nick set", "^No nick set\\. (.*)$", "설정된 닉이 없습니다. $1");
+        r("Your nick", "^Your nick: (.*)$", "내 닉: $1");
         r("Cheater tags are shown", "^Cheater tags are shown for everyone\\. (.*)$", "모든 유저의 치터 태그를 표시합니다. $1");
         r("Cheater tags hidden", "^Cheater tags hidden on this PC for: (.*)$", "이 PC에서 치터 태그를 숨긴 유저: $1");
         t("Held item drawn smaller and swung slower (looks only).", "든 아이템을 작게 그리고 천천히 휘두릅니다(보이는 것만 바뀝니다).");

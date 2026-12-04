@@ -195,6 +195,14 @@ public class StatsOverlay extends HudModule {
             else if (o == null || !o.isEnabled()) say = "\u00a7cTurn Stats Overlay on first (Right Shift > Hypixel).";
             else if (a.length == 0) say = "\u00a77" + getCommandUsage(s) + (o.pins.isEmpty() ? "" : "  \u00a78|\u00a77  shown: \u00a7f" + o.pins.values());
             else if (a[0].equalsIgnoreCase("clear") || a[0].equalsIgnoreCase("c")) { o.pins.clear(); say = "\u00a77Looked-up players cleared."; }
+            else if (a[0].equalsIgnoreCase("nick")) {
+                dev.lumen.core.Setting.Text n = dev.lumen.core.Client.hypixelNick;
+                if (a.length == 2 && (a[1].equalsIgnoreCase("off") || a[1].equalsIgnoreCase("clear"))) n.value = "";
+                else if (a.length == 2 && NAME.matcher(a[1]).matches()) n.value = a[1];
+                if (a.length == 2) dev.lumen.core.Config.save();
+                String now = dev.lumen.util.NickWatch.nick();
+                say = now.isEmpty() ? "\u00a77No nick set. \u00a78/ns nick <name>" : "\u00a77Your nick: \u00a7f" + now + " \u00a78(/ns nick off)";
+            }
             else if (a[0].equalsIgnoreCase("hidetag")) {
                 dev.lumen.core.Setting.Text h = dev.lumen.core.Client.hideCheatTag;
                 if (a.length == 2 && a[1].equalsIgnoreCase("clear")) h.value = "";

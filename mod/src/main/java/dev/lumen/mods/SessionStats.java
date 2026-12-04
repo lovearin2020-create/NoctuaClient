@@ -51,7 +51,10 @@ public class SessionStats extends HudModule {
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent e) {
         if (e.type == 2 || mc.thePlayer == null || !Util.onHypixel() || !dev.lumen.util.Bw.inBedWars()) return; // Bed Wars only: a duel is not a session game
-        switch (classify(Util.strip(e.message.getUnformattedText()), mc.thePlayer.getName())) {
+        String line = Util.strip(e.message.getUnformattedText()), nick = dev.lumen.util.NickWatch.nick();
+        int what = classify(line, mc.thePlayer.getName());
+        if (what == 0 && !nick.isEmpty()) what = classify(line, nick); // with /nick on, chat names you by the nick
+        switch (what) {
             case 2: finals++; // a final kill is also a kill
             case 1: kills++; break;
             case 3: beds++; break;

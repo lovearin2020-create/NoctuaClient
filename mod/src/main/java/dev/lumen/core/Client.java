@@ -32,11 +32,13 @@ public final class Client {
     public static final Setting.Text seraphKey = new Setting.Text("Seraph API Key", "", 80);
     /** Players whose Urchin cheater tags this PC does not show, separated by commas. Other tags stay. */
     public static final Setting.Text hideCheatTag = new Setting.Text("Hide Cheater Tag For", "", 120);
+    /** Your Hypixel /nick, so your own kills and beds are recognised while it is on. Filled in by itself when the server says it. */
+    public static final Setting.Text hypixelNick = new Setting.Text("Hypixel Nick", "", 16);
     public static final Setting.Text[] apiKeys = {hypixelKey, urchinKey, seraphKey};
     private static final String[] apiKeyNames = {"hypixelKey", "urchinKey", "seraphKey"};
 
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, hypixelKey, urchinKey, seraphKey, hideCheatTag, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, autoUpdate, language, hypixelKey, urchinKey, seraphKey, hideCheatTag, hypixelNick, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
     private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
@@ -60,10 +62,12 @@ public final class Client {
         for (Setting s : saved) client.add(key(s), s.save());
         for (int i = 0; i < apiKeys.length; i++) { if (keys) client.add(apiKeyNames[i], apiKeys[i].save()); else client.remove(apiKeyNames[i]); }
         if (keys) client.add("hideCheatTag", hideCheatTag.save()); else client.remove("hideCheatTag");
+        if (keys) client.add("hypixelNick", hypixelNick.save()); else client.remove("hypixelNick");
     }
 
     /** @param keys false for a profile file: loading a profile leaves your API keys alone */
     public static void load(JsonObject client, boolean keys) {
+        if (keys) { JsonElement h = client.get("hypixelNick"); if (h != null) try { hypixelNick.load(h); } catch (Throwable ignored) {} }
         if (keys) { JsonElement h = client.get("hideCheatTag"); if (h != null) try { hideCheatTag.load(h); } catch (Throwable ignored) {} }
         if (keys) for (int i = 0; i < apiKeys.length; i++) {
             JsonElement e = client.get(apiKeyNames[i]);

@@ -231,7 +231,7 @@ public final class Online {
     /** The lines this killer has bought and switched on, or null. */
     static String[] killTemplate(String killer) {
         if (mc.thePlayer == null || mc.getNetHandler() == null) return null;
-        if (killer.equalsIgnoreCase(mc.thePlayer.getName())) return equipped.containsKey("killmsg") && !killMsg.isEmpty() ? killParts(killMsg) : null;
+        if (dev.lumen.util.NickWatch.isMe(killer)) return equipped.containsKey("killmsg") && !killMsg.isEmpty() ? killParts(killMsg) : null;
         net.minecraft.client.network.NetworkPlayerInfo i = tabEntry(killer);
         Outfit o = i == null ? null : outfits.get(i.getGameProfile().getId());
         return o == null || o.kill == null || o.kill.isEmpty() ? null : killParts(o.kill);
@@ -260,6 +260,8 @@ public final class Online {
         if (last > 0) { if (bed) t.lastBed = last + 1; else t.lastFinal = last + 1; return last + 1; }
         net.minecraft.client.network.NetworkPlayerInfo i = mc.getNetHandler() == null ? null : tabEntry(player);
         dev.lumen.stats.StatsService.Entry e = i == null ? null : dev.lumen.mods.StatsOverlay.lookup(i.getGameProfile().getId(), i.getGameProfile().getName());
+        // under a nick the tab entry is not you: your own count comes from your real account
+        if (mc.thePlayer != null && dev.lumen.util.NickWatch.isMe(player)) e = dev.lumen.mods.StatsOverlay.lookup(mc.thePlayer.getUniqueID(), mc.thePlayer.getName());
         if (e == null || e.state != dev.lumen.stats.StatsService.OK) return -1;
         if (t.from != e) { t.from = e; t.finals = 0; t.beds = 0; }
         return bed ? e.beds + ++t.beds : e.finals + ++t.finals;
