@@ -35,22 +35,51 @@ public class StatsScreen extends GuiScreen {
     private int game, mode;
     private final long openedAt = System.currentTimeMillis();
 
+    /** What was loaded for a name, kept a few minutes: opening the same player again asks nobody. */
+    private static final class Kept { Profile profile; String id, name; long until; }
+    private static final java.util.Map<String, Kept> KEPT = new java.util.concurrent.ConcurrentHashMap<String, Kept>();
+
     public StatsScreen(String name, final String hypixelKey, final String urchinKey) {
         asked = name;
+        final String key = name.toLowerCase(java.util.Locale.ROOT);
+        final Kept had = KEPT.get(key);
+        if (had != null && System.currentTimeMillis() < had.until) {
+            profile = had.profile;
+            StatsService.run(new Runnable() { public void run() { loadSkin(had.id, had.name); } });
+            return;
+        }
         StatsService.run(new Runnable() { public void run() {
             try {
                 String[] who = new String[2];
-                JsonObject player = StatsService.playerByName(asked, hypixelKey, who);
+                JsonObject player;
+                try { player = StatsService.playerByName(asked, hypixelKey, who); }
+                catch (Throwable busy) { // "too many requests": one more try after a moment
+                    if (!String.valueOf(busy.getMessage()).contains("429")) throw busy;
+                    Thread.sleep(1600);
+                    player = StatsService.playerByName(asked, hypixelKey, who);
+                }
                 if (player == null) { problem = "This player has never joined Hypixel."; return; }
                 Profile p = Profile.of(player, who[0], who[1]);
                 profile = p;
                 loadSkin(who[0], who[1]);
-                if (urchinKey == null || urchinKey.trim().isEmpty()) p.monthly(null, "Monthly needs an Urchin API key (Settings or the title screen).");
+                long keep = 5 * 60000L;
+                if (urchinKey == null || urchinKey.trim().isEmpty()) { p.monthly(null, "Monthly needs an Urchin API key (Settings or the title screen)."); keep = 0; }
                 else {
                     try {
-                        JsonObject d = StatsService.monthlyDelta(who[0], urchinKey);
+                        JsonObject d;
+                        try { d = StatsService.monthlyDelta(who[0], urchinKey); }
+                        catch (Throwable busy) {
+                            if (!String.valueOf(busy.getMessage()).contains("429")) throw busy;
+                            Thread.sleep(1600);
+                            d = StatsService.monthlyDelta(who[0], urchinKey);
+                        }
                         p.monthly(d, "Urchin has no record of this player from a month ago.");
-                    } catch (Throwable t) { p.monthly(null, "Monthly is unavailable: " + t.getMessage()); }
+                    } catch (Throwable t) { p.monthly(null, "Monthly is unavailable: " + t.getMessage()); keep = 30000L; } // soon worth another try
+                }
+                if (keep > 0) {
+                    Kept k = new Kept(); k.profile = p; k.id = who[0]; k.name = who[1]; k.until = System.currentTimeMillis() + keep;
+                    if (KEPT.size() > 64) KEPT.clear();
+                    KEPT.put(key, k);
                 }
             } catch (Throwable t) {
                 problem = StatsService.isNotFound(t) ? "There is no player with that name."

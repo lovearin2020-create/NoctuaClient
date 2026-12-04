@@ -79,7 +79,7 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
     }
 
     private void renderDragon(AbstractClientPlayer p, int tint, float age) {
-        float f = age * 0.1f * (p.onGround ? 1f : 2.2f);
+        float f = WingMotion.of(p, age, !p.onGround).time(age, 2.2f) * 0.1f;
         float k = 0.2f;
         GlStateManager.pushMatrix();
         if (p.isSneaking()) {
@@ -123,9 +123,9 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
         float[] tip = angel ? new float[]{1f, 1f, 1f} : new float[]{r + (1 - r) * 0.7f, g + (1 - g) * 0.7f, b + (1 - b) * 0.7f};
         float[] edge = angel ? new float[]{0.60f, 0.68f, 0.86f} : new float[]{r + (1 - r) * 0.5f, g + (1 - g) * 0.5f, b + (1 - b) * 0.5f};
         float solid = angel ? 1f : 0.72f;
-        boolean airborne = !p.onGround;
-        float flap = (float) Math.sin(age * 0.12f * (airborne ? 2.2f : 1f));
-        float angle = 30f + flap * (airborne ? 26f : 10f);
+        WingMotion motion = WingMotion.of(p, age, !p.onGround);
+        float flap = (float) Math.sin(motion.time(age, 2.2f) * 0.12f);
+        float angle = 30f + flap * motion.size(10f, 26f);
         float s = 0.0625f * 0.92f;
 
         GlStateManager.pushMatrix();
@@ -198,7 +198,7 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
 
     /** The wings that are drawn from Art's flat pieces: butterfly, phoenix and void. They give off their own light. */
     private void renderArt(AbstractClientPlayer p, String id, float age) {
-        float[] flap = Art.flap(id, age, !p.onGround);
+        float[] flap = Art.flap(id, age, WingMotion.of(p, age, !p.onGround));
         float s = 0.0625f * 0.92f;
         float lx = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessX, ly = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessY;
         java.util.List<Art.Q> quads = Art.wing(id, age);

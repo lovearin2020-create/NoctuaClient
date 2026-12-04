@@ -67,6 +67,14 @@ public final class Hooks {
         return s != null && s.isEnabled() ? s.scale(arm) : 1f;
     }
 
+    /** Slow Hold: where the first-person item in that arm is moved to, {right, up}, or null. */
+    public static float[] heldOffset(net.minecraft.world.entity.HumanoidArm arm) {
+        dev.lumen.fabric.mods.SlowHold s = Lumen.modules == null ? null : Lumen.modules.get(dev.lumen.fabric.mods.SlowHold.class);
+        if (s == null || !s.isEnabled()) return null;
+        float x = s.x(arm), y = s.y(arm);
+        return x == 0f && y == 0f ? null : new float[]{x, y};
+    }
+
     /** Slow Hold: how long your own arm swing lasts, in ticks. Other entities keep the game's number. */
     public static int swingTicks(Object entity, int original) {
         if (!(entity instanceof net.minecraft.client.player.LocalPlayer)) return original;

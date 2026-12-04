@@ -82,8 +82,9 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         OutfitState o = (OutfitState) state;
         String id = o.lumen$wings();
         if (id == null || state.isInvisible) return;
-        boolean airborne = o.lumen$airborne();
         float age = state.ageInTicks;
+        // render states are reused between players, so the motion is kept by the player's entity id
+        WingMotion airborne = WingMotion.of(Integer.valueOf(state.id), age, o.lumen$airborne());
         ps.pushPose();
         if (state.isCrouching) {
             ps.translate(0, 0.2f, 0);
@@ -97,8 +98,8 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         ps.popPose();
     }
 
-    private void dragon(PoseStack ps, SubmitNodeCollector out, int light, int tint, float age, boolean airborne) {
-        float f = age * 0.1f * (airborne ? 2.2f : 1f);
+    private void dragon(PoseStack ps, SubmitNodeCollector out, int light, int tint, float age, WingMotion airborne) {
+        float f = airborne.time(age, 2.2f) * 0.1f;
         float k = 0.2f;
         ps.translate(0, 0.2f, 0.14f);
         ps.scale(k, k, k);
@@ -123,7 +124,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     /** Angel and crystal wings: three rows of feathers, shaded from root to tip. */
-    private void feathered(PoseStack ps, SubmitNodeCollector out, int light, String id, float age, boolean airborne) {
+    private void feathered(PoseStack ps, SubmitNodeCollector out, int light, String id, float age, WingMotion airborne) {
         boolean angel = id.equals("wings_angel");
         int c = angel ? 0xFFFFFF : id.equals("wings_rose") ? 0xFF6FB5 : 0x4C8DFF;
         float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
@@ -135,8 +136,8 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         final int midC = argb((root[0] + tip[0]) * 0.5f, (root[1] + tip[1]) * 0.5f, (root[2] + tip[2]) * 0.5f, solid);
         final int rootC = argb(root[0], root[1], root[2], solid);
         final int lit = angel ? light : 0xF000F0; // crystal wings glow
-        float flap = (float) Math.sin(age * 0.12f * (airborne ? 2.2f : 1f));
-        float angle = 30f + flap * (airborne ? 26f : 10f);
+        float flap = (float) Math.sin(airborne.time(age, 2.2f) * 0.12f);
+        float angle = 30f + flap * airborne.size(10f, 26f);
         float s = 0.0625f * 0.92f;
         ps.translate(0, 0.17f, 0.135f);
         for (int side = -1; side <= 1; side += 2) {
@@ -169,7 +170,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     /** The wings drawn from Art's flat pieces: butterfly, phoenix and void. They give off their own light. */
-    private void art(PoseStack ps, SubmitNodeCollector out, String id, float age, boolean airborne) {
+    private void art(PoseStack ps, SubmitNodeCollector out, String id, float age, WingMotion airborne) {
         float[] flap = Art.flap(id, age, airborne);
         java.util.List<Art.Q> quads = Art.wing(id, age);
         float s = 0.0625f * 0.92f;

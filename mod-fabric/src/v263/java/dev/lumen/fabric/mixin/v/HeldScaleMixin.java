@@ -12,6 +12,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Slow Hold: the first-person item is scaled right after the game has placed it, so it shrinks where it is. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class HeldScaleMixin {
+    @Inject(method = "applyItemArmTransform", at = @At("HEAD"))
+    private void lumen$heldOffset(PoseStack pose, HumanoidArm arm, float equip, CallbackInfo ci) {
+        float[] o = Hooks.heldOffset(arm);
+        if (o != null) pose.translate(o[0], o[1], 0f);
+    }
+
     @Inject(method = "applyItemArmTransform", at = @At("RETURN"))
     private void lumen$heldScale(PoseStack pose, HumanoidArm arm, float equip, CallbackInfo ci) {
         float s = Hooks.heldScale(arm);

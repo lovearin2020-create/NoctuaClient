@@ -198,11 +198,24 @@ public final class StatsService {
      * seen the account; throws when the name does not exist or there is nothing to ask with.
      */
     public static JsonObject playerByName(String name, String hypixelKey, String[] who) throws Exception {
-        try {
-            JsonObject o = json(http(MOJANG + "/users/profiles/minecraft/" + URLEncoder.encode(name, "UTF-8"), null, null));
-            who[0] = o.get("id").getAsString().replace("-", "");
-            who[1] = o.get("name").getAsString();
-        } catch (Throwable t) { throw new java.io.FileNotFoundException(name); }
+        Named known = NAMES.get(name.toLowerCase());
+        if (known != null && known.id != null) { // already looked up for the overlay: no need to ask Mojang again
+            who[0] = known.id.toString().replace("-", "");
+            who[1] = known.proper == null ? name : known.proper;
+        } else {
+            JsonObject o;
+            String enc = URLEncoder.encode(name, "UTF-8");
+            try { o = json(http(MOJANG + "/users/profiles/minecraft/" + enc, null, null)); }
+            catch (Status s) {
+                if (s.code == 404) throw new java.io.FileNotFoundException(name);
+                // Mojang's name lookup is quick to say "too many requests"; its other lookup is counted apart
+                try { o = json(http("https://api.minecraftservices.com/minecraft/profile/lookup/name/" + enc, null, null)); }
+                catch (Status s2) { if (s2.code == 404) throw new java.io.FileNotFoundException(name); throw s; }
+            }
+            catch (Throwable t) { throw new java.io.FileNotFoundException(name); }
+            try { who[0] = o.get("id").getAsString().replace("-", ""); who[1] = o.get("name").getAsString(); }
+            catch (Throwable t) { throw new java.io.FileNotFoundException(name); }
+        }
         return player(who[0], hypixelKey == null ? "" : hypixelKey.trim());
     }
 

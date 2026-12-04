@@ -26,11 +26,11 @@ public final class Art {
     public static boolean sheer(String id) { return "wings_butterfly".equals(id); }
 
     /** How far the wing is swung open, and how much it is rolled, in degrees. */
-    public static float[] flap(String id, float age, boolean airborne) {
-        if ("wings_butterfly".equals(id)) { float f = (float) Math.sin(age * 0.085f * (airborne ? 2.6f : 1f)); return new float[]{38f + f * (airborne ? 34f : 24f), -4f}; }
-        if ("wings_void".equals(id)) { float f = (float) Math.sin(age * 0.10f * (airborne ? 2.2f : 1f)); return new float[]{30f + f * (airborne ? 24f : 8f), -4f - f * 2f}; }
-        float f = (float) Math.sin(age * 0.12f * (airborne ? 2.2f : 1f));
-        return new float[]{30f + f * (airborne ? 26f : 10f), -6f - f * 3f};
+    public static float[] flap(String id, float age, WingMotion m) {
+        if ("wings_butterfly".equals(id)) { float f = (float) Math.sin(m.time(age, 2.6f) * 0.085f); return new float[]{38f + f * m.size(24f, 34f), -4f}; }
+        if ("wings_void".equals(id)) { float f = (float) Math.sin(m.time(age, 2.2f) * 0.10f); return new float[]{30f + f * m.size(8f, 24f), -4f - f * 2f}; }
+        float f = (float) Math.sin(m.time(age, 2.2f) * 0.12f);
+        return new float[]{30f + f * m.size(10f, 26f), -6f - f * 3f};
     }
 
     private static final float K = 0.15f; // the wings were drawn on a sheet 150 wide; this brings them to model pixels

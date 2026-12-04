@@ -14,6 +14,8 @@ public class SlowHold extends Module {
     public static SlowHold INSTANCE;
     private final Setting.Num size = num("Size", 0.75, 0.3, 1.5, 0.05);
     private final Setting.Num swing = num("Swing Speed", 0.6, 0.2, 1, 0.05);
+    private final Setting.Num offX = num("Offset X", 0, -0.6, 0.6, 0.02);
+    private final Setting.Num offY = num("Offset Y", 0, -0.6, 0.6, 0.02);
     private final Setting.Bool swords = bool("Swords Only", true);
 
     public SlowHold() { super("Slow Hold", "Held item drawn smaller and swung slower (looks only).", Category.VISUAL); INSTANCE = this; }
@@ -27,6 +29,10 @@ public class SlowHold extends Module {
 
     /** What the first-person item is scaled by; 1 leaves it alone. */
     public float scale() { return applies() ? (float) size.value : 1f; }
+
+    /** How far the held item is moved on screen, right and up; 0 leaves it alone. */
+    public float x() { return applies() ? (float) offX.value : 0f; }
+    public float y() { return applies() ? (float) offY.value : 0f; }
 
     /** How many ticks one swing of your arm takes, from the game's own number. */
     public int swingTicks(int original) {

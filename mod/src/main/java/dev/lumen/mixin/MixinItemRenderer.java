@@ -16,6 +16,13 @@ public abstract class MixinItemRenderer {
     @ModifyVariable(method = "transformFirstPersonItem", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private float lumen$swing(float swingProgress) { return Hooks.swingProgress(swingProgress); }
 
+    /** Slow Hold: the held item is moved before the game places it, so X is across the screen and Y is up. */
+    @Inject(method = "transformFirstPersonItem", at = @At("HEAD"))
+    private void lumen$heldOffset(float equipProgress, float swingProgress, CallbackInfo ci) {
+        float x = Hooks.heldX(), y = Hooks.heldY();
+        if (x != 0f || y != 0f) net.minecraft.client.renderer.GlStateManager.translate(x, y, 0f);
+    }
+
     /** Slow Hold: the held item is scaled after the game has placed it, so it shrinks where it is. */
     @Inject(method = "transformFirstPersonItem", at = @At("RETURN"))
     private void lumen$heldScale(float equipProgress, float swingProgress, CallbackInfo ci) {

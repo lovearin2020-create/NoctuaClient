@@ -278,6 +278,8 @@ public final class Ko {
         t("Held item drawn smaller and swung slower (looks only).", "든 아이템을 작게 그리고 천천히 휘두릅니다(보이는 것만 바뀝니다).");
         t("Swing Speed", "휘두르는 속도");
         t("Swords Only", "검일 때만");
+        t("Offset X", "가로 위치");
+        t("Offset Y", "세로 위치");
         t("That is not a player name.", "플레이어 이름이 아닙니다.");
         t("Turn Stats Overlay on first (Right Shift > Hypixel).", "먼저 Stats Overlay를 켜세요 (Right Shift > Hypixel).");
         t("Removed.", "지웠습니다.");
