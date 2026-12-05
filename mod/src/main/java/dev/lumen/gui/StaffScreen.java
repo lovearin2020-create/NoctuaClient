@@ -183,7 +183,7 @@ public class StaffScreen extends GuiScreen {
         field("PLAYER", query, focus == 0, x + 14, y + 32, LIST_W - 44);
         boolean sh = R.in(mx, my, x + 14 + LIST_W - 40, y + 40, 40, 15);
         R.roundRect(x + 14 + LIST_W - 40, y + 40, 40, 15, 4, sh ? 0xFF6AA0FF : R.ACCENT);
-        Fnt.track("FIND", x + 14 + LIST_W - 20, y + 43.4f, 6, Fnt.BOLD, 0.8f, TEXT);
+        Fnt.track("FIND", x + 14 + LIST_W - 20, y + 44.6f, 6, Fnt.BOLD, 0.8f, TEXT);
         float ly = y + 62, lh = H - 62 - 12;
         List<Row> list = rows;
         float max = Math.max(0, list.size() * 19 - lh);
@@ -233,7 +233,7 @@ public class StaffScreen extends GuiScreen {
                     boolean hov = R.in(mx, my, bx, byy, bw, bh), arm = armed(id);
                     int col = (Integer) b[5];
                     R.roundRect(bx, byy, bw, bh, 4, arm ? 0xFFE0A050 : hov ? col : R.alpha(col, 0.45f));
-                    Fnt.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 3.4f, 6, Fnt.BOLD, 0.6f, TEXT);
+                    Fnt.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 4.6f, 6, Fnt.BOLD, 0.6f, TEXT);
                 }
                 Fnt.draw("RECENT", px, y + 178, 6, MUTED);
                 List<String> lg = ledger;
