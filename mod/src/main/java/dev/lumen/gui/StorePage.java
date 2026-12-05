@@ -543,12 +543,14 @@ final class StorePage {
             R.mcText(dev.lumen.online.Rank.tag(id, ""), cx + 9, cy + 9, 0xFFFFFFFF, true);
             String status = i == 2 ? (kept ? "until " + day(Online.earthUntil) : "by time") : kept ? "OWNED" : "for good";
             Fnt.draw(status, cx + cw - 9 - Fnt.width(status, 7), cy + 10, 7, kept ? GREEN : MUTED);
-            String[] perks = i == 0 ? new String[]{perk(Online.rankDaily, id) + " Rubies every day", "Name in 16 colours", "Ready-made kill messages"}
-                    : i == 1 ? new String[]{perk(Online.rankDaily, id) + " Rubies every day", "Name gradients", "Kill messages in your own words", perk(Online.rankDiscount, id) + "% off in the store"}
-                    : new String[]{perk(Online.rankDaily, id) + " Rubies every day", "A name gradient of your own", "Kill messages with counters", perk(Online.rankDiscount, id) + "% off in the store"};
-            for (int k = 0; k < perks.length; k++) {
+            List<String> perks = new ArrayList<String>();
+            perks.add(i == 0 ? "Name in 16 colours" : i == 1 ? "Name gradients" : "A name gradient of your own");
+            perks.add(i == 0 ? "Ready-made kill messages" : i == 1 ? "Kill messages in your own words" : "Kill messages with counters");
+            if (perk(Online.rankDiscount, id) > 0) perks.add(perk(Online.rankDiscount, id) + "% off in the store");
+            if (perk(Online.rankDaily, id) > 0) perks.add(perk(Online.rankDaily, id) + " Rubies every day");
+            for (int k = 0; k < perks.size(); k++) {
                 R.circle(cx + 12, cy + 30.5f + k * 11, 1.3f, R.alpha(dev.lumen.online.Rank.accent(id, ""), 0.9f));
-                Fnt.draw(perks[k], cx + 18, cy + 27 + k * 11, 7, TEXT);
+                Fnt.draw(perks.get(k), cx + 18, cy + 27 + k * 11, 7, TEXT);
             }
             String krw = i == 2 ? num(perk(Online.rankKrw, "earth_month")) + " KRW a month  /  " + num(perk(Online.rankKrw, "earth_year")) + " a year" : num(perk(Online.rankKrw, id)) + " KRW";
             List<Object[]> buttons = rankButtons(i, cx, cy, cw);
@@ -573,15 +575,18 @@ final class StorePage {
             R.mcText(Online.contact.isEmpty() ? "MOON and SUN are kept for good. EARTH runs for a month or a year." : "Contact: " + Online.contact, x0 + 12, y + 24, MUTED, false);
             return;
         }
-        // daily
+        // daily Rubies, for the ranks that have them
+        boolean daily = perk(Online.rankDaily, Online.rank) > 0;
+        if (daily) {
         R.roundRect(x0, y, w, 26, Theme.radius, Theme.card);
         Fnt.draw("Daily Rubies", x0 + 12, y + mid(26, 9), 9, TEXT);
         if (Online.rankEvent) Fnt.draw("Rubies buy ranks until " + day(Online.rankEventUntil), x0 + 84, y + mid(26, 7), 7, MUTED);
         boolean can = Online.dailyAvailable && !Online.busy, hov = can && R.in(mx, my, x0 + w - 122, y + 4, 112, 18);
         R.roundRect(x0 + w - 122, y + 4, 112, 18, 5, can ? (hov ? 0xFF38D283 : GREEN) : Theme.ctl);
         Fnt.track(can ? "CLAIM " + num(Online.dailyRubies) : "COME BACK TOMORROW", x0 + w - 66, y + 4 + mid(18, 7), 7, Fnt.BOLD, 1f, can ? TEXT : MUTED);
-        // the name
         y += 32;
+        }
+        // the name
         boolean sun = !"moon".equals(Online.rank), earth = "earth".equals(Online.rank);
         R.roundRect(x0, y, w, bh - (y - by), Theme.radius, Theme.card);
         Fnt.draw("Your name", x0 + 12, y + 8, 9, TEXT);
@@ -637,8 +642,10 @@ final class StorePage {
         }
         if (!Online.hasRank()) return;
         float y = by + RANK_H + 6;
-        if (Online.dailyAvailable && R.in(mx, my, x0 + w - 122, y + 4, 112, 18)) { Online.claimDaily(); return; }
-        y += 32;
+        if (perk(Online.rankDaily, Online.rank) > 0) {
+            if (Online.dailyAvailable && R.in(mx, my, x0 + w - 122, y + 4, 112, 18)) { Online.claimDaily(); return; }
+            y += 32;
+        }
         boolean sun = !"moon".equals(Online.rank), earth = "earth".equals(Online.rank);
         for (int i = 0; i <= 16; i++) if (R.in(mx, my, x0 + 62 + i * 15f, y + 22, 12, 12)) { Online.setColor(i == 16 ? 0 : COLORS.charAt(i)); return; }
         for (int i = 0; sun && i < dev.lumen.online.Rank.NAME_GRADIENTS; i++) if (R.in(mx, my, x0 + 62 + i * 32f, y + 40, 28, 12)) { Online.setNameStyle("g" + (i + 1)); return; }

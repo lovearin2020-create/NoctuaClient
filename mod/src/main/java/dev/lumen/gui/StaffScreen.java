@@ -89,7 +89,7 @@ public class StaffScreen extends GuiScreen {
                     int delta = o.get("delta").getAsInt();
                     out.add((at.length() >= 16 ? at.substring(5, 16).replace('T', ' ') : at) + "  " + s(o, "reason") + (ref.isEmpty() ? "" : " " + ref)
                             + (delta == 0 ? "" : (delta > 0 ? "  +" : "  ") + delta) + (actor.isEmpty() || actor.length() > 16 ? "" : "  by " + actor));
-                    if (out.size() >= 6) break;
+                    if (out.size() >= 7) break;
                 }
                 ledger = out;
             }
@@ -131,7 +131,7 @@ public class StaffScreen extends GuiScreen {
         float[] ws = {36, 30, 58, 54, 40};
         float x = 0;
         for (int i = 0; i < ranks.length; i++) { b.add(new Object[]{ranks[i], labels[i], x, y, ws[i], i == 4 ? RED : R.ACCENT}); x += ws[i] + 4; }
-        y += 40;
+        y += 34;
         if (!"owner".equals(picked.staff) && !picked.name.equalsIgnoreCase(mc.getSession().getUsername())) {
             x = 0;
             b.add(new Object[]{"helper", "HELPER", x, y, 50f, R.ACCENT}); x += 54;
@@ -183,7 +183,7 @@ public class StaffScreen extends GuiScreen {
         field("PLAYER", query, focus == 0, x + 14, y + 32, LIST_W - 44);
         boolean sh = R.in(mx, my, x + 14 + LIST_W - 40, y + 40, 40, 15);
         R.roundRect(x + 14 + LIST_W - 40, y + 40, 40, 15, 4, sh ? 0xFF6AA0FF : R.ACCENT);
-        Fnt.track("FIND", x + 14 + LIST_W - 20, y + 44.6f, 6, Fnt.BOLD, 0.8f, TEXT);
+        Fnt.track("FIND", x + 14 + LIST_W - 20, y + 43.4f, 6, Fnt.BOLD, 0.8f, TEXT);
         float ly = y + 62, lh = H - 62 - 12;
         List<Row> list = rows;
         float max = Math.max(0, list.size() * 19 - lh);
@@ -225,7 +225,7 @@ public class StaffScreen extends GuiScreen {
                 field("RUBIES (- TAKES)", amount, focus == 1, px, by + 44, 60);
                 field("NOTE", reason, focus == 2, px + 66, by + 44, 124);
                 Fnt.draw("RANK", px, by + 76, 6, MUTED);
-                Fnt.draw("STAFF ROLE", px, by + 116, 6, MUTED);
+                Fnt.draw("STAFF ROLE", px, by + 110, 6, MUTED);
                 for (Object[] b : buttons()) {
                     String id = (String) b[0];
                     float bx = px + (Float) b[2], bw = (Float) b[4], bh = 15;
@@ -233,11 +233,11 @@ public class StaffScreen extends GuiScreen {
                     boolean hov = R.in(mx, my, bx, byy, bw, bh), arm = armed(id);
                     int col = (Integer) b[5];
                     R.roundRect(bx, byy, bw, bh, 4, arm ? 0xFFE0A050 : hov ? col : R.alpha(col, 0.45f));
-                    Fnt.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 4.6f, 6, Fnt.BOLD, 0.6f, TEXT);
+                    Fnt.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 3.4f, 6, Fnt.BOLD, 0.6f, TEXT);
                 }
-                Fnt.draw("RECENT", px, y + 190, 6, MUTED);
+                Fnt.draw("RECENT", px, y + 178, 6, MUTED);
                 List<String> lg = ledger;
-                for (int i = 0; i < lg.size(); i++) R.mcText(Rank.plain(mc.fontRendererObj.trimStringToWidth(lg.get(i), (int) pw)), px, y + 199 + i * 9, 0xFF7C8496, false);
+                for (int i = 0; i < lg.size(); i++) R.mcText(Rank.plain(mc.fontRendererObj.trimStringToWidth(lg.get(i), (int) pw)), px, y + 188 + i * 9, 0xFF7C8496, false);
             }
         }
         String n = note;
