@@ -30,10 +30,15 @@ public abstract class MixinFontRenderer implements FontAccess {
     @Shadow private boolean unicodeFlag;
     @Shadow @Final private net.minecraft.client.renderer.texture.TextureManager renderEngine;
     private String lumen$widthKey;
+    /** The colouring a rank tag or name gradient has opened (0 none), where it began, and whether the next character names it. */
+    private char lumen$grad;
+    private float lumen$gradX;
+    private boolean lumen$gradNext, lumen$shadowPass;
 
     /** A line drawn a few times already is replayed from a ready-made drawing; see {@link dev.lumen.perf.TextCache}. */
     @Inject(method = "renderStringAtPos", at = @At("HEAD"), cancellable = true)
     private void lumen$fast(String text, boolean shadow, CallbackInfo ci) {
+        lumen$shadowPass = shadow; lumen$grad = 0; lumen$gradNext = false;
         if (renderEngine == null || !Hooks.fastText()) return;
         dev.lumen.perf.TextCache.Entry e = dev.lumen.perf.TextCache.find(text, shadow, unicodeFlag, locationFontTexture, red, green, blue, alpha, Online.MARK);
         if (e == null) return;
@@ -84,14 +89,26 @@ public abstract class MixinFontRenderer implements FontAccess {
     /** The Lumen mark in front of a Lumen user's name is one reserved character, drawn here as a picture. */
     @Inject(method = "renderChar", at = @At("HEAD"), cancellable = true)
     private void lumen$mark(char ch, boolean italic, CallbackInfoReturnable<Float> cir) {
-        if (ch != Online.MARK) return;
-        Hooks.nameMark(posX, posY, red, green, blue, alpha);
-        cir.setReturnValue(Online.MARK_WIDTH);
+        if (ch == Online.MARK) {
+            Hooks.nameMark(posX, posY, red, green, blue, alpha);
+            cir.setReturnValue(Online.MARK_WIDTH);
+            return;
+        }
+        // rank tags and name gradients: the letters between the two reserved characters get their colour here
+        if (lumen$gradNext) { lumen$gradNext = false; lumen$grad = ch; lumen$gradX = posX; cir.setReturnValue(0f); return; }
+        if (ch == dev.lumen.online.Rank.OPEN) { lumen$gradNext = true; cir.setReturnValue(0f); return; }
+        if (ch == dev.lumen.online.Rank.CLOSE) { lumen$grad = 0; cir.setReturnValue(0f); return; }
+        if (lumen$grad != 0) {
+            int c = dev.lumen.online.Rank.colour(lumen$grad, posX - lumen$gradX, System.currentTimeMillis());
+            float k = lumen$shadowPass ? 0.25f / 255f : 1f / 255f;
+            net.minecraft.client.renderer.GlStateManager.color(((c >> 16) & 255) * k, ((c >> 8) & 255) * k, (c & 255) * k, alpha);
+        }
     }
 
     @Inject(method = "getCharWidth", at = @At("HEAD"), cancellable = true)
     private void lumen$markWidth(char ch, CallbackInfoReturnable<Integer> cir) {
         if (ch == Online.MARK) cir.setReturnValue((int) Online.MARK_WIDTH);
+        else if (dev.lumen.online.Rank.reserved(ch)) cir.setReturnValue(0);
     }
 
     /** The game re-reads its own glyph sheet here; ours is not a file it can read, so it is taken off first. */

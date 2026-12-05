@@ -50,7 +50,7 @@ public final class TextCache {
         if (n < 3 || n > 512) return false;
         for (int i = 0; i < n; i++) {
             char c = s.charAt(i);
-            if (c == mark) return false;
+            if (c == mark || dev.lumen.online.Rank.reserved(c)) return false;
             if (c == '§' && i + 1 < n) { char k = s.charAt(i + 1); if (k == 'k' || k == 'K') return false; }
         }
         return true;
