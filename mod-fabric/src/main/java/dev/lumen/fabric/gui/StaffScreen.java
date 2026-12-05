@@ -189,7 +189,7 @@ public class StaffScreen extends Screen {
         field("PLAYER", query, focus == 0, x + 14, y + 32, LIST_W - 44);
         boolean sh = Draw.in(mx, my, x + 14 + LIST_W - 40, y + 40, 40, 15);
         Draw.roundRect(x + 14 + LIST_W - 40, y + 40, 40, 15, 4, sh ? 0xFF6AA0FF : Draw.ACCENT);
-        Draw.track("FIND", x + 14 + LIST_W - 20, y + 44.6f, 6, 0.8f, TEXT);
+        Draw.track("FIND", x + 14 + LIST_W - 20, y + 45.2f, 6, 0.8f, TEXT);
         float ly = y + 62, lh = H - 62 - 12;
         List<Row> list = rows;
         float max = Math.max(0, list.size() * 19 - lh);
@@ -239,7 +239,7 @@ public class StaffScreen extends Screen {
                     boolean hov = Draw.in(mx, my, bx, byy, bw, bh), arm = armed(id);
                     int col = (Integer) b[5];
                     Draw.roundRect(bx, byy, bw, bh, 4, arm ? 0xFFE0A050 : hov ? col : Draw.alpha(col, 0.45f));
-                    Draw.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 4.6f, 6, 0.6f, TEXT);
+                    Draw.track(arm ? "SURE?" : (String) b[1], bx + bw / 2f, byy + 5.2f, 6, 0.6f, TEXT);
                 }
                 Draw.ui("RECENT", px, y + 178, 6, MUTED);
                 List<String> lg = ledger;

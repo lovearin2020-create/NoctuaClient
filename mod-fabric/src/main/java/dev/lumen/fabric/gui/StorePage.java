@@ -52,7 +52,8 @@ final class StorePage {
     /** Where to put text of this size so its capitals sit in the middle of a box this tall (the font keeps room above them). */
     private static float mid(float h, int size) { return (h - size) / 2f; }
     /** The same for the spaced-out capital labels, which sit lower in their line. */
-    private static float midT(float h, int size) { return h / 2f - size * 0.69f; }
+    /** Where a button label (capitals, drawn by Draw.track) starts so that it sits in the middle of a box h high. */
+    private static float midT(float h, int size) { return (h - size * 0.84f) / 2f; }
 
     private static final Identifier GEM = Identifier.fromNamespaceAndPath("lumen", "gem");
     private static boolean gemReady;
@@ -459,7 +460,7 @@ final class StorePage {
                 String label = arm ? "SURE?" : (what.equals("earth_month") ? "30D  " : what.equals("earth_year") ? "1Y  " : "") + num(cost);
                 float lw = Draw.uiWidth(label, 7, true) + (arm ? 0 : 11);
                 if (!arm) gem(bx + (bw - lw) / 2f, byy + 4, 8, can ? 0xFFFFFFFF : RUBY);
-                Draw.uiB(label, bx + (bw - lw) / 2f + (arm ? 0 : 11), byy + mid(16, 7), 7, can ? TEXT : MUTED);
+                Draw.uiB(label, bx + (bw - lw) / 2f + (arm ? 0 : 11), byy + mid(16, 7) + 0.3f, 7, can ? TEXT : MUTED);
             }
         }
 
