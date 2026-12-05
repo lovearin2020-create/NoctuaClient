@@ -37,6 +37,8 @@ public final class Online {
         public final int price;
         /** 0 common, 1 rare, 2 epic, 3 legendary. */
         public final int rarity;
+        /** The set this piece is sold in ("" for a piece sold alone): buying one piece of a set buys all of it. */
+        public String set = "";
         Item(String id, String slot, String name, int price, int rarity) { this.id = id; this.slot = slot; this.name = name; this.price = price; this.rarity = rarity; }
         public boolean animated() { return dev.lumen.cosmetics.CapeAnim.is(id); }
     }
@@ -79,6 +81,8 @@ public final class Online {
     public static boolean killOn() { return killAllowed() && !killMsg.isEmpty() && (equipped.containsKey("killmsg") || hasRank()); }
     /** What an item costs you, with your rank's discount (the server works it out the same way). */
     public static int price(Item it) { return it.price * (100 - Math.max(0, Math.min(90, discount))) / 100; }
+    /** How many pieces the item's set has (0 for a piece sold alone). */
+    public static int setSize(Item it) { if (it.set.isEmpty()) return 0; int n = 0; for (Item i : items) if (i.set.equals(it.set)) n++; return n; }
     public static final String[] RARITY = {"Common", "Rare", "Epic", "Legendary"};
     public static final int[] RARITY_RGB = {0xFF9AA3B5, 0xFF4C8DFF, 0xFFA66BFF, 0xFFF5C542};
     public static final String KILL_ITEM = "killmsg_custom";
@@ -527,7 +531,9 @@ public final class Online {
             // servers from before rarity existed: go by the price, as the server itself does
             int rar = java.util.Arrays.asList("common", "rare", "epic", "legendary").indexOf(str(o, "rarity"));
             if (rar < 0) rar = price >= 5000 ? 3 : price >= 900 ? 2 : price >= 300 ? 1 : 0;
-            its.add(new Item(o.get("id").getAsString(), o.get("slot").getAsString(), o.get("name").getAsString(), price, rar));
+            Item it = new Item(o.get("id").getAsString(), o.get("slot").getAsString(), o.get("name").getAsString(), price, rar);
+            try { if (o.has("set") && !o.get("set").isJsonNull()) it.set = o.get("set").getAsString(); } catch (Throwable ignored) {}
+            its.add(it);
         }
         items = its;
         Set<String> own = new HashSet<String>();

@@ -390,6 +390,9 @@ public final class Ko {
         t("Wearing", "착용 중");
         t("WEARING", "착용 중");
         t("BUY", "구매");
+        t("SET", "세트");
+        t("BUY SET", "세트 구매");
+        r("Set of", "^Set of (\\d+): bought together$", "$1종 세트: 함께 구매됩니다");
         t("BUYING...", "구매 중...");
         t("CONFIRM PURCHASE", "구매 확인");
         t("EQUIP", "착용");

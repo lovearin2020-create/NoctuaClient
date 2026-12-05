@@ -288,6 +288,7 @@ final class StorePage {
         int rc = Online.RARITY_RGB[show.rarity];
         pill(Online.RARITY[show.rarity].toUpperCase(), px + 10, infoY, rc);
         if (show.animated()) pill("ANIMATED", px + 14 + pillW(Online.RARITY[show.rarity].toUpperCase()), infoY, GOLD);
+        if (!show.set.isEmpty()) pill("SET", px + 14 + pillW(Online.RARITY[show.rarity].toUpperCase()) + (show.animated() ? pillW("ANIMATED") + 4 : 0), infoY, 0xFFFF5A5A);
         Draw.uiB(Draw.fit(show.name, 12, pw - 20), px + 10, infoY + 15, 12, TEXT);
         boolean own = Online.owned.contains(show.id), on = show.id.equals(Online.equipped.get(show.slot));
         Draw.ui(SLOT_NAME[java.util.Arrays.asList(SLOTS).indexOf(show.slot)] + (on ? "  -  wearing" : own ? "  -  owned" : ""), px + 10, infoY + 32, 7, on ? GREEN : MUTED);
@@ -295,6 +296,7 @@ final class StorePage {
             if (show.price == 0) Draw.uiB("Free", px + 10, infoY + 48, 11, GREEN);
             else price(show.price, px + 10, infoY + 48, 11, Online.rubies >= show.price ? TEXT : 0xFFFF7A8A);
         }
+        if (!show.set.isEmpty() && !Online.owned.contains(show.id)) Draw.ui("Set of " + Online.setSize(show) + ": bought together", px + 10, infoY + 65, 7, MUTED);
         // the button always acts on the picked item, so it gives way to a hint while the mouse is on another card
         if (cur == null) return;
         if (show != cur) { Draw.uiCenter("Click the card to select it", px + pw / 2f, by + bh - 22, 7, MUTED); return; }
@@ -303,7 +305,7 @@ final class StorePage {
         if (cOn) button("TAKE OFF", bx, byy, bw, 20, Theme.bar, Theme.barHover, TEXT, mx, my);
         else if (cOwn) button("EQUIP", bx, byy, bw, 20, GREEN, 0xFF38D283, 0xFFFFFFFF, mx, my);
         else if (Online.rubies < cur.price) button("NEED " + num(cur.price - Online.rubies) + " MORE", bx, byy, bw, 20, Theme.bar, Theme.barHover, MUTED, mx, my);
-        else button(cur.price == 0 ? "GET" : "BUY", bx, byy, bw, 20, Draw.ACCENT, 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
+        else button(cur.price == 0 ? "GET" : cur.set.isEmpty() ? "BUY" : "BUY SET", bx, byy, bw, 20, Draw.ACCENT, 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
     }
 
     /** The purchase window's place: x, y, w, h. */

@@ -108,12 +108,56 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
         GlStateManager.popMatrix();
     }
 
+    /** The Santa cloak: a cloth that follows the wearer the way the game's own cape does, with folds and waves of its own. */
+    private void renderCloak(AbstractClientPlayer p, float pt, float age, float walk) {
+        double d0 = p.prevChasingPosX + (p.chasingPosX - p.prevChasingPosX) * pt - (p.prevPosX + (p.posX - p.prevPosX) * pt);
+        double d1 = p.prevChasingPosY + (p.chasingPosY - p.prevChasingPosY) * pt - (p.prevPosY + (p.posY - p.prevPosY) * pt);
+        double d2 = p.prevChasingPosZ + (p.chasingPosZ - p.prevChasingPosZ) * pt - (p.prevPosZ + (p.posZ - p.prevPosZ) * pt);
+        float f = p.prevRenderYawOffset + (p.renderYawOffset - p.prevRenderYawOffset) * pt;
+        double sin = Math.sin(f * Math.PI / 180.0), cos = -Math.cos(f * Math.PI / 180.0);
+        float lift = Math.max(-6f, Math.min(32f, (float) d1 * 10f));
+        float back = Math.max(0, (float) (d0 * sin + d2 * cos) * 100f);
+        float side = (float) (d0 * cos - d2 * sin) * 100f;
+        float bob = p.prevCameraYaw + (p.cameraYaw - p.prevCameraYaw) * pt;
+        lift += (float) Math.sin((p.prevDistanceWalkedModified + (p.distanceWalkedModified - p.prevDistanceWalkedModified) * pt) * 6f) * 32f * bob;
+        if (Float.isNaN(lift) || Float.isNaN(back) || Float.isNaN(side)) { lift = back = side = 0; }
+        java.util.List<Cloak.Piece> pieces = Cloak.build(6f + Math.min(back, 150f) / 2f + lift, side / 2f, Math.max(0f, Math.min(1f, walk)), age, p.getCurrentArmor(2) != null);
+        GlStateManager.pushMatrix();
+        if (p.isSneaking()) {
+            GlStateManager.translate(0, 0.2f, 0);
+            GlStateManager.rotate(28.6f, 1, 0, 0);
+        }
+        GlStateManager.scale(0.0625f, 0.0625f, 0.0625f);
+        GlStateManager.disableTexture2D();
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.disableCull();
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
+        GL11.glBegin(GL11.GL_QUADS);
+        GL11.glNormal3f(0, -1, 0); // lit evenly; the folds are shaded by the cloth's own colours
+        for (Cloak.Piece q : pieces) {
+            for (int i = 0; i < 4; i++) {
+                int c = q.c[i];
+                GL11.glColor4f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1f);
+                GL11.glVertex3f(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]);
+            }
+        }
+        GL11.glEnd();
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.enableCull();
+        GlStateManager.enableTexture2D();
+        GL11.glColor4f(1f, 1f, 1f, 1f);
+        GlStateManager.resetColor();
+        GlStateManager.color(1, 1, 1, 1);
+        GlStateManager.popMatrix();
+    }
+
     public void doRenderLayer(AbstractClientPlayer p, float limbSwing, float limbSwingAmount, float pt, float age, float yaw, float pitch, float scale) {
         String id = dev.lumen.online.Online.wear(p, "wings");
         if (id == null || p.isInvisible()) return;
         if (id.equals("wings_dragon")) { renderDragon(p, 0, age); return; }
         if (id.equals("wings_shadow")) { renderDragon(p, 0xFF7A5BD6, age); return; }
         if (id.equals("wings_ruby")) { renderDragon(p, 0xFFFF3B55, age); return; }
+        if (Cloak.is(id)) { renderCloak(p, pt, age, limbSwingAmount); return; }
         if (Art.wings(id)) { renderArt(p, id, age); return; }
         boolean angel = id.equals("wings_angel");
         // feather colour at the root and at the tip, the edge line, and how solid the wing is

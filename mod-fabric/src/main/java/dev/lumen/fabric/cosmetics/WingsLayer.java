@@ -93,6 +93,7 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         if (id.equals("wings_dragon")) dragon(ps, out, light, -1, age, airborne);
         else if (id.equals("wings_shadow")) dragon(ps, out, light, 0xFF7A5BD6, age, airborne);
         else if (id.equals("wings_ruby")) dragon(ps, out, light, 0xFFFF3B55, age, airborne);
+        else if (Cloak.is(id)) cloak(ps, out, light, state, age);
         else if (Art.wings(id)) art(ps, out, id, age, airborne);
         else feathered(ps, out, light, id, age, airborne);
         ps.popPose();
@@ -167,6 +168,23 @@ public class WingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             });
             ps.popPose();
         }
+    }
+
+    /** The Santa cloak: a cloth that follows the wearer the way the game's own cape does, with folds and waves of its own. */
+    private void cloak(PoseStack ps, SubmitNodeCollector out, int light, AvatarRenderState state, float age) {
+        float lean = 6f + Math.min(150f, Math.max(0f, state.capeLean)) / 2f + state.capeFlap;
+        if (Float.isNaN(lean)) lean = 6f;
+        java.util.List<Cloak.Piece> pieces = Cloak.build(lean, Float.isNaN(state.capeLean2) ? 0f : state.capeLean2 / 2f, Math.max(0f, Math.min(1f, state.walkAnimationSpeed)), age, state.chestEquipment != null && !state.chestEquipment.isEmpty());
+        ps.pushPose();
+        ps.scale(0.0625f, 0.0625f, 0.0625f);
+        out.submitCustomGeometry(ps, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(Geo.white()), (pose, buf) -> {
+            for (Cloak.Piece q : pieces) {
+                // once facing each way, so the cloth shows from behind and from underneath alike
+                for (int i = 0; i < 4; i++) Geo.vertex(buf, pose, light, q.c[i], q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]);
+                for (int i = 3; i >= 0; i--) Geo.vertex(buf, pose, light, q.c[i], q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]);
+            }
+        });
+        ps.popPose();
     }
 
     /** The wings drawn from Art's flat pieces: butterfly, phoenix and void. They give off their own light. */

@@ -399,6 +399,7 @@ final class StorePage {
         int rc = Online.RARITY_RGB[show.rarity];
         pill(Online.RARITY[show.rarity].toUpperCase(), px + 10, infoY, rc);
         if (show.animated()) pill("ANIMATED", px + 14 + pillW(Online.RARITY[show.rarity].toUpperCase()), infoY, GOLD);
+        if (!show.set.isEmpty()) pill("SET", px + 14 + pillW(Online.RARITY[show.rarity].toUpperCase()) + (show.animated() ? pillW("ANIMATED") + 4 : 0), infoY, 0xFFFF5A5A);
         Fnt.drawB(Fnt.fit(show.name, 12, pw - 20), px + 10, infoY + 13, 12, TEXT);
         boolean own = Online.owned.contains(show.id), on = show.id.equals(Online.equipped.get(show.slot));
         Fnt.draw(SLOT_NAME[java.util.Arrays.asList(SLOTS).indexOf(show.slot)] + (on ? "  -  wearing" : own ? "  -  owned" : ""), px + 10, infoY + 30, 7, on ? GREEN : MUTED);
@@ -409,6 +410,7 @@ final class StorePage {
                 if (Online.discount > 0) Fnt.draw("-" + Online.discount + "%", px + 14 + priceW(Online.price(show), 11), infoY + 49, 7, GREEN);
             }
         }
+        if (!show.set.isEmpty() && !Online.owned.contains(show.id)) Fnt.draw("Set of " + Online.setSize(show) + ": bought together", px + 10, infoY + 63, 7, MUTED);
         // the button always acts on the picked item, so pointing at another card never changes what a click does
         if (cur == null) return;
         if (show != cur) { Fnt.center("Click the card to select it", px + pw / 2f, by + bh - 24, 7, MUTED); return; }
@@ -417,7 +419,7 @@ final class StorePage {
         if (cOn) button("TAKE OFF", bx, byy, bw, 20, Theme.bar, Theme.barHover, TEXT, mx, my);
         else if (cOwn) button("EQUIP", bx, byy, bw, 20, GREEN, 0xFF38D283, 0xFFFFFFFF, mx, my);
         else if (Online.rubies < Online.price(cur)) button("NEED " + num(Online.price(cur) - Online.rubies) + " MORE", bx, byy, bw, 20, Theme.bar, Theme.barHover, MUTED, mx, my);
-        else button(cur.price == 0 ? "GET" : "BUY", bx, byy, bw, 20, R.ACCENT, 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
+        else button(cur.price == 0 ? "GET" : cur.set.isEmpty() ? "BUY" : "BUY SET", bx, byy, bw, 20, R.ACCENT, 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
     }
 
     /** The purchase window's place: x, y, w, h. */

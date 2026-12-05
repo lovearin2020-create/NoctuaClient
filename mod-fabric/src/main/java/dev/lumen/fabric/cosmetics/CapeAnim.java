@@ -16,7 +16,7 @@ public final class CapeAnim {
 
     public static boolean is(String id) {
         return "cape_eclipse".equals(id) || "cape_starfall".equals(id) || "cape_nebula".equals(id)
-                || "cape_moonlit".equals(id) || "cape_koi".equals(id) || "cape_owl".equals(id) || "cape_thunder".equals(id);
+                || "cape_moonlit".equals(id) || "cape_koi".equals(id) || "cape_owl".equals(id) || "cape_thunder".equals(id) || "cape_reindeer".equals(id);
     }
 
     private static Color rgba(int rgb, double a) { return new Color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) Math.max(0, Math.min(255, a))); }
@@ -45,7 +45,115 @@ public final class CapeAnim {
         else if ("cape_koi".equals(id)) koi(g, w, h, t);
         else if ("cape_owl".equals(id)) owl(g, w, h, t);
         else if ("cape_thunder".equals(id)) thunder(g, w, h, t);
+        else if ("cape_reindeer".equals(id)) reindeer(g, w, h, t);
         else eclipse(g, w, h, t);
+    }
+
+    /** A leg of the reindeer: from the hip, the thigh at one angle and the shin at another (degrees from straight down, forwards positive). */
+    private static void leg(Graphics2D g, double hx, double hy, double a, double b, double len, float wide, Color fur) {
+        double kx = hx + Math.sin(Math.toRadians(a)) * len * 0.5, ky = hy + Math.cos(Math.toRadians(a)) * len * 0.5;
+        double fx = kx + Math.sin(Math.toRadians(b)) * len * 0.55, fy = ky + Math.cos(Math.toRadians(b)) * len * 0.55;
+        g.setStroke(new BasicStroke(wide, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(fur);
+        g.draw(new Line2D.Double(hx, hy, kx, ky));
+        g.setStroke(new BasicStroke(wide * 0.78f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Double(kx, ky, fx, fy));
+        g.setColor(new Color(0x22140C));
+        g.fill(new Ellipse2D.Double(fx - wide * 0.5, fy - wide * 0.35, wide, wide * 0.8));
+    }
+
+    /** A reindeer running through a snowy night. It moves in steps, two a second, like a flip book. */
+    private static void reindeer(Graphics2D g, int w, int h, double t) {
+        int step = (int) Math.floor(t * 2.0), f = step & 3;
+        g.setPaint(new LinearGradientPaint(0, 0, 0, h, new float[]{0f, 0.6f, 1f}, new Color[]{new Color(0x0B1338), new Color(0x1B3A6B), new Color(0x2E6C8E)}));
+        g.fillRect(0, 0, w, h);
+        glow(g, w * 0.74, h * 0.16, w * 0.42, 0xFFF3C4, 120);
+        g.setColor(new Color(0xFFF6D8));
+        g.fill(new Ellipse2D.Double(w * 0.62, h * 0.085, w * 0.24, w * 0.24));
+        twinkle(g, w, (int) (h * 0.55), t, 31, 14);
+        // far hills and trees slide past, a step at a time
+        double slide = step * w * 0.09;
+        g.setColor(new Color(0x9FC1DC));
+        for (int i = -1; i < 4; i++) {
+            double x = ((i * w * 0.55 - slide * 0.5) % (w * 2.2) + w * 2.2) % (w * 2.2) - w * 0.6;
+            g.fill(new Ellipse2D.Double(x, h * 0.70, w * 0.9, h * 0.22));
+        }
+        for (int i = 0; i < 4; i++) {
+            double x = ((i * w * 0.47 - slide) % (w * 1.6) + w * 1.6) % (w * 1.6) - w * 0.3, base = h * 0.78, s = w * (0.10 + (i % 2) * 0.03);
+            g.setColor(new Color(0x12402F));
+            for (int k = 0; k < 3; k++) {
+                java.awt.geom.Path2D.Double tri = new java.awt.geom.Path2D.Double();
+                double ty = base - s * (0.9 + k * 0.75), half = s * (0.95 - k * 0.22);
+                tri.moveTo(x - half, ty + s * 0.95); tri.lineTo(x + half, ty + s * 0.95); tri.lineTo(x, ty - s * 0.2); tri.closePath();
+                g.fill(tri);
+            }
+            g.setColor(new Color(0xF4FAFF));
+            g.fill(new Ellipse2D.Double(x - s * 0.22, base - s * 2.75, s * 0.44, s * 0.3));
+        }
+        g.setColor(new Color(0xEAF4FB));
+        g.fill(new Ellipse2D.Double(-w * 0.3, h * 0.80, w * 1.6, h * 0.5));
+
+        // the reindeer, facing right; it rises and falls with its stride
+        double[] lift = {0.0, -0.012, -0.03, -0.012};
+        double bx = w * 0.46, by = h * (0.60 + lift[f]), bw = w * 0.50, bh = h * 0.115, legLen = h * 0.19;
+        float lw = Math.max(1.5f, w * 0.058f);
+        Color fur = new Color(0x8A5A32), furDark = new Color(0x6B4424), belly = new Color(0xD9C2A0);
+        // {front thigh, front shin, back thigh, back shin} for the near legs; the far pair runs half a stride behind
+        double[][] pose = {{-28, 22, 30, -38}, {8, 30, -6, -30}, {52, 18, -50, -8}, {20, -22, -18, -42}};
+        double[] far = pose[(f + 2) & 3], near = pose[f];
+        double hipF = bx + bw * 0.30, hipB = bx - bw * 0.32, hipY = by + bh * 0.25;
+        leg(g, hipF - lw * 0.4, hipY, far[0], far[1], legLen, lw * 0.9f, furDark);
+        leg(g, hipB - lw * 0.4, hipY, far[2], far[3], legLen, lw * 0.9f, furDark);
+        g.setColor(fur);
+        g.fill(new Ellipse2D.Double(bx - bw * 0.5, by - bh * 0.5, bw, bh));
+        g.setColor(belly);
+        g.fill(new Ellipse2D.Double(bx - bw * 0.30, by + bh * 0.12, bw * 0.6, bh * 0.36));
+        g.setColor(new Color(0xF4EDE0)); // the tail
+        g.fill(new Ellipse2D.Double(bx - bw * 0.58, by - bh * 0.42, bw * 0.14, bh * 0.42));
+        // neck and head
+        g.setStroke(new BasicStroke(lw * 1.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(fur);
+        double nx = bx + bw * 0.36, ny = by - bh * 0.12, hx = bx + bw * 0.58, hy = by - bh * 1.25 + (f == 2 ? -h * 0.008 : 0);
+        g.draw(new Line2D.Double(nx, ny, hx, hy));
+        g.setColor(belly);
+        g.setStroke(new BasicStroke(lw * 0.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Double(nx + lw * 0.5, ny + lw * 0.2, hx + lw * 0.2, hy + lw * 0.9));
+        g.setColor(fur);
+        g.fill(new Ellipse2D.Double(hx - bw * 0.10, hy - bh * 0.42, bw * 0.34, bh * 0.66));
+        g.fill(new Ellipse2D.Double(hx - bw * 0.15, hy - bh * 0.62, bw * 0.10, bh * 0.34)); // ear
+        // antlers
+        g.setColor(new Color(0xE8D2A8));
+        g.setStroke(new BasicStroke(Math.max(1f, lw * 0.42f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int k = 0; k < 2; k++) {
+            double ax = hx - bw * 0.02 + k * bw * 0.07, ay = hy - bh * 0.35, tx = ax - bw * (0.10 - k * 0.06), ty = ay - h * 0.105;
+            g.draw(new Line2D.Double(ax, ay, tx, ty));
+            g.draw(new Line2D.Double(ax + (tx - ax) * 0.45, ay + (ty - ay) * 0.45, ax + (tx - ax) * 0.45 + bw * 0.10, ay + (ty - ay) * 0.45 - h * 0.035));
+            g.draw(new Line2D.Double(ax + (tx - ax) * 0.75, ay + (ty - ay) * 0.75, ax + (tx - ax) * 0.75 - bw * 0.09, ay + (ty - ay) * 0.75 - h * 0.03));
+        }
+        // eye, and the red nose that lights the way
+        g.setColor(new Color(0x140C08));
+        g.fill(new Ellipse2D.Double(hx + bw * 0.06, hy - bh * 0.22, lw * 0.5, lw * 0.5));
+        double rx = hx + bw * 0.235, ry = hy - bh * 0.06;
+        glow(g, rx, ry, w * 0.16, 0xFF3B30, 150 + (f % 2) * 50);
+        g.setColor(new Color(0xFF2D2D));
+        g.fill(new Ellipse2D.Double(rx - lw * 0.55, ry - lw * 0.55, lw * 1.1, lw * 1.1));
+        // a red harness with a bell
+        g.setColor(new Color(0xC2182B));
+        g.setStroke(new BasicStroke(lw * 0.55f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Double(nx - bw * 0.03, ny - bh * 0.42, nx + bw * 0.04, ny + bh * 0.42));
+        g.setColor(new Color(0xF5C542));
+        g.fill(new Ellipse2D.Double(nx + bw * 0.02, ny + bh * 0.36, lw * 0.8, lw * 0.8));
+        leg(g, hipF + lw * 0.3, hipY, near[0], near[1], legLen, lw, fur);
+        leg(g, hipB + lw * 0.3, hipY, near[2], near[3], legLen, lw, fur);
+        // snow kicked up behind the hooves on the push-off, and snow falling, also in steps
+        g.setColor(rgba(0xFFFFFF, 230));
+        if (f == 1 || f == 2) for (int k = 0; k < 4; k++) g.fill(new Ellipse2D.Double(hipB - bw * (0.15 + k * 0.09), h * (0.80 - k * 0.012 * (f == 2 ? 2 : 1)), lw * 0.6, lw * 0.6));
+        Random rnd = new Random(77);
+        for (int i = 0; i < 26; i++) {
+            double x0 = rnd.nextDouble() * w, y0 = rnd.nextDouble() * h, sp = 0.035 + rnd.nextDouble() * 0.03, s = w * (0.008 + rnd.nextDouble() * 0.010);
+            double y = (y0 + step * h * sp) % h, x = ((x0 - step * w * 0.03 + Math.sin(step * 0.9 + i) * w * 0.02) % w + w) % w;
+            g.fill(new Ellipse2D.Double(x - s, y - s, s * 2, s * 2));
+        }
     }
 
     private static void nebula(Graphics2D g, int w, int h, double t) {

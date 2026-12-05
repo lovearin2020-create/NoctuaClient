@@ -202,7 +202,7 @@ public final class Art {
 
     // ------------------------------------------------------------------ hats
 
-    public static boolean hat(String id) { return "hat_headband".equals(id) || "hat_straw".equals(id) || "hat_owlmask".equals(id); }
+    public static boolean hat(String id) { return "hat_headband".equals(id) || "hat_straw".equals(id) || "hat_owlmask".equals(id) || "hat_santa".equals(id); }
 
     private static float[] b(double x1, double y1, double z1, double x2, double y2, double z2, int rgb) {
         return new float[]{(float) Math.min(x1, x2), (float) Math.min(y1, y2), (float) Math.min(z1, z2), (float) Math.max(x1, x2), (float) Math.max(y1, y2), (float) Math.max(z1, z2), rgb};
@@ -233,6 +233,17 @@ public final class Art {
             o.add(b(-3.6, -12.2, -3.6, 3.6, -11.0, 3.6, light)); o.add(b(-2.6, -12.9, -2.6, 2.6, -12.2, 2.6, straw));
             o.add(b(-4.35, -10.2, -4.35, 4.35, -8.95, 4.35, 0xD43A34));
             o.add(b(4.35, -10.0, 0.4, 4.6, -7.4, 1.6, 0xB82E2A)); // the ribbon's end, hanging at the side
+        } else if ("hat_santa".equals(id)) {
+            int red = 0xE0283C, deep = 0xC01E30, fur = 0xFFFFFF;
+            o.add(b(-4.7, -9.7, -4.7, 4.7, -7.7, 4.7, fur));                 // the fur band
+            o.add(b(-4.15, -11.5, -4.15, 4.15, -9.7, 4.15, red));
+            o.add(b(-3.4, -13.1, -3.1, 3.4, -11.5, 3.7, deep));
+            o.add(b(-2.6, -14.5, -1.9, 2.6, -13.1, 4.0, red));
+            o.add(b(-1.9, -15.5, 0.1, 1.9, -14.5, 4.7, deep));               // the top folds over towards the back
+            double sw = Math.sin(age * 0.11) * 0.35, sw2 = Math.sin(age * 0.11 - 0.6) * 0.55;
+            o.add(b(-1.3 + sw * 0.4, -15.3, 2.8, 1.3 + sw * 0.4, -14.0, 6.2, red));
+            o.add(b(-1.0 + sw, -14.3, 5.2, 1.0 + sw, -12.4, 7.0, deep));
+            o.add(b(-1.45 + sw2, -12.9, 4.9, 1.45 + sw2, -10.2, 7.7, fur));  // the pompom, swinging a little
         } else if ("hat_owlmask".equals(id)) {
             int body = 0x3A2A6E, dark = 0x2A1D52, rim = 0x8F6BE0, amber = 0xFFB52E, pupil = 0x0A0714;
             // pushed up onto the top of the head, so it leans back as it rises

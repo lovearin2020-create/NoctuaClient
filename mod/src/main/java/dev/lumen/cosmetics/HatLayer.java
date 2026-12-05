@@ -24,6 +24,9 @@ public class HatLayer implements LayerRenderer<AbstractClientPlayer> {
         boolean glow = id.equals("hat_halo");
         float lx = OpenGlHelper.lastBrightnessX, ly = OpenGlHelper.lastBrightnessY;
         if (glow) { GlStateManager.disableLighting(); OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240f, 240f); }
+        // white fur must stay white: the Santa hat takes the brightness of the place it is in, but no shading from the sun's side
+        boolean even = id.equals("hat_santa");
+        if (even) GlStateManager.disableLighting();
         Shapes.begin();
         if (id.equals("hat_tophat")) topHat();
         else if (id.equals("hat_crown")) crown();
@@ -34,6 +37,7 @@ public class HatLayer implements LayerRenderer<AbstractClientPlayer> {
         else for (float[] b : Art.hatBoxes(id, age)) Shapes.box(b[0], b[1], b[2], b[3], b[4], b[5], (int) b[6]);
         Shapes.end();
         if (glow) { OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lx, ly); GlStateManager.enableLighting(); }
+        if (even) GlStateManager.enableLighting();
         GlStateManager.popMatrix();
     }
 
