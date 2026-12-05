@@ -587,6 +587,7 @@ public final class Online {
 
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent e) {
+        dev.lumen.Hooks.rawText = false; dev.lumen.Hooks.rawLetter = false; // never left on by something that failed half-way
         if (e.phase != TickEvent.Phase.END || ++ticks % 40 != 0) return;
         long now = System.currentTimeMillis();
         if (status == Status.SIGNED_OUT || (status == Status.FAILED && now - lastSignIn > RETRY_MS * 5 && token == null && hasAccount())) {

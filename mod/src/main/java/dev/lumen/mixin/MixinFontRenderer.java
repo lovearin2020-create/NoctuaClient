@@ -93,7 +93,7 @@ public abstract class MixinFontRenderer implements FontAccess {
         if (Hooks.rawText || text == null) return;
         String s;
         try { s = Hooks.nick(text); } catch (Throwable t) { return; }
-        if (s == null || s.indexOf(dev.lumen.online.Rank.OPEN) < 0) return;
+        if (s == null || (s.indexOf(dev.lumen.online.Rank.OPEN) < 0 && s.indexOf(Online.MARK) < 0)) return;
         Hooks.rawText = true;
         try {
             int alpha = (color & 0xFC000000) == 0 ? 0xFF000000 : color & 0xFF000000;
@@ -112,15 +112,20 @@ public abstract class MixinFontRenderer implements FontAccess {
                         char ch = s.charAt(i);
                         if (ch == '\u00a7') { i++; continue; }
                         if (dev.lumen.online.Rank.reserved(ch)) continue;
-                        // the game skips a colour it believes is already set; other text renderers set colours behind its back
-                        net.minecraft.client.renderer.GlStateManager.resetColor();
-                        Hooks.rawLetter = true; // one letter in a colour that changes all the time: not worth keeping a drawing of
-                        try { drawString(style + ch, x, y, alpha | dev.lumen.online.Rank.colour(which, x - from, now), shadow); } finally { Hooks.rawLetter = false; }
-                        x += getCharWidth(ch) + (bold ? 1 : 0);
+                        x += lumen$letter(ch, x, y, alpha | dev.lumen.online.Rank.colour(which, x - from, now), shadow, bold, style);
                     }
                     continue;
                 }
                 if (dev.lumen.online.Rank.reserved(c)) continue;
+                if (c == Online.MARK) { // the Noctua mark is a picture, drawn here so that it shows whatever draws the letters
+                    if (plain.length() > 0) { String p = prevFormat + plain; drawString(p, x, y, color, shadow); x += getStringWidth(p); plain.setLength(0); }
+                    float a = (alpha >>> 24) / 255f;
+                    if (shadow) Hooks.nameMark(x + 1f, y + 1f, 0f, 0f, 0f, a);
+                    Hooks.nameMark(x, y, 1f, 1f, 1f, a);
+                    net.minecraft.client.renderer.GlStateManager.resetColor();
+                    x += Online.MARK_WIDTH;
+                    continue;
+                }
                 if (c == '\u00a7' && i + 1 < n) {
                     char k = Character.toLowerCase(s.charAt(i + 1));
                     if ((k >= '0' && k <= '9') || (k >= 'a' && k <= 'f')) { colour = "\u00a7" + k; style = ""; }
@@ -143,6 +148,42 @@ public abstract class MixinFontRenderer implements FontAccess {
             Hooks.rawText = false;
         }
     }
+    /**
+     * One letter of a rank tag or a gradient name, in its own colour, drawn straight from the font's picture sheet.
+     * Handing each letter to the text renderer as a text of its own made renderers that keep a drawing of every text
+     * they have seen (Patcher) keep a new one for every letter in every shade, pushing out everything else.
+     * @return how far the next letter is to the right
+     */
+    private float lumen$letter(char ch, float x, float y, int argb, boolean shadow, boolean bold, String style) {
+        int w = ch >= 32 && ch <= 126 && !unicodeFlag && renderEngine != null ? getCharWidth(ch) : 0;
+        if (w <= 0) { // not a letter of the plain sheet: the usual way after all
+            Hooks.rawLetter = true;
+            try { drawString(style + ch, x, y, argb, shadow); } finally { Hooks.rawLetter = false; }
+            return getCharWidth(ch) + (bold ? 1 : 0);
+        }
+        float a = (argb >>> 24) / 255f, r = (argb >> 16 & 255) / 255f, g = (argb >> 8 & 255) / 255f, b = (argb & 255) / 255f;
+        net.minecraft.client.renderer.GlStateManager.enableAlpha();
+        net.minecraft.client.renderer.GlStateManager.enableTexture2D();
+        renderEngine.bindTexture(locationFontTexture);
+        float u = (ch % 16 * 8) / 128f, v = (ch / 16 * 8) / 128f, gw = w - 1.01f, du = gw / 128f, dv = 7.99f / 128f;
+        for (int pass = shadow ? 1 : 0; pass >= 0; pass--) {
+            float k = pass == 1 ? 0.25f : 1f;
+            org.lwjgl.opengl.GL11.glColor4f(r * k, g * k, b * k, a);
+            for (int thick = 0; thick <= (bold ? 1 : 0); thick++) {
+                float px = x + pass + thick, py = y + pass;
+                org.lwjgl.opengl.GL11.glBegin(org.lwjgl.opengl.GL11.GL_TRIANGLE_STRIP);
+                org.lwjgl.opengl.GL11.glTexCoord2f(u, v); org.lwjgl.opengl.GL11.glVertex3f(px, py, 0f);
+                org.lwjgl.opengl.GL11.glTexCoord2f(u, v + dv); org.lwjgl.opengl.GL11.glVertex3f(px, py + 7.99f, 0f);
+                org.lwjgl.opengl.GL11.glTexCoord2f(u + du, v); org.lwjgl.opengl.GL11.glVertex3f(px + gw, py, 0f);
+                org.lwjgl.opengl.GL11.glTexCoord2f(u + du, v + dv); org.lwjgl.opengl.GL11.glVertex3f(px + gw, py + 7.99f, 0f);
+                org.lwjgl.opengl.GL11.glEnd();
+            }
+        }
+        // the colour was set behind the game's back: make it forget what it believes is set
+        net.minecraft.client.renderer.GlStateManager.resetColor();
+        return w + (bold ? 1 : 0);
+    }
+
     /** The formatting the piece being gathered started with. */
     private String prevFormat = "";
 

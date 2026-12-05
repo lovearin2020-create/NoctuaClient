@@ -26,7 +26,7 @@
     "MixinRenderEntityItem",
     "MixinEntityLivingBase",
     "MixinGuiTextField",
-    "MixinFontRenderer",
+    "MixinFontRenderer", "MixinFontRendererWidth", "MixinSplitText",
     "MixinResourceManager",
     "MixinScreenShotHelper",
     "MixinBlockModelRenderer",
