@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "dev.lumen"
-version = "3.4.0"
+version = "3.4.1"
 val modid = "lumen"
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(8)) }

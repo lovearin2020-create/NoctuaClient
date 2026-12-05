@@ -42,7 +42,7 @@ public abstract class MixinFontRenderer implements FontAccess {
     @Inject(method = "renderStringAtPos", at = @At("HEAD"), cancellable = true)
     private void lumen$fast(String text, boolean shadow, CallbackInfo ci) {
         lumen$shadowPass = shadow; lumen$grad = 0; lumen$gradNext = false;
-        if (renderEngine == null || !Hooks.fastText()) return;
+        if (renderEngine == null || Hooks.rawLetter || !Hooks.fastText()) return;
         dev.lumen.perf.TextCache.Entry e = dev.lumen.perf.TextCache.find(text, shadow, unicodeFlag, locationFontTexture, red, green, blue, alpha, Online.MARK);
         if (e == null) return;
         if (dev.lumen.perf.TextCache.ready(e)) {
@@ -112,7 +112,10 @@ public abstract class MixinFontRenderer implements FontAccess {
                         char ch = s.charAt(i);
                         if (ch == '\u00a7') { i++; continue; }
                         if (dev.lumen.online.Rank.reserved(ch)) continue;
-                        drawString(style + ch, x, y, alpha | dev.lumen.online.Rank.colour(which, x - from, now), shadow);
+                        // the game skips a colour it believes is already set; other text renderers set colours behind its back
+                        net.minecraft.client.renderer.GlStateManager.resetColor();
+                        Hooks.rawLetter = true; // one letter in a colour that changes all the time: not worth keeping a drawing of
+                        try { drawString(style + ch, x, y, alpha | dev.lumen.online.Rank.colour(which, x - from, now), shadow); } finally { Hooks.rawLetter = false; }
                         x += getCharWidth(ch) + (bold ? 1 : 0);
                     }
                     continue;

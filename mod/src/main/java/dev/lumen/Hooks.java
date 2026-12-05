@@ -162,6 +162,8 @@ public final class Hooks {
 
     /** True while text that already went through {@link #nick} is being drawn piece by piece: the pieces are left as they are. */
     public static boolean rawText;
+    /** True while one letter of a rank tag or a gradient name is being drawn. */
+    public static boolean rawLetter;
 
     public static String nick(String s) { 
         if (rawText) return s;
