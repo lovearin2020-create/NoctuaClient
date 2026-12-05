@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.1.0";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.2.0";
 
     public static ModuleManager modules;
 
@@ -74,6 +74,7 @@ public class Lumen {
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.mods.Waypoints.Command());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.mods.GameTimer.Command());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.gui.StaffScreen.Command());
+        net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.gui.StaffScreen.Vanish());
         try {
             for (RenderPlayer rp : mc.getRenderManager().getSkinMap().values()) {
                 rp.addLayer(new CapeLayer(rp));

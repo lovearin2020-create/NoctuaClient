@@ -478,6 +478,12 @@ public final class Ko {
         t("BUY", "구매");
         t("SET", "세트");
         t("BUY SET", "세트 구매");
+        t("Only the OWNER can do this.", "OWNER만 할 수 있습니다.");
+        t("Others see you as: ", "다른 사람에게 보이는 랭크: ");
+        t("no rank", "랭크 없음");
+        t("/nvanish admin, helper, earth, sun, moon, none - or off to show OWNER again", "/nvanish admin, helper, earth, sun, moon, none 중 하나, 또는 off 로 OWNER 다시 표시");
+        t("You show your real rank again.", "원래 랭크가 다시 보입니다.");
+        t("The rank others see on you has changed.", "다른 사람에게 보이는 랭크를 바꿨습니다.");
         r("Set of", "^Set of (\\d+): bought together$", "$1종 세트: 함께 구매됩니다");
         t("BUYING...", "구매 중...");
         t("CONFIRM PURCHASE", "구매 확인");

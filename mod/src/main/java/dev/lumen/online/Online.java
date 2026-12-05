@@ -61,6 +61,8 @@ public final class Online {
     public static volatile String plusUntil = "", contact = "", plusPriceText = "";
     public static volatile char nameColor;
     /** Your rank in effect ("moon", "sun", "earth" or ""), the one kept for good, and your staff role ("" for none). */
+    /** /nvanish: what the OWNER shows to others instead of OWNER ("admin", "helper", "earth", "sun", "moon", "none"); "" shows the real rank. */
+    public static volatile String vanish = "";
     public static volatile String rank = "", permRank = "", staff = "", earthUntil = "", nameStyle = "", rankEventUntil = "";
     /** What your kill message may hold: "none", "preset" (ready-made wordings), "text" (your own, no counters) or "full". */
     public static volatile String killLevel = "none";
@@ -421,6 +423,12 @@ public final class Online {
     }
 
     /** "moon", "sun", "earth_month" or "earth_year", paid in Rubies while the event runs. */
+    /** The staff role others see on you: your own, unless you are the OWNER showing less. */
+    public static String shownStaff() { return vanish.isEmpty() ? staff : vanish.equals("admin") || vanish.equals("helper") ? vanish : ""; }
+    /** The rank others see on you. */
+    public static String shownRank() { return vanish.equals("moon") || vanish.equals("sun") || vanish.equals("earth") ? vanish : vanish.equals("none") ? "" : rank; }
+    /** OWNER only: show a lower rank to everyone ("admin", "helper", "earth", "sun", "moon", "none"), or "off" for the real one. */
+    public static void setVanish(String as) { JsonObject a = new JsonObject(); a.addProperty("p_as", as); call("lumen_set_vanish", a, "off".equals(as) ? "You show your real rank again." : "The rank others see on you has changed."); }
     public static void buyRank(String what) { JsonObject a = new JsonObject(); a.addProperty("p_what", what); call("lumen_buy_rank", a, "Rank unlocked!"); }
     /** A name gradient ("g1".."g8", or "c" and RRGGBB colours), or null for the plain colour. */
     public static void setNameStyle(String style) {
@@ -509,6 +517,7 @@ public final class Online {
         rank = st.has("rank") ? str(st, "rank") : plus ? "moon" : "";
         permRank = str(st, "perm_rank");
         staff = str(st, "staff");
+        vanish = "owner".equals(staff) ? str(st, "vanish") : "";
         earthUntil = str(st, "earth_until");
         nameStyle = str(st, "name_style");
         rankEventUntil = str(st, "rank_event_until");
@@ -564,7 +573,7 @@ public final class Online {
         Map<String, Deco> m = new HashMap<String, Deco>();
         // Everyone the backend knows is a Noctua user and gets the mark; colour 0 and no style mean a plain name.
         for (EntityPlayerName n : known.values()) if (n.name != null && n.name.length() >= 3) m.put(n.name, new Deco(n.color, n.style, n.rank, n.staff));
-        if (status == Status.READY && mc.getSession() != null) m.put(mc.getSession().getUsername(), new Deco(hasRank() ? nameColor : (char) 0, hasRank() ? nameStyle : "", rank, staff));
+        if (status == Status.READY && mc.getSession() != null) m.put(mc.getSession().getUsername(), new Deco(hasRank() ? nameColor : (char) 0, hasRank() ? nameStyle : "", shownRank(), shownStaff()));
         nameColors = m;
     }
 

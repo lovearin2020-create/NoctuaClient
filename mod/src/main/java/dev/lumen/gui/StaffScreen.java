@@ -301,4 +301,43 @@ public class StaffScreen extends GuiScreen {
             });
         }
     }
+
+    /** /nvanish: the OWNER shows a lower rank to everyone else; the powers stay. */
+    public static final class Vanish extends net.minecraft.command.CommandBase {
+        private static final java.util.List<String> AS = java.util.Arrays.asList("admin", "helper", "earth", "sun", "moon", "none", "off");
+        public String getCommandName() { return "nvanish"; }
+        public String getCommandUsage(net.minecraft.command.ICommandSender s) { return "/nvanish <admin|helper|earth|sun|moon|none|off>"; }
+        public int getRequiredPermissionLevel() { return 0; }
+        public boolean canCommandSenderUseCommand(net.minecraft.command.ICommandSender s) { return true; }
+        public java.util.List<String> addTabCompletionOptions(net.minecraft.command.ICommandSender s, String[] a, net.minecraft.util.BlockPos pos) {
+            return a.length == 1 ? getListOfStringsMatchingLastWord(a, AS) : null;
+        }
+        private static void say(net.minecraft.command.ICommandSender s, String line) { s.addChatMessage(new net.minecraft.util.ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] " + line))); }
+        public void processCommand(net.minecraft.command.ICommandSender s, String[] a) {
+            if (!Online.isStaff("owner")) { say(s, "\u00a77Only the OWNER can do this."); return; }
+            if (a.length != 1 || !AS.contains(a[0].toLowerCase())) {
+                String tag = Rank.tag(Online.shownRank(), Online.shownStaff());
+                s.addChatMessage(new net.minecraft.util.ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] \u00a77Others see you as: ") + (tag.isEmpty() ? dev.lumen.core.Ko.ui("\u00a77no rank") : tag)));
+                say(s, "\u00a77/nvanish admin, helper, earth, sun, moon, none - or off to show OWNER again");
+                return;
+            }
+            final String before = Online.vanish, want = a[0].toLowerCase();
+            Online.setVanish(want);
+            // the answer comes back off the game thread: say how it went once it is in
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new Object() {
+                int waited;
+                @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+                public void tick(net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent e) {
+                    if (e.phase != net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END || (++waited < 200 && (waited < 4 || Online.busy))) return;
+                    net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+                    net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+                    if (mc.thePlayer == null) return;
+                    boolean ok = Online.vanish.equals("off".equals(want) ? "" : want);
+                    String tag = Rank.tag(Online.shownRank(), Online.shownStaff());
+                    if (ok) mc.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText(dev.lumen.core.Ko.ui("\u00a78[\u00a7bNoctua\u00a78] \u00a77Others see you as: ") + (tag.isEmpty() ? dev.lumen.core.Ko.ui("\u00a77no rank") : tag)));
+                    else say(mc.thePlayer, "\u00a7c" + (Online.notice.isEmpty() ? "That was not accepted." : Online.notice));
+                }
+            });
+        }
+    }
 }

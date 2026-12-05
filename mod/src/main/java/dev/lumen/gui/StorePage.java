@@ -594,7 +594,7 @@ final class StorePage {
         Fnt.draw("Your name", x0 + 12, y + 8, 9, TEXT);
         String me = mc.getSession() == null ? "You" : mc.getSession().getUsername();
         String styled = Online.nameStyle.isEmpty() ? null : dev.lumen.online.Rank.styled(Online.nameStyle, me);
-        String shown = dev.lumen.online.Rank.tag(Online.rank, Online.staff) + " " + (styled != null ? styled : Online.nameColor == 0 ? me : "§" + Online.nameColor + me);
+        String shown = dev.lumen.online.Rank.tag(Online.shownRank(), Online.shownStaff()) + " " + (styled != null ? styled : Online.nameColor == 0 ? me : "§" + Online.nameColor + me);
         R.mcText(shown, x0 + w - 12 - mc.fontRendererObj.getStringWidth(shown), y + 8, 0xFFFFFFFF, true);
         Fnt.draw("COLOUR", x0 + 12, y + 26, 6, MUTED);
         for (int i = 0; i <= 16; i++) {
