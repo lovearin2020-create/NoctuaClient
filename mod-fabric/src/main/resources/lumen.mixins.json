@@ -5,6 +5,6 @@
   "client": ["HudMixin", "MinecraftMixin", "KeyboardHandlerMixin", "MouseHandlerMixin", "ChatListenerMixin", "GameModeMixin", "CameraMixin", "GameRendererMixin",
     "PlayerTabOverlayMixin", "GuiGraphicsExtractorMixin", "LightmapMixin", "AbstractClientPlayerMixin", "ScreenEffectRendererMixin", "LivingEntityMixin",
     "OverlayTextureAccessor", "LivingEntityRendererInvoker", "AvatarRendererMixin", "FontMixin", "AvatarRenderStateMixin", "EntityRendererMixin", "BlockEntityRenderDispatcherMixin", "ParticleEngineMixin",
-    "FramerateLimitTrackerMixin", "GuiMixin", "LevelRendererMixin", "ChatScreenMixin", "ScreenshotMixin", "ClientPacketListenerMixin", "EditBoxMixin", "StringDecomposerMixin", "LocalPlayerMixin", "GuiGraphicsMixin"],
+    "FramerateLimitTrackerMixin", "GuiMixin", "LevelRendererMixin", "ChatScreenMixin", "ScreenshotMixin", "ClientPacketListenerMixin", "EditBoxMixin", "StringDecomposerMixin", "TextColorMixin", "LocalPlayerMixin", "GuiGraphicsMixin"],
   "injectors": { "defaultRequire": ${require} }
 }

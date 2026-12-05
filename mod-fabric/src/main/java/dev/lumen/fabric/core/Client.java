@@ -17,6 +17,7 @@ public final class Client {
     public static final Setting.Num blurStrength = new Setting.Num("Blur Strength", 5, 1, 10, 1);
     public static final Setting.Mode font = new Setting.Mode("Font", "Smooth", "Smooth", "Minecraft");
     public static final Setting.Bool nameIcon = new Setting.Bool("Noctua Icon Next To Names", true);
+    public static final Setting.Bool rankTags = new Setting.Bool("Rank Tags", true);
     public static final Setting.Bool autoUpdate = new Setting.Bool("Auto Update", true);
     /** The language of the descriptions. Names of mods and settings are English in both. */
     public static final Setting.Mode language = new Setting.Mode("Language", "English", "English", "\ud55c\uad6d\uc5b4");
@@ -27,8 +28,8 @@ public final class Client {
     public static final Setting.Key keyWaypointList = new Setting.Key("Key: Waypoint List", "N");
     public static final Setting.Key keyKorean = new Setting.Key("Key: Korean / English", "RALT");
     /** Shown in the Settings tab, in this order. */
-    public static final List<Setting> shown = List.of(theme, corners, menuSize, blur, blurStrength, font, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
-    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
+    public static final List<Setting> shown = List.of(theme, corners, menuSize, blur, blurStrength, font, nameIcon, rankTags, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, rankTags, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
 
@@ -64,7 +65,7 @@ public final class Client {
     }
 
     private static String key(Setting s) {
-        return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
+        return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == nameIcon ? "nameIcon" : s == rankTags ? "rankTags" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
                 : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : s == keyWaypointNew ? "keyWaypointNew" : s == keyWaypointList ? "keyWaypointList" : "keyKorean";
     }
 }

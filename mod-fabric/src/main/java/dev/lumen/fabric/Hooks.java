@@ -324,7 +324,9 @@ public final class Hooks {
 
     /** @return true when the command is one of ours and must not be sent to the server. */
     public static boolean localCommand(String command) {
-        if (command == null || !command.startsWith(Screenshots.COMMAND + " ")) return false;
+        if (command == null) return false;
+        try { if (dev.lumen.fabric.gui.StaffScreen.command(command)) return true; } catch (Throwable ignored) {}
+        if (!command.startsWith(Screenshots.COMMAND + " ")) return false;
         try { Screenshots.run(command); } catch (Throwable ignored) {}
         return true;
     }
@@ -337,10 +339,37 @@ public final class Hooks {
     private static final net.minecraft.network.chat.FontDescription MARK_FONT =
             new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.fromNamespaceAndPath("lumen", "mark"));
 
-    public static net.minecraft.util.FormattedCharSink markSink(net.minecraft.util.FormattedCharSink sink) {
-        if (!dev.lumen.fabric.online.Online.marking()) return sink;
-        return (index, style, codepoint) -> sink.accept(index, codepoint == dev.lumen.fabric.online.Online.MARK
-                ? style.withFont(MARK_FONT).withColor(0xFFFFFF).withBold(false).withItalic(false).withObfuscated(false) : style, codepoint);
+    private static final java.util.Map<Integer, net.minecraft.network.chat.TextColor> MOVING = new java.util.concurrent.ConcurrentHashMap<Integer, net.minecraft.network.chat.TextColor>();
+    /** The colour object for one place in a tag or a gradient name: one per place, kept, and marked so its value is worked out when asked. */
+    private static net.minecraft.network.chat.TextColor moving(int encoded) {
+        net.minecraft.network.chat.TextColor c = MOVING.get(encoded);
+        if (c == null) {
+            if (MOVING.size() > 4096) MOVING.clear();
+            // its own plain value is one no other place has, so the game never takes two places for the same colour
+            c = net.minecraft.network.chat.TextColor.fromRgb(0x010000 + (encoded & 0xFFFF));
+            ((dev.lumen.fabric.online.MovingColor) (Object) c).lumen$moving(encoded);
+            MOVING.put(encoded, c);
+        }
+        return c;
+    }
+
+    /**
+     * Hands text on letter by letter: the Noctua mark in its own font, and the letters of a rank tag or a gradient name
+     * (between two reserved characters, which are dropped) each in the colour of its place.
+     */
+    public static net.minecraft.util.FormattedCharSink markSink(final net.minecraft.util.FormattedCharSink sink) {
+        return new net.minecraft.util.FormattedCharSink() {
+            private char which; private boolean next; private int at;
+            public boolean accept(int index, net.minecraft.network.chat.Style style, int codepoint) {
+                if (codepoint == dev.lumen.fabric.online.Online.MARK)
+                    return sink.accept(index, style.withFont(MARK_FONT).withColor(0xFFFFFF).withBold(false).withItalic(false).withObfuscated(false), codepoint);
+                if (codepoint == dev.lumen.fabric.online.Rank.OPEN) { next = true; return true; }
+                if (codepoint == dev.lumen.fabric.online.Rank.CLOSE) { which = 0; next = false; return true; }
+                if (next) { next = false; which = (char) codepoint; at = 0; return true; }
+                if (which != 0) return sink.accept(index, style.withColor(moving(dev.lumen.fabric.online.Rank.encode(which, at++))), codepoint);
+                return sink.accept(index, style, codepoint);
+            }
+        };
     }
 
     /** The font the game's own text is drawn in: the Game Font mod's choice, or what was asked for. */

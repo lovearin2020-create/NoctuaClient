@@ -60,6 +60,22 @@ public final class Online {
     public static volatile boolean plus, dailyAvailable;
     public static volatile String plusUntil = "", contact = "", plusPriceText = "";
     public static volatile char nameColor;
+    /** /nvanish: what the OWNER shows to others instead of OWNER ("admin", "helper", "earth", "sun", "moon", "none"); "" shows the real rank. */
+    public static volatile String vanish = "";
+    /** Your rank in effect ("moon", "sun", "earth" or ""), the one kept for good, and your staff role ("" for none). */
+    public static volatile String rank = "", permRank = "", staff = "", earthUntil = "", nameStyle = "", rankEventUntil = "";
+    /** Per cent off in the store. */
+    public static volatile int discount;
+    /** True while ranks can be bought with Rubies. */
+    public static volatile boolean rankEvent;
+    /** Per rank ("moon", "sun", "earth", and for prices "earth_month", "earth_year"): daily Rubies, discount, price in won, price in Rubies, and what it costs you. */
+    public static volatile Map<String, Integer> rankDaily = Collections.emptyMap(), rankDiscount = Collections.emptyMap(), rankKrw = Collections.emptyMap(),
+            rankRubies = Collections.emptyMap(), rankCost = Collections.emptyMap();
+
+    public static boolean hasRank() { return !rank.isEmpty(); }
+    public static boolean isStaff(String atLeast) { return Rank.staffIndex(staff) >= Rank.staffIndex(atLeast) && Rank.staffIndex(atLeast) >= 0; }
+    /** What an item costs you, with your rank's discount. */
+    public static int price(Item it) { return it.price * (100 - Math.max(0, Math.min(90, discount))) / 100; }
     public static volatile List<Item> items = Collections.emptyList();
     public static volatile Set<String> owned = Collections.emptySet();
     public static volatile Map<String, String> equipped = Collections.emptyMap();
@@ -69,7 +85,11 @@ public final class Online {
     // ---- everyone else
     private static final Map<UUID, Outfit> outfits = new ConcurrentHashMap<UUID, Outfit>();
     /** Player name -> colour code, for Lumen+ members currently known. Replaced as a whole, never edited in place. */
-    private static volatile Map<String, Character> nameColors = Collections.emptyMap();
+    private static volatile Map<String, Deco> nameColors = Collections.emptyMap();
+    private static final class Deco {
+        final char color; final String style, tag;
+        Deco(char color, String style, String rank, String staff) { this.color = color; this.style = style == null ? "" : style; this.tag = Rank.tag(rank, staff); }
+    }
     /** Store preview: slot -> item shown on your own player instead of what is equipped (item "" = nothing). */
     public static final Map<String, String> preview = new ConcurrentHashMap<String, String>();
     public static volatile boolean previewing;
@@ -107,23 +127,33 @@ public final class Online {
      * drawn, keeping whatever formatting was active around the name.
      */
     public static String colorize(String s) {
-        Map<String, Character> map = nameColors;
-        if (map.isEmpty() || s == null || s.length() < 3 || s.indexOf(MARK) >= 0) return s;
-        boolean icon = dev.lumen.fabric.core.Client.nameIcon.on();
-        for (Map.Entry<String, Character> e : map.entrySet()) {
+        Map<String, Deco> map = nameColors;
+        if (map.isEmpty() || s == null || s.length() < 3 || s.indexOf(MARK) >= 0 || s.indexOf(Rank.OPEN) >= 0) return s;
+        boolean icon = dev.lumen.fabric.core.Client.nameIcon.on(), tags = dev.lumen.fabric.core.Client.rankTags.on();
+        for (Map.Entry<String, Deco> e : map.entrySet()) {
             String name = e.getKey();
             int at = s.indexOf(name);
             if (at < 0) continue;
-            StringBuilder out = new StringBuilder(s.length() + 8);
+            Deco d = e.getValue();
+            StringBuilder out = new StringBuilder(s.length() + 24);
             int from = 0;
             while (at >= 0) {
                 int end = at + name.length();
-                boolean whole = (at == 0 || !word(s.charAt(at - 1))) && (end == s.length() || !word(s.charAt(end)));
+                boolean whole = (at == 0 || !word(s.charAt(at - 1)) || (at >= 2 && s.charAt(at - 2) == '\u00a7')) && (end == s.length() || !word(s.charAt(end)));
                 if (whole) {
-                    out.append(s, from, at);
+                    String back = formatAt(s, at);
+                    if (tags && !d.tag.isEmpty()) {
+                        // like a server rank: in front of everything that belongs to the name, [EARTH] [MVP+] Name
+                        int put = tagSpot(s, from, at);
+                        out.append(s, from, put).append(d.tag).append(formatAt(s, put)).append(' ').append(s, put, at);
+                    } else out.append(s, from, at);
                     if (icon) out.append(MARK);
-                    char color = e.getValue().charValue();
-                    if (color != 0) out.append('§').append(color).append(name).append(formatAt(s, at)); else out.append(name);
+                    // a colour code right in front of the name is the server's own (a team colour): it stays
+                    boolean served = at >= 2 && s.charAt(at - 2) == '\u00a7';
+                    String styled = served || d.style.isEmpty() ? null : Rank.styled(d.style, name);
+                    if (styled != null) out.append(styled).append(back);
+                    else if (d.color != 0 && !served) out.append('\u00a7').append(d.color).append(name).append(back);
+                    else out.append(name);
                     from = end;
                 }
                 at = s.indexOf(name, end);
@@ -131,6 +161,35 @@ public final class Online {
             if (from > 0) s = out.append(s, from, s.length()).toString();
         }
         return s;
+    }
+
+    /**
+     * Where a rank tag goes for the name at {@code at}: before the colour codes that lead into the name, and before a
+     * server rank ("[MVP+] ") or a one-letter team mark ("R ") if one stands directly in front of it. Never before {@code from}.
+     */
+    private static int tagSpot(String s, int from, int at) {
+        int p = codesBefore(s, from, at);
+        if (p - 1 > from && s.charAt(p - 1) == ' ') {
+            int q = codesBefore(s, from, p - 1);
+            if (q - 1 >= from && s.charAt(q - 1) == ']') {
+                // back to the bracket that opens it, a short way only
+                for (int i = q - 2; i >= from && i >= q - 28; i--) {
+                    char c = s.charAt(i);
+                    if (c == ']') break;
+                    if (c == '[') return codesBefore(s, from, i);
+                }
+            } else if (q - 1 >= from && Character.isUpperCase(s.charAt(q - 1)) && (q - 1 == from || !word(s.charAt(q - 2)) || (q - 3 >= from && s.charAt(q - 3) == '\u00a7'))) {
+                int r = codesBefore(s, from, q - 1);
+                if (r == from || s.charAt(r - 1) != '\u00a7') return r;
+            }
+        }
+        return p;
+    }
+
+    /** Steps back over the formatting codes that end at {@code at}. */
+    private static int codesBefore(String s, int from, int at) {
+        while (at - 2 >= from && s.charAt(at - 2) == '\u00a7') at -= 2;
+        return at;
     }
 
     private static boolean word(char c) { return c == '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
@@ -196,6 +255,37 @@ public final class Online {
         if (item == null) a.add("p_item", com.google.gson.JsonNull.INSTANCE); else a.addProperty("p_item", item);
         call("lumen_equip", a, null);
     }
+    /** The staff role others see on you: your own, unless you are the OWNER showing less. */
+    public static String shownStaff() { return vanish.isEmpty() ? staff : vanish.equals("admin") || vanish.equals("helper") ? vanish : ""; }
+    /** The rank others see on you. */
+    public static String shownRank() { return vanish.equals("moon") || vanish.equals("sun") || vanish.equals("earth") ? vanish : vanish.equals("none") ? "" : rank; }
+    /** OWNER only: show a lower rank to everyone ("admin", "helper", "earth", "sun", "moon", "none"), or "off" for the real one. */
+    public static void setVanish(String as) { JsonObject a = new JsonObject(); a.addProperty("p_as", as); call("lumen_set_vanish", a, "off".equals(as) ? "You show your real rank again." : "The rank others see on you has changed."); }
+    /** "moon", "sun", "earth_month" or "earth_year", paid in Rubies while the event runs. */
+    public static void buyRank(String what) { JsonObject a = new JsonObject(); a.addProperty("p_what", what); call("lumen_buy_rank", a, "Rank unlocked!"); }
+    /** A name gradient ("g1".."g8", or "c" and RRGGBB colours), or null for the plain colour. */
+    public static void setNameStyle(String style) {
+        JsonObject a = new JsonObject();
+        if (style == null) a.add("p_style", com.google.gson.JsonNull.INSTANCE); else a.addProperty("p_style", style);
+        call("lumen_set_name_style", a, null);
+    }
+
+    /** What a staff action came back with: the answer, or why it was refused. Called off the game thread. */
+    public interface Reply { void done(JsonElement answer, String problem); }
+
+    /** A staff function; the session token is added here. */
+    public static void staff(final String fn, final JsonObject args, final Reply reply) {
+        if (status != Status.READY || token == null) { reply.done(null, "Not signed in."); return; }
+        args.addProperty("p_token", token);
+        worker.execute(new Runnable() {
+            public void run() {
+                try { reply.done(Api.rpc(fn, args), null); }
+                catch (Api.Refused e) { reply.done(null, message(e.getMessage())); }
+                catch (Throwable t) { reply.done(null, "Could not reach the Noctua servers."); }
+            }
+        });
+    }
+
     public static void claimDaily() { call("lumen_daily", new JsonObject(), "Daily Rubies claimed!"); }
     public static void setColor(char c) {
         JsonObject a = new JsonObject();
@@ -230,7 +320,13 @@ public final class Online {
         if ("LUMEN_ALREADY_OWNED".equals(code)) return "You already own this.";
         if ("LUMEN_NOT_OWNED".equals(code)) return "You do not own this.";
         if ("LUMEN_DAILY_UNAVAILABLE".equals(code)) return "Daily Rubies are not available right now.";
-        if ("LUMEN_PLUS_REQUIRED".equals(code)) return "This needs Noctua+.";
+        if ("LUMEN_PLUS_REQUIRED".equals(code)) return "This needs a rank.";
+        if ("LUMEN_RANK_REQUIRED".equals(code)) return "Your rank does not allow this.";
+        if ("LUMEN_NOT_FOR_SALE".equals(code)) return "Ranks cannot be bought with Rubies right now.";
+        if ("LUMEN_NOT_STAFF".equals(code)) return "Only staff can do this.";
+        if ("LUMEN_NOT_ALLOWED".equals(code)) return "Your role does not allow this.";
+        if ("LUMEN_NO_PLAYER".equals(code)) return "No Noctua player with that name.";
+        if ("LUMEN_BAD_REQUEST".equals(code)) return "That was not accepted.";
         if ("LUMEN_NOT_VERIFIED".equals(code)) return "Mojang could not confirm your account. Restart the game and try again.";
         if ("LUMEN_SLOW_DOWN".equals(code)) return "Too many attempts. Try again in a few minutes.";
         if ("LUMEN_NO_ITEM".equals(code)) return "That item is no longer sold.";
@@ -249,6 +345,18 @@ public final class Online {
         try { dailyRubies = st.get("daily_rubies").getAsInt(); } catch (Throwable ignored) {}
         contact = str(st, "contact");
         plusPriceText = str(st, "plus_price_text");
+        // a server from before ranks: Noctua+ counts as MOON
+        rank = st.has("rank") ? str(st, "rank") : plus ? "moon" : "";
+        permRank = str(st, "perm_rank");
+        staff = str(st, "staff");
+        vanish = "owner".equals(staff) ? str(st, "vanish") : "";
+        earthUntil = str(st, "earth_until");
+        nameStyle = str(st, "name_style");
+        rankEventUntil = str(st, "rank_event_until");
+        rankEvent = st.has("rank_event") && !st.get("rank_event").isJsonNull() && st.get("rank_event").getAsBoolean();
+        try { discount = st.has("discount") ? st.get("discount").getAsInt() : 0; } catch (Throwable t) { discount = 0; }
+        rankDaily = ints(st, "rank_daily"); rankDiscount = ints(st, "rank_discount"); rankKrw = ints(st, "rank_prices_krw");
+        rankRubies = ints(st, "rank_prices_rubies"); rankCost = ints(st, "rank_cost");
         List<Item> its = new ArrayList<Item>();
         for (JsonElement e : st.getAsJsonArray("items")) {
             JsonObject o = e.getAsJsonObject();
@@ -280,17 +388,23 @@ public final class Online {
         rebuildColors();
     }
 
+    private static Map<String, Integer> ints(JsonObject st, String key) {
+        Map<String, Integer> m = new HashMap<String, Integer>();
+        try { for (Map.Entry<String, JsonElement> e : st.getAsJsonObject(key).entrySet()) m.put(e.getKey(), e.getValue().getAsInt()); } catch (Throwable ignored) {}
+        return m;
+    }
+
     private static void rebuildColors() {
-        Map<String, Character> m = new HashMap<String, Character>();
-        // Everyone the backend knows is a Lumen user and gets the mark; colour 0 means no Lumen+ colour.
-        for (EntityPlayerName n : known.values()) if (n.name != null && n.name.length() >= 3) m.put(n.name, n.color);
-        if (status == Status.READY && mc.getUser() != null) m.put(mc.getUser().getName(), plus ? nameColor : (char) 0);
+        Map<String, Deco> m = new HashMap<String, Deco>();
+        // Everyone the backend knows is a Noctua user and gets the mark; colour 0 and no style mean a plain name.
+        for (EntityPlayerName n : known.values()) if (n.name != null && n.name.length() >= 3) m.put(n.name, new Deco(n.color, n.style, n.rank, n.staff));
+        if (status == Status.READY && mc.getUser() != null) m.put(mc.getUser().getName(), new Deco(hasRank() ? nameColor : (char) 0, hasRank() ? nameStyle : "", shownRank(), shownStaff()));
         nameColors = m;
     }
 
     private static final class EntityPlayerName {
-        final String name; final char color;
-        EntityPlayerName(String name, char color) { this.name = name; this.color = color; }
+        final String name, style, rank, staff; final char color;
+        EntityPlayerName(String name, char color, String style, String rank, String staff) { this.name = name; this.color = color; this.style = style; this.rank = rank; this.staff = staff; }
     }
     private static final Map<UUID, EntityPlayerName> known = new ConcurrentHashMap<UUID, EntityPlayerName>();
 
@@ -334,7 +448,7 @@ public final class Online {
                             for (Map.Entry<String, JsonElement> en : po.getAsJsonObject("e").entrySet()) o.set(en.getKey(), en.getValue().getAsString());
                             String c = str(po, "c");
                             o.color = c.isEmpty() ? 0 : c.charAt(0);
-                            known.put(id, new EntityPlayerName(str(po, "n"), o.color));
+                            known.put(id, new EntityPlayerName(str(po, "n"), o.color, str(po, "s"), po.has("r") ? str(po, "r") : (po.has("p") && po.get("p").getAsBoolean() ? "moon" : ""), str(po, "t")));
                         } else known.remove(id);
                         outfits.put(id, o);
                     }

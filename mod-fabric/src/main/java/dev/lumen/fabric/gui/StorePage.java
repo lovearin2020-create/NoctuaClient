@@ -123,7 +123,7 @@ final class StorePage {
     }
 
     private static void confirmBuy() {
-        if (buying == null || buySent || Online.busy || Online.rubies < buying.price) return;
+        if (buying == null || buySent || Online.busy || Online.rubies < Online.price(buying)) return;
         buySent = true;
         Online.notice = "";
         Online.buy(buying.id);
@@ -171,9 +171,14 @@ final class StorePage {
         gem(bx + 7, y0 + 4.5f, 9, RUBY);
         Draw.uiB(bal, bx + 19, y0 + mid(18, 9), 9, TEXT);
         Draw.uiB("+", bx + bw - 12, y0 + mid(18, 10), 10, MUTED);
-        float pw = Draw.uiWidth("Noctua+", 8, true) + 16, pxx = bx - pw - 5;
+        float pw = Draw.uiWidth("Ranks", 8, true) + 16, pxx = bx - pw - 5;
         Draw.roundRect(pxx, y0, pw, 18, 6, tab == PLUS ? Draw.alpha(GOLD, 0.28f) : Draw.in(hx, hy, pxx, y0, pw, 18) ? Draw.alpha(GOLD, 0.2f) : Draw.alpha(GOLD, 0.1f));
-        Draw.uiB("Noctua+", pxx + 8, y0 + mid(18, 8), 8, GOLD);
+        Draw.uiB("Ranks", pxx + 8, y0 + mid(18, 8), 8, GOLD);
+        if (Online.isStaff("helper")) {
+            float sw = Draw.uiWidth("Staff", 8, true) + 16, sx = pxx - sw - 5;
+            Draw.roundRect(sx, y0, sw, 18, 6, Draw.in(hx, hy, sx, y0, sw, 18) ? Draw.alpha(0xFFB46BFF, 0.3f) : Draw.alpha(0xFFB46BFF, 0.16f));
+            Draw.uiB("Staff", sx + 8, y0 + mid(18, 8), 8, 0xFFB46BFF);
+        }
 
         float tx = x0, ty = y0 + 26;
         for (int i = 0; i < TABS.length; i++) {
@@ -260,7 +265,7 @@ final class StorePage {
             Draw.uiCenter(Draw.fit(it.name, 7, cw - 6), cx + cw / 2f, cy + 38.5f, 7, TEXT);
             if (own) Draw.uiCenter(on ? "Wearing" : "Owned", cx + cw / 2f, cy + 48, 6, on ? GREEN : MUTED);
             else if (it.price == 0) Draw.uiCenter("Free", cx + cw / 2f, cy + 48, 6, GREEN);
-            else price(it.price, cx + cw / 2f - priceW(it.price, 6) / 2f, cy + 48, 6, Online.rubies >= it.price ? TEXT : 0xFF7C8496);
+            else price(Online.price(it), cx + cw / 2f - priceW(Online.price(it), 6) / 2f, cy + 48, 6, Online.rubies >= Online.price(it) ? TEXT : 0xFF7C8496);
         }
         Draw.endScissor();
         if (list.isEmpty()) Draw.uiCenter(ownedOnly ? "You do not own any of these yet." : "Nothing here yet.", gx + gw / 2f, by + 30, 8, MUTED);
@@ -294,7 +299,10 @@ final class StorePage {
         Draw.ui(SLOT_NAME[java.util.Arrays.asList(SLOTS).indexOf(show.slot)] + (on ? "  -  wearing" : own ? "  -  owned" : ""), px + 10, infoY + 32, 7, on ? GREEN : MUTED);
         if (!own) {
             if (show.price == 0) Draw.uiB("Free", px + 10, infoY + 48, 11, GREEN);
-            else price(show.price, px + 10, infoY + 48, 11, Online.rubies >= show.price ? TEXT : 0xFFFF7A8A);
+            else {
+                price(Online.price(show), px + 10, infoY + 48, 11, Online.rubies >= Online.price(show) ? TEXT : 0xFFFF7A8A);
+                if (Online.discount > 0) Draw.ui("-" + Online.discount + "%", px + 14 + priceW(Online.price(show), 11), infoY + 51, 7, GREEN);
+            }
         }
         if (!show.set.isEmpty() && !Online.owned.contains(show.id)) Draw.ui("Set of " + Online.setSize(show) + ": bought together", px + 10, infoY + 65, 7, MUTED);
         // the button always acts on the picked item, so it gives way to a hint while the mouse is on another card
@@ -304,7 +312,7 @@ final class StorePage {
         float bx = px + 10, bw = pw - 20, byy = by + bh - 30;
         if (cOn) button("TAKE OFF", bx, byy, bw, 20, Theme.bar, Theme.barHover, TEXT, mx, my);
         else if (cOwn) button("EQUIP", bx, byy, bw, 20, GREEN, 0xFF38D283, 0xFFFFFFFF, mx, my);
-        else if (Online.rubies < cur.price) button("NEED " + num(cur.price - Online.rubies) + " MORE", bx, byy, bw, 20, Theme.bar, Theme.barHover, MUTED, mx, my);
+        else if (Online.rubies < Online.price(cur)) button("NEED " + num(Online.price(cur) - Online.rubies) + " MORE", bx, byy, bw, 20, Theme.bar, Theme.barHover, MUTED, mx, my);
         else button(cur.price == 0 ? "GET" : cur.set.isEmpty() ? "BUY" : "BUY SET", bx, byy, bw, 20, Draw.ACCENT, 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
     }
 
@@ -348,7 +356,7 @@ final class StorePage {
         pill(Online.RARITY[it.rarity].toUpperCase(), tx, y + 46, rc);
         if (it.animated()) pill("ANIMATED", tx + 4 + pillW(Online.RARITY[it.rarity].toUpperCase()), y + 46, GOLD);
         String[] rowsL = {"Price", "Your Rubies", "After purchase"};
-        int[] rowsV = {it.price, Online.rubies, Online.rubies - it.price};
+        int[] rowsV = {Online.price(it), Online.rubies, Online.rubies - Online.price(it)};
         for (int i = 0; i < 3; i++) {
             float ry = y + 63.5f + i * 11;
             Draw.ui(rowsL[i], tx, ry, 7, MUTED);
@@ -358,7 +366,7 @@ final class StorePage {
         float half = (bw - 28 - 6) / 2f;
         boolean wait = buySent;
         button("CANCEL", x + 14, y + bh - 34, half, 22, Theme.bar, Theme.barHover, wait ? MUTED : TEXT, mx, my);
-        button(wait ? "BUYING..." : "BUY FOR " + num(it.price), x + 14 + half + 6, y + bh - 34, half, 22, wait ? Theme.bar : Draw.ACCENT, wait ? Theme.bar : 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
+        button(wait ? "BUYING..." : "BUY FOR " + num(Online.price(it)), x + 14 + half + 6, y + bh - 34, half, 22, wait ? Theme.bar : Draw.ACCENT, wait ? Theme.bar : 0xFF6AA0FF, 0xFFFFFFFF, mx, my);
         if (!Online.notice.isEmpty() && !wait) Draw.text(Online.notice, x + 14, y + bh - 9.5f, 0xFFFFB86B, false);
     }
 
@@ -395,43 +403,160 @@ final class StorePage {
         Draw.g().entity(st, size, new Vector3f(0f, st.boundingBoxHeight / 2f + 0.0625f, 0f), flip, tilt, x0, y0, x1, y1);
     }
 
-    private static void drawPlus(double mx, double my, int x0, int by, int w, int bh) {
-        Draw.roundRect(x0, by, w, 60, Theme.radius, Theme.card);
-        Draw.uiB("Noctua+", x0 + 12, by + 9, 14, GOLD);
-        String status = Online.plus ? "Active until " + (Online.plusUntil.length() >= 10 ? Online.plusUntil.substring(0, 10) : Online.plusUntil) : "Not a member";
-        Draw.ui(status, x0 + 12, by + 30, 8, Online.plus ? GREEN : MUTED);
-        Draw.ui("Coloured name for every Noctua user  -  " + num(Online.dailyRubies) + " Rubies every day", x0 + 12, by + 43, 8, MUTED);
+    // ---- the Ranks page
+    private static final String[] RANK_WHAT = {"moon", "sun", "earth"};
+    private static final int RANK_H = 112;
+    /** The colours EARTH is putting together for its own gradient, and how many of them count (2 or 3). */
+    private static final int[] gradPick = {0x34C759, 0x2F6BFF, 0x5AC8FA};
+    private static int gradCount = 3;
 
-        float y = by + 68;
-        if (!Online.plus) {
-            Draw.roundRect(x0, y, w, 52, Theme.radius, Theme.card);
-            Draw.ui("Noctua+ is given out by the admin.", x0 + 12, y + 9, 9, TEXT);
-            if (!Online.plusPriceText.isEmpty()) Draw.text(Online.plusPriceText, x0 + 12, y + 24, GOLD, false);
-            Draw.text(Online.contact.isEmpty() ? "Contact the admin to join." : "Contact: " + Online.contact, x0 + 12, y + 37, MUTED, false);
+    private static float rankW(int w) { return (w - 12) / 3f; }
+    private static int perk(java.util.Map<String, Integer> m, String k) { Integer v = m.get(k); return v == null ? 0 : v; }
+    private static boolean rankArmed(String what) { return armed.equals("rank:" + what) && System.currentTimeMillis() - armedAt < 4000; }
+    private static String day(String iso) { return iso.length() >= 10 ? iso.substring(0, 10) : iso; }
+
+    /** The buy buttons of a rank card: {what, x, y, w}. None when it cannot be bought (owned, or no event). */
+    private static List<Object[]> rankButtons(int i, float cx, float cy, float cw) {
+        List<Object[]> out = new ArrayList<Object[]>();
+        if (!Online.rankEvent) return out;
+        float y = cy + RANK_H - 22;
+        if (i == 0) { if (Online.permRank.isEmpty()) out.add(new Object[]{"moon", cx + 8, y, cw - 16}); }
+        else if (i == 1) { if (!"sun".equals(Online.permRank)) out.add(new Object[]{"sun", cx + 8, y, cw - 16}); }
+        else { float half = (cw - 16 - 4) / 2f; out.add(new Object[]{"earth_month", cx + 8, y, half}); out.add(new Object[]{"earth_year", cx + 8 + half + 4, y, half}); }
+        return out;
+    }
+
+    private static void drawPlus(double mx, double my, int x0, int by, int w, int bh) {
+        float cw = rankW(w);
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 3; i++) {
+            String id = RANK_WHAT[i];
+            float cx = x0 + i * (cw + 6), cy = by;
+            boolean mine = id.equals(Online.rank), kept = i == 0 ? !Online.permRank.isEmpty() : i == 1 ? "sun".equals(Online.permRank) : !Online.earthUntil.isEmpty();
+            Draw.roundRect(cx, cy, cw, RANK_H, Theme.radius, Theme.card);
+            if (mine) Draw.roundOutline(cx, cy, cw, RANK_H, Theme.radius, Draw.alpha(dev.lumen.fabric.online.Rank.accent(id, ""), 0.9f));
+            Draw.text(dev.lumen.fabric.online.Rank.tag(id, ""), cx + 9, cy + 9, 0xFFFFFFFF, true);
+            String status = i == 2 ? (kept ? "until " + day(Online.earthUntil) : "by time") : kept ? "OWNED" : "for good";
+            Draw.ui(status, cx + cw - 9 - Draw.uiWidth(status, 7), cy + 10, 7, kept ? GREEN : MUTED);
+            List<String> perks = new ArrayList<String>();
+            perks.add(i == 0 ? "Name in 16 colours" : i == 1 ? "Name gradients" : "A name gradient of your own");
+            perks.add(i == 0 ? "Ready-made kill messages" : i == 1 ? "Kill messages in your own words" : "Kill messages with counters");
+            if (perk(Online.rankDiscount, id) > 0) perks.add(perk(Online.rankDiscount, id) + "% off in the store");
+            if (perk(Online.rankDaily, id) > 0) perks.add(perk(Online.rankDaily, id) + " Rubies every day");
+            for (int k = 0; k < perks.size(); k++) {
+                Draw.roundRect(cx + 12 - 1.3f, cy + 30.5f + k * 11 - 1.3f, 2.6f, 2.6f, 1.3f, Draw.alpha(dev.lumen.fabric.online.Rank.accent(id, ""), 0.9f));
+                Draw.ui(perks.get(k), cx + 18, cy + 27 + k * 11, 7, TEXT);
+            }
+            String krw = i == 2 ? num(perk(Online.rankKrw, "earth_month")) + " KRW a month  /  " + num(perk(Online.rankKrw, "earth_year")) + " a year" : num(perk(Online.rankKrw, id)) + " KRW";
+            List<Object[]> buttons = rankButtons(i, cx, cy, cw);
+            Draw.ui(krw, cx + 9, cy + RANK_H - (buttons.isEmpty() ? 16 : 33), 6, MUTED);
+            for (Object[] b : buttons) {
+                String what = (String) b[0];
+                float bx = (Float) b[1], byy = (Float) b[2], bw = (Float) b[3];
+                int cost = perk(Online.rankCost, what);
+                boolean can = Online.rubies >= cost && !Online.busy, hov = can && Draw.in(mx, my, bx, byy, bw, 16), arm = rankArmed(what);
+                Draw.roundRect(bx, byy, bw, 16, 5, arm ? 0xFFE0A050 : !can ? Theme.ctl : hov ? 0xFF6AA0FF : Draw.ACCENT);
+                String label = arm ? "SURE?" : (what.equals("earth_month") ? "30D  " : what.equals("earth_year") ? "1Y  " : "") + num(cost);
+                float lw = Draw.uiWidth(label, 7, true) + (arm ? 0 : 11);
+                if (!arm) gem(bx + (bw - lw) / 2f, byy + 4, 8, can ? 0xFFFFFFFF : RUBY);
+                Draw.uiB(label, bx + (bw - lw) / 2f + (arm ? 0 : 11), byy + mid(16, 7), 7, can ? TEXT : MUTED);
+            }
+        }
+
+        float y = by + RANK_H + 6;
+        if (!Online.hasRank()) {
+            Draw.roundRect(x0, y, w, 40, Theme.radius, Theme.card);
+            Draw.ui(Online.rankEvent ? "Until " + day(Online.rankEventUntil) + ", ranks can be bought with Rubies." : "Ranks are given out by the admin.", x0 + 12, y + 9, 9, TEXT);
+            Draw.text(Online.contact.isEmpty() ? "MOON and SUN are kept for good. EARTH runs for a month or a year." : "Contact: " + Online.contact, x0 + 12, y + 24, MUTED, false);
             return;
         }
-        // daily
-        Draw.roundRect(x0, y, w, 30, Theme.radius, Theme.card);
-        Draw.ui("Daily Rubies", x0 + 12, y + mid(30, 9), 9, TEXT);
-        boolean can = Online.dailyAvailable && !Online.busy, hov = can && Draw.in(mx, my, x0 + w - 122, y + 6, 112, 18);
-        Draw.roundRect(x0 + w - 122, y + 6, 112, 18, 5, can ? (hov ? 0xFF38D283 : GREEN) : Theme.ctl);
-        Draw.track(can ? "CLAIM " + num(Online.dailyRubies) : "COME BACK TOMORROW", x0 + w - 66, y + 6 + midT(18, 7), 7, 1f, can ? TEXT : MUTED);
-        // colours
-        y += 38;
-        Draw.roundRect(x0, y, w, 62, Theme.radius, Theme.card);
-        Draw.ui("Name colour", x0 + 12, y + 8, 9, TEXT);
-        String me = mc.getUser() == null ? "You" : mc.getUser().getName();
-        Draw.text(me, x0 + w - 12 - mc.font.width(me), y + 8, Online.nameColor == 0 ? 0xFFFFFFFF : 0xFF000000 | COLOR_RGB[Math.max(0, COLORS.indexOf(Online.nameColor))], true);
-        for (int i = 0; i <= 16; i++) {
-            float sx = x0 + 12 + i * 17.3f, sy = y + 26;
-            boolean sel = i == 16 ? Online.nameColor == 0 : Online.nameColor == COLORS.charAt(i);
-            boolean h = Draw.in(mx, my, sx, sy, 14, 14);
-            if (i == 16) { Draw.roundRect(sx, sy, 14, 14, 3, Theme.ctl); Draw.uiCenter("x", sx + 7, sy + mid(14, 8) - 0.5f, 8, MUTED); }
-            else Draw.roundRect(sx, sy, 14, 14, 3, 0xFF000000 | COLOR_RGB[i]);
-            if (sel || h) Draw.roundOutline(sx - 1.5f, sy - 1.5f, 17, 17, 4, sel ? 0xFFFFFFFF : MUTED);
+        // daily Rubies, for the ranks that have them
+        boolean daily = perk(Online.rankDaily, Online.rank) > 0;
+        if (daily) {
+        Draw.roundRect(x0, y, w, 26, Theme.radius, Theme.card);
+        Draw.ui("Daily Rubies", x0 + 12, y + mid(26, 9), 9, TEXT);
+        if (Online.rankEvent) Draw.ui("Rubies buy ranks until " + day(Online.rankEventUntil), x0 + 84, y + mid(26, 7), 7, MUTED);
+        boolean can = Online.dailyAvailable && !Online.busy, hov = can && Draw.in(mx, my, x0 + w - 122, y + 4, 112, 18);
+        Draw.roundRect(x0 + w - 122, y + 4, 112, 18, 5, can ? (hov ? 0xFF38D283 : GREEN) : Theme.ctl);
+        Draw.track(can ? "CLAIM " + num(Online.dailyRubies) : "COME BACK TOMORROW", x0 + w - 66, y + 4 + midT(18, 7), 7, 1f, can ? TEXT : MUTED);
+        y += 32;
         }
-        Draw.ui("Shown on your name tag, in chat and in the tab list for players using Noctua.", x0 + 12, y + 47, 7, MUTED);
+        // the name
+        boolean sun = !"moon".equals(Online.rank), earth = "earth".equals(Online.rank);
+        Draw.roundRect(x0, y, w, bh - (y - by), Theme.radius, Theme.card);
+        Draw.ui("Your name", x0 + 12, y + 8, 9, TEXT);
+        String me = mc.getUser() == null ? "You" : mc.getUser().getName();
+        String styled = Online.nameStyle.isEmpty() ? null : dev.lumen.fabric.online.Rank.styled(Online.nameStyle, me);
+        String shown = dev.lumen.fabric.online.Rank.tag(Online.shownRank(), Online.shownStaff()) + " " + (styled != null ? styled : Online.nameColor == 0 ? me : "§" + Online.nameColor + me);
+        Draw.text(shown, x0 + w - 12 - mc.font.width(shown), y + 8, 0xFFFFFFFF, true);
+        Draw.ui("COLOUR", x0 + 12, y + 26, 6, MUTED);
+        for (int i = 0; i <= 16; i++) {
+            float sx = x0 + 62 + i * 15f, sy = y + 22;
+            boolean sel = Online.nameStyle.isEmpty() && (i == 16 ? Online.nameColor == 0 : Online.nameColor == COLORS.charAt(i));
+            boolean h = Draw.in(mx, my, sx, sy, 12, 12);
+            if (i == 16) { Draw.roundRect(sx, sy, 12, 12, 3, Theme.ctl); Draw.uiCenter("x", sx + 6, sy + mid(12, 7) - 0.6f, 7, MUTED); }
+            else Draw.roundRect(sx, sy, 12, 12, 3, 0xFF000000 | COLOR_RGB[i]);
+            if (sel || h) Draw.roundOutline(sx - 1.5f, sy - 1.5f, 15, 15, 4, sel ? 0xFFFFFFFF : MUTED);
+        }
+        Draw.ui("GRADIENT", x0 + 12, y + 44, 6, sun ? MUTED : 0xFF596074);
+        for (int i = 0; i < dev.lumen.fabric.online.Rank.NAME_GRADIENTS; i++) {
+            float sx = x0 + 62 + i * 32f, sy = y + 40;
+            for (int k = 0; k < 14; k++) Draw.rect(sx + k * 2, sy, 2, 12, Draw.alpha(0xFF000000 | dev.lumen.fabric.online.Rank.preset(i, k * 2, now), sun ? 1f : 0.3f));
+            boolean sel = Online.nameStyle.equals("g" + (i + 1)), h = sun && Draw.in(mx, my, sx, sy, 28, 12);
+            if (sel || h) Draw.roundOutline(sx - 1.5f, sy - 1.5f, 31, 15, 3, sel ? 0xFFFFFFFF : MUTED);
+        }
+        if (!sun) Draw.ui("SUN", x0 + 62 + 8 * 32f + 2, y + 43, 7, 0xFF596074);
+        Draw.ui("YOUR OWN", x0 + 12, y + 62, 6, earth ? MUTED : 0xFF596074);
+        for (int i = 0; i < 3; i++) {
+            float sx = x0 + 62 + i * 17f, sy = y + 58;
+            boolean used = i < gradCount;
+            Draw.roundRect(sx, sy, 13, 12, 3, Draw.alpha(0xFF000000 | gradPick[i], !earth ? 0.25f : used ? 1f : 0.3f));
+            if (earth && Draw.in(mx, my, sx, sy, 13, 12)) Draw.roundOutline(sx - 1.5f, sy - 1.5f, 16, 15, 4, MUTED);
+        }
+        float gx = x0 + 62 + 3 * 17f + 6;
+        for (int k = 0; k < 30; k++) Draw.rect(gx + k * 2, y + 58, 2, 12, Draw.alpha(0xFF000000 | dev.lumen.fabric.online.Rank.along(gradPick, gradCount, k * 2, now), earth ? 1f : 0.3f));
+        if (earth) {
+            boolean own = Online.nameStyle.equals(dev.lumen.fabric.online.Rank.customStyle(gradPick, gradCount));
+            boolean ah = Draw.in(mx, my, gx + 66, y + 58, 40, 12);
+            Draw.roundRect(gx + 66, y + 58, 40, 12, 4, own ? Theme.ctl : ah ? 0xFF6AA0FF : Draw.ACCENT);
+            Draw.track(own ? "IN USE" : "USE", gx + 86, y + 58 + midT(12, 6), 6, 0.8f, own ? MUTED : TEXT);
+            Draw.ui("Click a colour to change it; right-click the third to leave it out.", gx + 112, y + 61, 6, MUTED);
+        } else Draw.ui("EARTH", gx + 66, y + 61, 7, 0xFF596074);
     }
+
+    private static void clickPlus(double mx, double my, int button, int x0, int by, int w) {
+        float cw = rankW(w);
+        for (int i = 0; i < 3; i++) {
+            for (Object[] b : rankButtons(i, x0 + i * (cw + 6), by, cw)) {
+                String what = (String) b[0];
+                if (!Draw.in(mx, my, (Float) b[1], (Float) b[2], (Float) b[3], 16)) continue;
+                if (Online.rubies < perk(Online.rankCost, what)) { tab = RUBIES; scroll = scrollTo = 0; return; }
+                if (rankArmed(what)) { armed = ""; Online.buyRank(what); } else { armed = "rank:" + what; armedAt = System.currentTimeMillis(); }
+                return;
+            }
+        }
+        if (!Online.hasRank()) return;
+        float y = by + RANK_H + 6;
+        if (perk(Online.rankDaily, Online.rank) > 0) {
+            if (Online.dailyAvailable && Draw.in(mx, my, x0 + w - 122, y + 4, 112, 18)) { Online.claimDaily(); return; }
+            y += 32;
+        }
+        boolean sun = !"moon".equals(Online.rank), earth = "earth".equals(Online.rank);
+        for (int i = 0; i <= 16; i++) if (Draw.in(mx, my, x0 + 62 + i * 15f, y + 22, 12, 12)) { Online.setColor(i == 16 ? 0 : COLORS.charAt(i)); return; }
+        for (int i = 0; sun && i < dev.lumen.fabric.online.Rank.NAME_GRADIENTS; i++) if (Draw.in(mx, my, x0 + 62 + i * 32f, y + 40, 28, 12)) { Online.setNameStyle("g" + (i + 1)); return; }
+        if (!earth) return;
+        for (int i = 0; i < 3; i++) {
+            if (!Draw.in(mx, my, x0 + 62 + i * 17f, y + 58, 13, 12)) continue;
+            if (i == 2 && button == 1) { gradCount = gradCount == 3 ? 2 : 3; return; }
+            if (i == 2) gradCount = 3;
+            int at = 0;
+            for (int k = 0; k < dev.lumen.fabric.online.Rank.PALETTE.length; k++) if (dev.lumen.fabric.online.Rank.PALETTE[k] == gradPick[i]) at = k + 1;
+            gradPick[i] = dev.lumen.fabric.online.Rank.PALETTE[at % dev.lumen.fabric.online.Rank.PALETTE.length];
+            return;
+        }
+        if (Draw.in(mx, my, x0 + 62 + 3 * 17f + 6 + 66, y + 58, 40, 12)) Online.setNameStyle(dev.lumen.fabric.online.Rank.customStyle(gradPick, gradCount));
+    }
+
 
     private static void drawRubies(int x0, int by, int w, int bh) {
         Draw.roundRect(x0, by, w, 34, Theme.radius, Theme.card);
@@ -473,9 +598,13 @@ final class StorePage {
         }
         // Noctua+ and the balance, top right
         String bal = Online.status == Online.Status.READY ? num(Online.rubies) : "-";
-        float balW = Draw.uiWidth(bal, 9, true) + 38, balX = x0 + w - balW, plusW = Draw.uiWidth("Noctua+", 8, true) + 16;
+        float balW = Draw.uiWidth(bal, 9, true) + 38, balX = x0 + w - balW, plusW = Draw.uiWidth("Ranks", 8, true) + 16;
         if (Draw.in(mx, my, balX, y0, balW, 18)) { tab = tab == RUBIES ? 0 : RUBIES; scroll = scrollTo = 0; return; }
         if (Draw.in(mx, my, balX - plusW - 5, y0, plusW, 18)) { tab = tab == PLUS ? 0 : PLUS; scroll = scrollTo = 0; return; }
+        if (Online.isStaff("helper")) {
+            float sw = Draw.uiWidth("Staff", 8, true) + 16;
+            if (Draw.in(mx, my, balX - plusW - 5 - sw - 5, y0, sw, 18)) { mc.gui.setScreen(new StaffScreen(mc.gui.screen())); return; }
+        }
         float tx = x0, ty = y0 + 26;
         for (int i = 0; i < TABS.length; i++) {
             float tw = Draw.uiWidth(TABS[i], 8) + 18;
@@ -500,16 +629,9 @@ final class StorePage {
                 boolean own = Online.owned.contains(cur.id), on = cur.id.equals(Online.equipped.get(cur.slot));
                 if (on) Online.equip(cur.slot, null);
                 else if (own) Online.equip(cur.slot, cur.id);
-                else if (Online.rubies < cur.price) { tab = RUBIES; scroll = scrollTo = 0; }
+                else if (Online.rubies < Online.price(cur)) { tab = RUBIES; scroll = scrollTo = 0; }
                 else { buying = cur; bought = null; buySent = false; Online.notice = ""; }
             }
-        } else if (tab == PLUS && Online.plus) {
-            float y = by + 68;
-            if (Online.dailyAvailable && Draw.in(mx, my, x0 + w - 122, y + 6, 112, 18)) { Online.claimDaily(); return; }
-            y += 38;
-            for (int i = 0; i <= 16; i++) {
-                if (Draw.in(mx, my, x0 + 12 + i * 17.3f, y + 26, 14, 14)) { Online.setColor(i == 16 ? 0 : COLORS.charAt(i)); return; }
-            }
-        }
+        } else if (tab == PLUS) clickPlus(mx, my, button, x0, by, w);
     }
 }
