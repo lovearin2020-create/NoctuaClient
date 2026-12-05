@@ -160,7 +160,11 @@ public final class Hooks {
         GlStateManager.color(r, g, b, a);
     }
 
+    /** True while text that already went through {@link #nick} is being drawn piece by piece: the pieces are left as they are. */
+    public static boolean rawText;
+
     public static String nick(String s) { 
+        if (rawText) return s;
         // Colour first, hide second: the Lumen+ colour then stays on whatever Nick Hider shows instead of your name.
         s = dev.lumen.online.Online.colorize(s);
         return on(NickHider.INSTANCE) ? NickHider.INSTANCE.apply(s) : s;

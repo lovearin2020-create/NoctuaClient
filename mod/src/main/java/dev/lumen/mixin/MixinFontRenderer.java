@@ -29,6 +29,9 @@ public abstract class MixinFontRenderer implements FontAccess {
     @Shadow private float alpha;
     @Shadow private boolean unicodeFlag;
     @Shadow @Final private net.minecraft.client.renderer.texture.TextureManager renderEngine;
+    @Shadow public abstract int drawString(String text, float x, float y, int color, boolean dropShadow);
+    @Shadow public abstract int getStringWidth(String text);
+    @Shadow public abstract int getCharWidth(char character);
     private String lumen$widthKey;
     /** The colouring a rank tag or name gradient has opened (0 none), where it began, and whether the next character names it. */
     private char lumen$grad;
@@ -79,6 +82,66 @@ public abstract class MixinFontRenderer implements FontAccess {
         lumen$widthKey = null;
         dev.lumen.perf.TextCache.width(k, unicodeFlag, cir.getReturnValue());
     }
+
+    /**
+     * Rank tags and gradient names. Their letters are drawn one at a time, each as a text of its own in its own colour,
+     * and the rest of the line goes through the game's usual drawing. Colouring letters from inside the renderer worked
+     * only with the game's own renderer; other mods (Patcher, OptiFine) replace that part, and the colours were lost.
+     */
+    @Inject(method = "drawString(Ljava/lang/String;FFIZ)I", at = @At("HEAD"), cancellable = true)
+    private void lumen$tags(String text, float x, float y, int color, boolean shadow, CallbackInfoReturnable<Integer> cir) {
+        if (Hooks.rawText || text == null) return;
+        String s;
+        try { s = Hooks.nick(text); } catch (Throwable t) { return; }
+        if (s == null || s.indexOf(dev.lumen.online.Rank.OPEN) < 0) return;
+        Hooks.rawText = true;
+        try {
+            int alpha = (color & 0xFC000000) == 0 ? 0xFF000000 : color & 0xFF000000;
+            long now = System.currentTimeMillis();
+            String colour = "", style = "";       // the formatting codes in effect, carried from piece to piece
+            StringBuilder plain = new StringBuilder();
+            int n = s.length();
+            for (int i = 0; i < n; i++) {
+                char c = s.charAt(i);
+                if (c == dev.lumen.online.Rank.OPEN && i + 1 < n) {
+                    if (plain.length() > 0) { String p = colour + style + plain; drawString(p, x, y, color, shadow); x += getStringWidth(p); plain.setLength(0); }
+                    char which = s.charAt(++i);
+                    boolean bold = style.indexOf("\u00a7l") >= 0;
+                    float from = x;
+                    for (i++; i < n && s.charAt(i) != dev.lumen.online.Rank.CLOSE; i++) {
+                        char ch = s.charAt(i);
+                        if (ch == '\u00a7') { i++; continue; }
+                        if (dev.lumen.online.Rank.reserved(ch)) continue;
+                        drawString(style + ch, x, y, alpha | dev.lumen.online.Rank.colour(which, x - from, now), shadow);
+                        x += getCharWidth(ch) + (bold ? 1 : 0);
+                    }
+                    continue;
+                }
+                if (dev.lumen.online.Rank.reserved(c)) continue;
+                if (c == '\u00a7' && i + 1 < n) {
+                    char k = Character.toLowerCase(s.charAt(i + 1));
+                    if ((k >= '0' && k <= '9') || (k >= 'a' && k <= 'f')) { colour = "\u00a7" + k; style = ""; }
+                    else if (k == 'r') { colour = ""; style = ""; }
+                    else if (k >= 'k' && k <= 'o') style += "\u00a7" + k;
+                    // the code itself is not copied: it is put in front of the next piece from what is kept here
+                    if (plain.length() > 0) { String p0 = prevFormat + plain; drawString(p0, x, y, color, shadow); x += getStringWidth(p0); plain.setLength(0); }
+                    prevFormat = colour + style;
+                    i++;
+                    continue;
+                }
+                if (plain.length() == 0) prevFormat = colour + style;
+                plain.append(c);
+            }
+            if (plain.length() > 0) { String p = prevFormat + plain; drawString(p, x, y, color, shadow); x += getStringWidth(p); }
+            cir.setReturnValue((int) x + (shadow ? 1 : 0));
+        } catch (Throwable t) {
+            // anything unexpected: let the game draw the line its own way
+        } finally {
+            Hooks.rawText = false;
+        }
+    }
+    /** The formatting the piece being gathered started with. */
+    private String prevFormat = "";
 
     @ModifyVariable(method = "renderString", at = @At("HEAD"), argsOnly = true)
     private String lumen$nickDraw(String s) { return Hooks.nick(s); }

@@ -392,6 +392,8 @@ public final class Ko {
         t("BUY", "구매");
         t("SET", "세트");
         t("BUY SET", "세트 구매");
+        t("Needs MOON first", "MOON이 먼저 필요합니다");
+        t("Needs SUN first", "SUN이 먼저 필요합니다");
         t("Ranks", "랭크");
         t("Staff", "관리자");
         t("OWNED", "보유 중");

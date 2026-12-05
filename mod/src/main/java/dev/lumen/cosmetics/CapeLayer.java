@@ -46,7 +46,7 @@ public class CapeLayer implements LayerRenderer<AbstractClientPlayer> {
 
     public void doRenderLayer(AbstractClientPlayer p, float limbSwing, float limbSwingAmount, float pt, float age, float yaw, float pitch, float scale) {
         String id = dev.lumen.online.Online.wear(p, "cape");
-        if (id == null || p.isInvisible()) return;
+        if (id == null || p.isInvisible() || NONE.equals(id)) return; // "No Cape" only hides the wearer's own cape
         ResourceLocation tex = texture(id);
         if (tex == null) return;
         GlStateManager.color(1, 1, 1, 1);
@@ -77,7 +77,9 @@ public class CapeLayer implements LayerRenderer<AbstractClientPlayer> {
 
     /** One texture per design, painted the first time somebody wears it. */
     /** The cape's texture, for showing its face in the store. Null when it could not be made. */
-    public static ResourceLocation thumb(String id) { return texture(id); }
+    public static ResourceLocation thumb(String id) { return NONE.equals(id) ? null : texture(id); }
+    /** The item that shows no cape at all: worn in the cape slot, it hides the cape the account came with. */
+    public static final String NONE = "cape_none";
 
     private static ResourceLocation texture(String id) {
         if (CapeAnim.is(id)) return moving(id);

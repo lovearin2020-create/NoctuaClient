@@ -32,7 +32,20 @@ public final class CapeTextures {
     private static final java.util.Map<PlayerSkin, java.util.Map<String, PlayerSkin>> skins = new java.util.IdentityHashMap<>();
 
     /** @return the skin with the Lumen cape applied, or the original if the texture could not be made. */
+    /** The item that shows no cape at all: worn in the cape slot, it hides the cape the account came with. */
+    public static final String NONE = "cape_none";
+
     public static PlayerSkin apply(PlayerSkin skin, String id) {
+        if (NONE.equals(id)) {
+            java.util.Map<String, PlayerSkin> had = skins.get(skin);
+            PlayerSkin bare = had == null ? null : had.get(id);
+            if (bare == null) {
+                if (skins.size() > 400) skins.clear();
+                bare = new PlayerSkin(skin.body(), null, skin.elytra(), skin.model(), skin.secure());
+                skins.computeIfAbsent(skin, k -> new java.util.HashMap<>()).put(id, bare);
+            }
+            return bare;
+        }
         if (CapeAnim.is(id)) repaint(id);
         java.util.Map<String, PlayerSkin> made = skins.get(skin);
         PlayerSkin out = made == null ? null : made.get(id);

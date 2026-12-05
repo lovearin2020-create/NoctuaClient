@@ -528,8 +528,8 @@ final class StorePage {
         if (!Online.rankEvent) return out;
         float y = cy + RANK_H - 22;
         if (i == 0) { if (Online.permRank.isEmpty()) out.add(new Object[]{"moon", cx + 8, y, cw - 16}); }
-        else if (i == 1) { if (!"sun".equals(Online.permRank)) out.add(new Object[]{"sun", cx + 8, y, cw - 16}); }
-        else { float half = (cw - 16 - 4) / 2f; out.add(new Object[]{"earth_month", cx + 8, y, half}); out.add(new Object[]{"earth_year", cx + 8 + half + 4, y, half}); }
+        else if (i == 1) { if ("moon".equals(Online.permRank)) out.add(new Object[]{"sun", cx + 8, y, cw - 16}); }
+        else if ("sun".equals(Online.permRank)) { float half = (cw - 16 - 4) / 2f; out.add(new Object[]{"earth_month", cx + 8, y, half}); out.add(new Object[]{"earth_year", cx + 8 + half + 4, y, half}); }
         return out;
     }
 
@@ -556,7 +556,10 @@ final class StorePage {
             }
             String krw = i == 2 ? num(perk(Online.rankKrw, "earth_month")) + " KRW a month  /  " + num(perk(Online.rankKrw, "earth_year")) + " a year" : num(perk(Online.rankKrw, id)) + " KRW";
             List<Object[]> buttons = rankButtons(i, cx, cy, cw);
-            Fnt.draw(krw, cx + 9, cy + RANK_H - (buttons.isEmpty() ? 16 : 33), 6, MUTED);
+            // each rank is bought on top of the one before it
+            String need = !Online.rankEvent ? "" : i == 1 && Online.permRank.isEmpty() ? "Needs MOON first" : i == 2 && !"sun".equals(Online.permRank) ? "Needs SUN first" : "";
+            Fnt.draw(krw, cx + 9, cy + RANK_H - (buttons.isEmpty() && need.isEmpty() ? 16 : 33), 6, MUTED);
+            if (!need.isEmpty()) Fnt.draw(need, cx + 9, cy + RANK_H - 18, 7, 0xFFE0A050);
             for (Object[] b : buttons) {
                 String what = (String) b[0];
                 float bx = (Float) b[1], byy = (Float) b[2], bw = (Float) b[3];

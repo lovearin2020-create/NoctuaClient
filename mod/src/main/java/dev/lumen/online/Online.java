@@ -161,7 +161,7 @@ public final class Online {
                         int put = tagSpot(s, from, at);
                         out.append(s, from, put).append(d.tag).append(formatAt(s, put)).append(' ').append(s, put, at);
                     } else out.append(s, from, at);
-                    if (icon) out.append(MARK);
+                    if (icon) out.append(MARK).append(back); // drawing the mark puts the colour back to the line's own: say again what was in effect
                     // a colour code right in front of the name is the server's own (a team colour): it stays
                     boolean served = at >= 2 && s.charAt(at - 2) == '\u00a7';
                     String styled = served || d.style.isEmpty() ? null : Rank.styled(d.style, name);
