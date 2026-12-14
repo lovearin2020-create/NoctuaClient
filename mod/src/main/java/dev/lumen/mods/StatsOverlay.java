@@ -63,6 +63,21 @@ public class StatsOverlay extends HudModule {
     private final Setting.Bool groupTeams = bool("Group Teams", true);
     private final Setting.Bool tabStats = bool("Stats In Tab List", false);
     private final Setting.Bool showMentions = bool("Show Mentions", true);
+    private final Setting.Bool chatClick = bool("Shift Click Chat Names", true);
+    @SubscribeEvent
+    public void onChatClick(net.minecraftforge.client.event.GuiScreenEvent.MouseInputEvent.Pre e) {
+        if (!(e.gui instanceof net.minecraft.client.gui.GuiChat) || org.lwjgl.input.Mouse.getEventButton() != 0 || !org.lwjgl.input.Mouse.getEventButtonState()
+                || !net.minecraft.client.gui.GuiScreen.isShiftKeyDown() || !chatClickOn()) return;
+        try {
+            String name = ((dev.lumen.util.ChatAccess) mc.ingameGUI.getChatGUI()).lumen$nameAt(org.lwjgl.input.Mouse.getX(), org.lwjgl.input.Mouse.getY());
+            if (name == null) return;
+            net.minecraftforge.client.ClientCommandHandler.instance.executeCommand(mc.thePlayer, "/ns " + name);
+            e.setCanceled(true);
+        } catch (Throwable ignored) {}
+    }
+
+    /** Shift + left click on a name in chat looks that player up, the same as /ns. */
+    public static boolean chatClickOn() { StatsOverlay o = instance; return o != null && o.isEnabled() && o.chatClick.on() && dev.lumen.util.Util.onHypixel(); }
     private final Setting.Num mentionTime = num("Mention Time (s)", 60, 10, 300, 10);
     private final Setting.Bool cFkdr = bool("Column: FKDR", true), cWlr = bool("Column: WLR", true), cBblr = bool("Column: BBLR", true),
             cWs = bool("Column: Winstreak", true), cMfkdr = bool("Column: Monthly FKDR", true), cMbblr = bool("Column: Monthly BBLR", false),

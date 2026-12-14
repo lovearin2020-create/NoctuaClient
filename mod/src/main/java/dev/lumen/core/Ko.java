@@ -480,6 +480,7 @@ public final class Ko {
         t("BUY SET", "세트 구매");
         t("Split Tracker", "스플릿 트래커");
         t("Server List", "서버 목록");
+        t("Shift Click Chat Names", "채팅 이름 Shift+클릭 조회");
         t("Bed Wars: says not to take resources while a teammate is respawning.", "베드워즈: 팀원이 리스폰 중일 때 자원을 먹지 말라고 알려 줍니다.");
         t("Alert", "알림 방식");
         t("Title", "큰 글자");
