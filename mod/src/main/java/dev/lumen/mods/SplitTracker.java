@@ -58,9 +58,13 @@ public class SplitTracker extends Module {
     public SplitTracker() { super("Split Tracker", "Bed Wars: says not to take resources while a teammate is respawning.", Category.HYPIXEL); }
 
     private void reset(boolean game) { away.clear(); shown = false; clearAt = 0; ownBackAt = 0; if (game) { base = null; baseAt = 0; mates.clear(); } }
+    /** Whether the sidebar is the one of a running game (it lists the teams), not of the waiting lobby. */
+    private boolean running;
+    private static final Pattern TEAM_LINE = Pattern.compile("^[A-Z] (Red|Blue|Green|Yellow|Aqua|White|Pink|Gray):.*");
+    private static boolean teamsListed() { for (String l : Bw.sidebar()) if (TEAM_LINE.matcher(l).matches()) return true; return false; }
 
     @SubscribeEvent
-    public void onWorld(WorldEvent.Load e) { reset(true); }
+    public void onWorld(WorldEvent.Load e) { reset(false); } // the base is forgotten when the sidebar stops being a game's, not here
 
     /** Who a kill message says died, or null when the line is not one. A final kill counts too: see {@link #isFinal}. */
     public static String victim(String msg) {
@@ -103,6 +107,7 @@ public class SplitTracker extends Module {
         if (e.type == 2 || mc.thePlayer == null || !Util.onHypixel() || !Bw.inBedWars()) return;
         String msg = Util.strip(e.message.getUnformattedText()).trim();
         if (msg.contains(Bw.START)) { reset(true); baseAt = System.currentTimeMillis() + 3000; return; } // the move to your base comes with this line, not before it
+        if (msg.equals("You have respawned!")) { baseAt = System.currentTimeMillis() + 500; ownBackAt = 0; return; } // you always come back at your own base
         String who = victim(msg);
         if (who == null) return;
         long back = System.currentTimeMillis() + (long) (respawn.value * 1000);
@@ -119,13 +124,8 @@ public class SplitTracker extends Module {
     private boolean atGenerator() {
         if (!onlyNear.on() || baseAt > 0) return true;
         double r = range.value;
+        // only ever your own base: resources lying about would also be true of every other team's generator
         if (base != null) return mc.thePlayer.getDistanceSq(base[0], base[1], base[2]) <= r * r;
-        // joined late, or the game never said it started: iron or gold lying about means a generator
-        for (Entity en : mc.theWorld.loadedEntityList) {
-            if (!(en instanceof EntityItem) || ((EntityItem) en).getEntityItem() == null) continue;
-            Item it = ((EntityItem) en).getEntityItem().getItem();
-            if ((it == Items.iron_ingot || it == Items.gold_ingot) && mc.thePlayer.getDistanceSqToEntity(en) <= 36) return true;
-        }
         return false;
     }
 
@@ -138,6 +138,12 @@ public class SplitTracker extends Module {
         if (e.phase != TickEvent.Phase.END) return;
         if (mc.thePlayer == null || mc.theWorld == null) { reset(false); return; }
         long now = System.currentTimeMillis();
+        if (mc.thePlayer.ticksExisted % 10 == 0) {
+            boolean now2 = Bw.inBedWars() && teamsListed();
+            if (now2 && !running && base == null && baseAt == 0) baseAt = now + 3000; // the game began without its opening line being seen
+            if (!now2 && running) { base = null; baseAt = 0; mates.clear(); away.clear(); }
+            running = now2;
+        }
         if (baseAt > 0 && now >= baseAt) { baseAt = 0; base = new double[]{mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ}; }
         if (mc.thePlayer.ticksExisted % 20 == 0) {
             ScorePlayerTeam mine = myTeam();
