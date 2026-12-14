@@ -48,14 +48,14 @@ public class Keystrokes extends HudModule {
             return;
         }
         if (label != null) {
-            float ty = sub == null ? y + (h - 8) / 2f : y + 3;
+            float ty = sub == null ? y + (h - 7) / 2f : y + 4.25f; // the capitals are 7 rows tall
             R.mcText(label, x + (w - mc.fontRendererObj.getStringWidth(label)) / 2f, ty, tc, false);
         } else {
             R.rect(x + w / 2 - 10, y + h / 2 - 0.5f, 20, 1, tc);
         }
         if (sub != null) {
             GlStateManager.pushMatrix();
-            GlStateManager.translate(x + w / 2f, y + 13, 0);
+            GlStateManager.translate(x + w / 2f, y + 14.25f, 0);
             GlStateManager.scale(0.5f, 0.5f, 1);
             R.mcText(sub, -mc.fontRendererObj.getStringWidth(sub) / 2f, 0, tc, false);
             GlStateManager.popMatrix();

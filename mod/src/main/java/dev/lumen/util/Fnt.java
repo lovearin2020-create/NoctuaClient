@@ -1,6 +1,7 @@
 package dev.lumen.util;
 
 import dev.lumen.core.Ko;
+import dev.lumen.mods.GameFont;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -255,12 +256,27 @@ public final class Fnt {
         return s + "...";
     }
 
-    // ---- Minecraft font mode (whole-number scales only, so the pixel font stays crisp)
+    // ---- Minecraft font mode
+    // Every layout is measured for the smooth font, so the pixel font is drawn at the scale that takes about the same
+    // room: a tenth of the asked size. The usual sizes land on whole scales and stay crisp; the small print under
+    // them (5 to 8) is drawn smaller instead of at full size, where it used to run out of every box.
 
-    private static float mcScale(int size) { return size >= 36 ? 4f : size >= 22 ? 3f : size >= 15 ? 2f : 1f; }
+    private static float mcScale(int size) {
+        float k = size / 10f;
+        // a scale that puts every font pixel on whole screen pixels is taken when one is close: a little smaller
+        // is fine, bigger only by a hair (bigger is what does not fit)
+        float grid = 1f / Math.max(1f, dev * fit);
+        float down = (float) Math.floor(k / grid + 0.001f) * grid, up = down + grid;
+        if (up - k <= 0.12f * k) return up;
+        if (down > 0 && k - down <= 0.2f * k) return down;
+        return k;
+    }
+
+    /** The pack letters of Game Font are already heavy; doubling them for bold fills them in. */
+    private static boolean mcBold(boolean bold) { return bold && !(GameFont.INSTANCE != null && GameFont.INSTANCE.isEnabled()); }
 
     private static float mcWidth(String s, int size, boolean bold) {
-        return mc.fontRendererObj.getStringWidth(bold ? EnumChatFormatting.BOLD + s : s) * mcScale(size);
+        return mc.fontRendererObj.getStringWidth(mcBold(bold) ? EnumChatFormatting.BOLD + s : s) * mcScale(size);
     }
 
     private static void mcDraw(String s, float x, float y, int size, int color, boolean bold, float spacing) {
@@ -275,9 +291,10 @@ public final class Fnt {
             return;
         }
         GlStateManager.pushMatrix();
-        GlStateManager.translate(snapX(x), snapY(y + (size - 8 * k) / 2f), 0);
+        // capitals are 7 rows tall: their middle goes where the smooth font has its own (0.515 of the size below y)
+        GlStateManager.translate(snapX(x), snapY(y + 0.515f * size - 3.5f * k), 0);
         GlStateManager.scale(k, k, 1);
-        R.mcText(bold ? EnumChatFormatting.BOLD + s : s, 0, 0, color, false);
+        R.mcText(mcBold(bold) ? EnumChatFormatting.BOLD + s : s, 0, 0, color, false);
         GlStateManager.popMatrix();
     }
 

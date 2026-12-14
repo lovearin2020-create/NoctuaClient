@@ -17,7 +17,9 @@ public class Coordinates extends HudModule {
 
     public Coordinates() { super("Coordinates", "Position and facing direction.", START, 4, START, 40); }
 
-    public float width() { return lumen() ? 124 : w; }
+    /** The Noctua panel is 124 wide and grows when the numbers need more room than their three columns. */
+    private float wide = 124;
+    public float width() { return lumen() ? wide : w; }
     public float height() { return lumen() ? (direction.on() || biome.on() ? 32 : 18) : 6 + 30 + (biome.on() ? 10 : 0); }
 
     public void draw(boolean editing) {
@@ -29,22 +31,26 @@ public class Coordinates extends HudModule {
             try { b = mc.theWorld.getBiomeGenForCoords(new BlockPos(x, y, z)).biomeName; } catch (Throwable t) { b = "Unknown"; }
         }
         if (lumen()) {
-            if (background.on()) panel(0, 0, 124, height());
             String[] k = {"X", "Y", "Z"}; int[] v = {x, y, z};
+            float[] at = new float[3];
+            float pen = 8;
+            for (int i = 0; i < 3; i++) { at[i] = Math.max(pen, 8 + i * 39); pen = at[i] + 8 + Fnt.widthB(String.valueOf(v[i]), 9) + 5; }
+            wide = Math.max(124, pen + 1);
+            if (background.on()) panel(0, 0, wide, height());
             for (int i = 0; i < 3; i++) {
-                float cx = 8 + i * 39;
+                float cx = at[i];
                 // same margin above the first line as below the last; label and number share one middle
                 Fnt.draw(k[i], cx, mid(6, 6.3f, 6), 6, 0xFF8891A5);
                 Fnt.drawB(String.valueOf(v[i]), cx + 8, cap(6, 9), 9, color.get());
             }
             if (direction.on() || b != null) {
-                R.rect(6, 16, 112, 1, R.alpha(R.ACCENT, 0.35f));
+                R.rect(6, 16, wide - 12, 1, R.alpha(R.ACCENT, 0.35f));
                 float ty = cap(20.8f, 7);
                 if (b != null) Fnt.draw(Fnt.fit(b, 7, 60), 8, ty, 7, 0xFF8891A5);
                 if (direction.on()) {
                     String d = DIRS[MathHelper.floor_double(mc.thePlayer.rotationYaw * 8.0F / 360.0F + 0.5D) & 7];
                     // beside the biome it sits on the right; alone it starts the line
-                    float dx = b != null ? 116 - Fnt.width("Facing " + d, 7) : 8;
+                    float dx = b != null ? wide - 8 - Fnt.width("Facing " + d, 7) : 8;
                     Fnt.draw("Facing", dx, ty, 7, 0xFF8891A5);
                     Fnt.drawB(d, dx + Fnt.width("Facing ", 7), ty, 7, 0xFFDDE3F0);
                 }
