@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.5.0";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.5.1";
 
     public static ModuleManager modules;
 
@@ -58,6 +58,7 @@ public class Lumen {
         MinecraftForge.EVENT_BUS.register(this);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new dev.lumen.util.NickWatch());
         MinecraftForge.EVENT_BUS.register(new Clicks());
+        MinecraftForge.EVENT_BUS.register(new dev.lumen.util.PauseServers());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.core.Shaders());
         Config.load();
         Config.save(); // make sure the file exists even if the game is closed abruptly

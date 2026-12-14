@@ -5,13 +5,13 @@ import dev.lumen.fabric.core.TextHud;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
 /**
- * Many networks report every player's tab-list ping as 0 or 1 ms, so by default the ping is measured: every few
- * seconds a connection to the server's address is opened and closed again, and the time the handshake takes is
- * your round trip. Nothing is sent inside the game connection.
+ * Many networks report every player's tab-list ping as 0 or 1 ms, so by default the ping is measured the way the
+ * multiplayer list does it: every few seconds a status connection to the server's address sends one ping and times
+ * its echo. Nothing is sent inside the game connection. (Timing only the handshake is wrong behind a nearby relay.)
  */
 public class Ping extends TextHud {
     private final Setting.Mode source = mode("Source", "Measured", "Measured", "Tab List");
-    private final Setting.Num interval = num("Measure Every (seconds)", 5, 2, 15, 1);
+    private final Setting.Num interval = num("Measure Every (seconds)", 10, 5, 30, 1);
     private final long[] samples = new long[4];
     private volatile int count;
     private volatile boolean probing;
@@ -26,16 +26,15 @@ public class Ping extends TextHud {
     public void onTick() {
         if (mc.level != world) { world = mc.level; count = 0; ticks = 1000; }
         if (!source.is("Measured") || mc.player == null || mc.getConnection() == null || mc.hasSingleplayerServer()) return;
-        if (probing || failures >= 3 || ++ticks < Math.max(2, interval.i()) * 20) return;
+        if (probing || failures >= 3 || ++ticks < Math.max(5, interval.i()) * 20) return;
         ticks = 0;
         final java.net.SocketAddress address = mc.getConnection().getConnection().getRemoteAddress();
         if (!(address instanceof java.net.InetSocketAddress a)) return;
+        final String host = mc.getCurrentServer() == null ? "" : dev.lumen.fabric.util.StatusPing.host(mc.getCurrentServer().ip);
         probing = true;
         Thread t = new Thread(() -> {
-            try (java.net.Socket socket = new java.net.Socket()) {
-                long start = System.nanoTime();
-                socket.connect(new java.net.InetSocketAddress(a.getAddress(), a.getPort()), 3000);
-                sample((System.nanoTime() - start) / 1000000L);
+            try {
+                sample(dev.lumen.fabric.util.StatusPing.measure(host, a.getAddress(), a.getPort(), 4000));
                 failures = 0;
             } catch (Throwable ex) {
                 failures++; // after three in a row this network does not allow it; the tab-list value is shown instead

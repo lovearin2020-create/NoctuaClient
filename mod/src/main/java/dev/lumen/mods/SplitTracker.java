@@ -41,7 +41,7 @@ public class SplitTracker extends Module {
     private final Setting.Mode alert = mode("Alert", "Title", "Title", "Banner", "Sound Only");
     private final Setting.Mode sound = mode("Sound", "Villager", "Villager", "Anvil", "Ding", "Orb", "Off");
     private final Setting.Bool onlyNear = bool("Only Near Your Generator", true);
-    private final Setting.Num range = num("Generator Range (blocks)", 12, 4, 30, 1);
+    private final Setting.Num range = num("Generator Range (blocks)", 15, 4, 30, 1);
     private final Setting.Bool allClear = bool("Say When They Are Back", true);
     private final Setting.Num respawn = num("Respawn Time (seconds)", 5, 1, 10, 0.5);
     private final Setting.Col color = col("Text Color", 0xFFFF5A5A);
@@ -50,12 +50,14 @@ public class SplitTracker extends Module {
     private final Map<String, Long> away = new LinkedHashMap<String, Long>();
     /** Where the game put you when it started: your base, with your generator next to it. */
     private double[] base;
-    private long shownSince, clearAt, ownBackAt;
+    private long shownSince, clearAt, ownBackAt, baseAt;
+    /** Everyone seen on your team this game: a dead teammate may be moved off the team until they are back. */
+    private final java.util.Set<String> mates = new java.util.HashSet<String>();
     private boolean shown, near;
 
     public SplitTracker() { super("Split Tracker", "Bed Wars: says not to take resources while a teammate is respawning.", Category.HYPIXEL); }
 
-    private void reset(boolean game) { away.clear(); shown = false; clearAt = 0; ownBackAt = 0; if (game) base = null; }
+    private void reset(boolean game) { away.clear(); shown = false; clearAt = 0; ownBackAt = 0; if (game) { base = null; baseAt = 0; mates.clear(); } }
 
     @SubscribeEvent
     public void onWorld(WorldEvent.Load e) { reset(true); }
@@ -100,23 +102,24 @@ public class SplitTracker extends Module {
     public void onChat(ClientChatReceivedEvent e) {
         if (e.type == 2 || mc.thePlayer == null || !Util.onHypixel() || !Bw.inBedWars()) return;
         String msg = Util.strip(e.message.getUnformattedText()).trim();
-        if (msg.contains(Bw.START)) { reset(true); base = new double[]{mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ}; return; }
+        if (msg.contains(Bw.START)) { reset(true); baseAt = System.currentTimeMillis() + 3000; return; } // the move to your base comes with this line, not before it
         String who = victim(msg);
         if (who == null) return;
         long back = System.currentTimeMillis() + (long) (respawn.value * 1000);
         if (me(who)) { if (!isFinal(msg)) ownBackAt = back; return; }
         ScorePlayerTeam mine = myTeam(), theirs = teamOf(who);
-        boolean mate = mine != null && theirs != null ? mine == theirs || mine.getRegisteredName().equals(theirs.getRegisteredName())
-                : mine != null && Bw.colour(mine) != 0 && Bw.colour(mine) == colourOn(e.message.getFormattedText(), who);
+        boolean mate = mates.contains(who.toLowerCase())
+                || mine != null && theirs != null && (mine == theirs || mine.getRegisteredName().equals(theirs.getRegisteredName()))
+                || mine != null && Bw.colour(mine) != 0 && Bw.colour(mine) == colourOn(e.message.getFormattedText(), who);
         if (!mate) return;
         if (isFinal(msg)) { away.remove(who); return; } // not coming back: nobody to share with
         away.put(who, back);
     }
 
     private boolean atGenerator() {
-        if (!onlyNear.on()) return true;
+        if (!onlyNear.on() || baseAt > 0) return true;
         double r = range.value;
-        if (base != null && mc.thePlayer.getDistanceSq(base[0], base[1], base[2]) <= r * r) return true;
+        if (base != null) return mc.thePlayer.getDistanceSq(base[0], base[1], base[2]) <= r * r;
         // joined late, or the game never said it started: iron or gold lying about means a generator
         for (Entity en : mc.theWorld.loadedEntityList) {
             if (!(en instanceof EntityItem) || ((EntityItem) en).getEntityItem() == null) continue;
@@ -135,6 +138,11 @@ public class SplitTracker extends Module {
         if (e.phase != TickEvent.Phase.END) return;
         if (mc.thePlayer == null || mc.theWorld == null) { reset(false); return; }
         long now = System.currentTimeMillis();
+        if (baseAt > 0 && now >= baseAt) { baseAt = 0; base = new double[]{mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ}; }
+        if (mc.thePlayer.ticksExisted % 20 == 0) {
+            ScorePlayerTeam mine = myTeam();
+            if (mine != null && baseAt == 0 && Bw.colour(mine) != 0) for (String n : mine.getMembershipCollection()) if (!me(n)) mates.add(n.toLowerCase());
+        }
         for (Iterator<Map.Entry<String, Long>> i = away.entrySet().iterator(); i.hasNext(); ) if (i.next().getValue() <= now) i.remove();
         boolean alive = now >= ownBackAt; // dead yourself: you are not picking anything up
         near = !away.isEmpty() && alive && atGenerator();
