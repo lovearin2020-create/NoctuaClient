@@ -490,6 +490,7 @@ public final class Ko {
         t("all modules", "모듈 전체");
         t("The full result is copied. Paste it where you report it.", "전체 결과를 복사했습니다. 그대로 붙여 넣어 보내 주세요.");
         t("Could not copy; the full result is in the game log.", "복사하지 못했습니다. 전체 결과는 게임 로그에 있습니다.");
+        t("The full result is in noctua-perf.txt in the game folder. Send that file.", "전체 결과를 게임 폴더의 noctua-perf.txt에 저장했습니다. 그 파일을 보내 주세요.");
         t("Shift Click Chat Names", "채팅 이름 Shift+클릭 조회");
         t("Bed Wars: says not to take resources while a teammate is respawning.", "베드워즈: 팀원이 리스폰 중일 때 자원을 먹지 말라고 알려 줍니다.");
         t("Alert", "알림 방식");

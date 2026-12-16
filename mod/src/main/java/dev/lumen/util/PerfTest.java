@@ -128,10 +128,21 @@ public class PerfTest {
         StringBuilder on = new StringBuilder();
         for (Module m : Lumen.modules.all) if (m.isEnabled()) on.append(on.length() == 0 ? "" : ", ").append(m.name);
         copy.append("Noctua modules on: ").append(on).append('\n');
+        // a file first: the clipboard is not there in every setup (it was not under OneClient's Java 25)
+        boolean filed = false, copied = false;
+        try {
+            java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(new java.io.File(mc.mcDataDir, "noctua-perf.txt")), "UTF-8");
+            try { w.write(copy.toString()); } finally { w.close(); }
+            filed = true;
+        } catch (Throwable ignored) {}
         try {
             java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(copy.toString()), null);
-            say("§a" + Ko.of("The full result is copied. Paste it where you report it."));
-        } catch (Throwable t) { System.out.println(copy); say(Ko.of("Could not copy; the full result is in the game log.")); }
+            copied = true;
+        } catch (Throwable ignored) {}
+        System.out.println(copy);
+        if (copied) say("\u00a7a" + Ko.of("The full result is copied. Paste it where you report it."));
+        else if (filed) say("\u00a7a" + Ko.of("The full result is in noctua-perf.txt in the game folder. Send that file."));
+        else say(Ko.of("Could not copy; the full result is in the game log."));
     }
     private static double per(long[] v) { return v[1] == 0 ? 0 : v[0] / 1e6 / v[1]; }
 
