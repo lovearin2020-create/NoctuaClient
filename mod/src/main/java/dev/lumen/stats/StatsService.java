@@ -95,7 +95,7 @@ public final class StatsService {
         return e;
     }
 
-    public static void clear() { CACHE.clear(); NAMES.clear(); serverOffUntil = 0; problem = ""; }
+    public static void clear() { CACHE.clear(); NAMES.clear(); RECENT.clear(); serverOffUntil = 0; problem = ""; }
 
     /** A name being turned into an account, for players who are not in your tab list. */
     private static final class Named { volatile UUID id; volatile String proper; volatile long retryAt; Entry waiting; }
@@ -225,6 +225,33 @@ public final class StatsService {
 
     /** The player object of Hypixel's API, null when Hypixel has no such player (a nick). */
     private static JsonObject player(String uuid, String hypixelKey) throws Exception {
+        Object had = recent("p:" + uuid);
+        if (had != null) return had == NONE ? null : (JsonObject) had; // /ns and then the detail screen (or the other way round) ask once, not twice
+        JsonObject got = playerNow(uuid, hypixelKey);
+        keep("p:" + uuid, got == null ? NONE : got);
+        return got;
+    }
+
+    /** Answers kept for a short while, so the same player is not asked for again a moment later (the second ask is what got "HTTP 429"). */
+    private static final ConcurrentHashMap<String, Object[]> RECENT = new ConcurrentHashMap<String, Object[]>();
+    private static final Object NONE = new Object();
+    private static final long RECENT_MS = 120000L;
+    private static Object recent(String k) {
+        Object[] v = RECENT.get(k);
+        if (v == null) return null;
+        if (System.currentTimeMillis() > (Long) v[1]) { RECENT.remove(k); return null; }
+        return v[0];
+    }
+    private static void keep(String k, Object v) {
+        if (RECENT.size() > 48) { // big answers: drop what is stale, or everything when that is not enough
+            long now = System.currentTimeMillis();
+            for (java.util.Iterator<java.util.Map.Entry<String, Object[]>> i = RECENT.entrySet().iterator(); i.hasNext(); ) if (now > (Long) i.next().getValue()[1]) i.remove();
+            if (RECENT.size() > 48) RECENT.clear();
+        }
+        RECENT.put(k, new Object[]{v, System.currentTimeMillis() + RECENT_MS});
+    }
+
+    private static JsonObject playerNow(String uuid, String hypixelKey) throws Exception {
         String body;
         if (!hypixelKey.isEmpty()) {
             body = http(HYPIXEL + "/v2/player?uuid=" + uuid, "API-Key", hypixelKey);
@@ -265,24 +292,46 @@ public final class StatsService {
     public static volatile String monthlyProblem = "";
     private static boolean monthlyTold;
 
+    /**
+     * The Bed Wars numbers of an Urchin session answer. They are under delta.stats.Bedwars; the search is only for an
+     * answer shaped differently, and it stays out of Duels, whose Bed Wars duel counts carry the very same names
+     * (one Bed Wars duel in the month used to be taken for the whole month).
+     */
+    private static JsonObject bedwarsOf(JsonObject root) {
+        JsonObject delta = obj(root, "delta");
+        JsonObject bw = obj(obj(delta, "stats"), "Bedwars");
+        if (bw == null) bw = obj(obj(root, "stats"), "Bedwars");
+        if (bw != null) return bw;
+        JsonObject d = bedwarsIn(delta, 0);
+        return d != null ? d : bedwarsIn(root, 0);
+    }
+
+    /** The Urchin monthly answer of a player, asked for once and shared by the overlay and the detail screen. */
+    private static String monthlyBody(String uuid, String key) throws Exception {
+        Object had = recent("m:" + uuid);
+        if (had != null) return (String) had;
+        String body = http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", key);
+        keep("m:" + uuid, body);
+        return body;
+    }
+
     /** The first object anywhere inside that carries Bed Wars final kills. */
     private static JsonObject bedwarsIn(JsonElement x, int depth) {
         if (x == null || !x.isJsonObject() || depth > 5) return null;
         JsonObject o = x.getAsJsonObject();
         if (o.has("final_kills_bedwars") || o.has("final_deaths_bedwars") || o.has("beds_broken_bedwars")) return o;
-        for (java.util.Map.Entry<String, JsonElement> en : o.entrySet()) { JsonObject r = bedwarsIn(en.getValue(), depth + 1); if (r != null) return r; }
+        for (java.util.Map.Entry<String, JsonElement> en : o.entrySet()) { if ("Duels".equals(en.getKey())) continue; JsonObject r = bedwarsIn(en.getValue(), depth + 1); if (r != null) return r; }
         return null;
     }
 
     /** What changed in the last month, from Urchin's own record of the player. */
     private static void monthly(Entry e, String uuid, String key) throws Exception {
         String body;
-        try { body = http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", key); }
+        try { body = monthlyBody(uuid, key); }
         catch (Status st) { if (st.code != 404) monthlyFailed(st.code == 401 || st.code == 403 ? "HTTP " + st.code + " - this Urchin key is not allowed to read sessions" : "HTTP " + st.code); throw st; } // 404: no record of this player
         catch (Throwable t) { monthlyFailed(String.valueOf(t)); throw new Exception(t); }
         JsonObject root = json(body);
-        JsonObject d = bedwarsIn(root.get("delta"), 0);
-        if (d == null) d = bedwarsIn(root, 0);
+        JsonObject d = bedwarsOf(root);
         if (d == null) { // a player Urchin has no month-old record of is normal; an answer with no such numbers at all is not
             if (!root.has("delta") && !root.has("since")) monthlyFailed("unexpected answer: " + (body.length() > 160 ? body.substring(0, 160) : body));
             return;
@@ -298,14 +347,12 @@ public final class StatsService {
      */
     public static JsonObject monthlyDelta(String uuid, String urchinKey) throws Exception {
         String body;
-        try { body = http(URCHIN + "/player/sessions/monthly?player=" + uuid, "X-API-Key", urchinKey.trim()); }
+        try { body = monthlyBody(uuid, urchinKey.trim()); }
         catch (Status st) {
             if (st.code == 404) return null;
             throw new Exception(st.code == 401 || st.code == 403 ? "this Urchin key is not allowed to read sessions (HTTP " + st.code + ")" : "HTTP " + st.code);
         }
-        JsonObject root = json(body);
-        JsonObject d = bedwarsIn(root.get("delta"), 0);
-        return d != null ? d : bedwarsIn(root, 0);
+        return bedwarsOf(json(body));
     }
 
     private static void monthlyFailed(String why) {
