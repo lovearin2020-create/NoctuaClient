@@ -152,6 +152,7 @@ public class WingsLayer implements LayerRenderer<AbstractClientPlayer> {
     }
 
     public void doRenderLayer(AbstractClientPlayer p, float limbSwing, float limbSwingAmount, float pt, float age, float yaw, float pitch, float scale) {
+        if (dev.lumen.util.PerfTest.skipWorld) return; // /nperf: the run with everything of Noctua off
         String id = dev.lumen.online.Online.wear(p, "wings");
         if (id == null || p.isInvisible()) return;
         if (id.equals("wings_dragon")) { renderDragon(p, 0, age); return; }

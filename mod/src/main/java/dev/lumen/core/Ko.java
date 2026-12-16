@@ -480,6 +480,16 @@ public final class Ko {
         t("BUY SET", "세트 구매");
         t("Split Tracker", "스플릿 트래커");
         t("Server List", "서버 목록");
+        t("A measurement is already running.", "이미 측정 중입니다.");
+        t("Measuring for about 20 seconds. Stand still, keep looking the same way, and leave chat closed.", "약 20초 동안 측정합니다. 가만히 서서 같은 곳을 보고, 채팅창은 닫아 두세요.");
+        t("As you play", "평소 상태");
+        t("Without Noctua's HUD", "Noctua HUD 없이");
+        t("All Noctua modules off", "Noctua 모듈 전부 끔");
+        t("Without name colours and rank tags", "이름 색·랭크 태그 없이");
+        t("HUD cost", "HUD 비용");
+        t("all modules", "모듈 전체");
+        t("The full result is copied. Paste it where you report it.", "전체 결과를 복사했습니다. 그대로 붙여 넣어 보내 주세요.");
+        t("Could not copy; the full result is in the game log.", "복사하지 못했습니다. 전체 결과는 게임 로그에 있습니다.");
         t("Shift Click Chat Names", "채팅 이름 Shift+클릭 조회");
         t("Bed Wars: says not to take resources while a teammate is respawning.", "베드워즈: 팀원이 리스폰 중일 때 자원을 먹지 말라고 알려 줍니다.");
         t("Alert", "알림 방식");

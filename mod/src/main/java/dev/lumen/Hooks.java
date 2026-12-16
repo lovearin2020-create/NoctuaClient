@@ -166,7 +166,7 @@ public final class Hooks {
     public static boolean rawLetter;
 
     public static String nick(String s) { 
-        if (rawText) return s;
+        if (rawText || dev.lumen.util.PerfTest.skipText) return s;
         // Colour first, hide second: the Lumen+ colour then stays on whatever Nick Hider shows instead of your name.
         s = dev.lumen.online.Online.colorize(s);
         return on(NickHider.INSTANCE) ? NickHider.INSTANCE.apply(s) : s;

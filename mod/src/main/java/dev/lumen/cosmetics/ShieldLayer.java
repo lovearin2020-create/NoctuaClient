@@ -71,6 +71,7 @@ public class ShieldLayer implements LayerRenderer<AbstractClientPlayer> {
     }
 
     public void doRenderLayer(AbstractClientPlayer p, float limbSwing, float limbSwingAmount, float pt, float age, float yaw, float pitch, float scale) {
+        if (dev.lumen.util.PerfTest.skipWorld) return; // /nperf: the run with everything of Noctua off
         String id = Online.wear(p, "shield");
         if (id == null || p.isInvisible()) return;
         if (id.equals("shield_kite")) { // the field takes the colour of the wearer's team

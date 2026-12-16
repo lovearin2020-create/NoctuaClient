@@ -15,6 +15,7 @@ public class HatLayer implements LayerRenderer<AbstractClientPlayer> {
     public HatLayer(RenderPlayer renderer) { this.renderer = renderer; }
 
     public void doRenderLayer(AbstractClientPlayer p, float limbSwing, float limbSwingAmount, float pt, float age, float yaw, float pitch, float scale) {
+        if (dev.lumen.util.PerfTest.skipWorld) return; // /nperf: the run with everything of Noctua off
         String id = Online.wear(p, "hat");
         if (id == null || p.isInvisible()) return;
         GlStateManager.pushMatrix();

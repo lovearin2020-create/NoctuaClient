@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.5.5";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.5.6";
 
     public static ModuleManager modules;
 
@@ -59,6 +59,7 @@ public class Lumen {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new dev.lumen.util.NickWatch());
         MinecraftForge.EVENT_BUS.register(new Clicks());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.util.PauseServers());
+        MinecraftForge.EVENT_BUS.register(new dev.lumen.util.PerfTest());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.core.Shaders());
         Config.load();
         Config.save(); // make sure the file exists even if the game is closed abruptly
@@ -75,6 +76,7 @@ public class Lumen {
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.mods.Waypoints.Command());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.mods.GameTimer.Command());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.gui.StaffScreen.Command());
+        net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.util.PerfTest.Command());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new dev.lumen.gui.StaffScreen.Vanish());
         try {
             for (RenderPlayer rp : mc.getRenderManager().getSkinMap().values()) {
@@ -105,8 +107,14 @@ public class Lumen {
     public void onOverlay(RenderGameOverlayEvent.Post e) {
         if (e.type != RenderGameOverlayEvent.ElementType.ALL) return;
         if (mc.gameSettings.showDebugInfo || mc.currentScreen instanceof HudEditorScreen || mc.currentScreen instanceof dev.lumen.gui.ModMenuScreen) return; // the menu is see-through: no HUD under it
+        if (dev.lumen.util.PerfTest.skipHud) return; // /nperf: the run without the HUD
+        boolean timing = dev.lumen.util.PerfTest.timing;
         for (Module m : modules.all) {
-            if (m.isEnabled() && m instanceof HudModule) ((HudModule) m).render(e.resolution, false);
+            if (!m.isEnabled() || !(m instanceof HudModule)) continue;
+            if (!timing) { ((HudModule) m).render(e.resolution, false); continue; }
+            long t0 = System.nanoTime();
+            ((HudModule) m).render(e.resolution, false);
+            dev.lumen.util.PerfTest.spent(m.name, System.nanoTime() - t0);
         }
         R.reset();
     }
