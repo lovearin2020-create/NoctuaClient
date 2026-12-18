@@ -21,6 +21,16 @@ public final class Compat {
         if (!p.swinging || p.swingTime >= 3 || p.swingTime < 0) { p.swingTime = -1; p.swinging = true; }
     }
 
+    /** The picture a resource pack carries (pack.png), or null when it has none. */
+    public static com.mojang.blaze3d.platform.NativeImage packIcon(net.minecraft.server.packs.repository.Pack pack) throws java.io.IOException {
+        if (pack == null) return null;
+        try (net.minecraft.server.packs.PackResources r = pack.open()) {
+            net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> s = r.getRootResource("pack.png");
+            if (s == null) return null;
+            try (java.io.InputStream in = s.get()) { return com.mojang.blaze3d.platform.NativeImage.read(in); }
+        }
+    }
+
     public static void openFile(java.io.File file) {
         net.minecraft.util.Util.getPlatform().openFile(file);
     }

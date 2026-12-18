@@ -22,6 +22,7 @@ public final class Client {
     public static final Setting.Bool autoUpdate = new Setting.Bool("Auto Update", true);
     /** Enchantment and potion levels as 4 instead of IV. */
     public static final Setting.Bool numerals = new Setting.Bool("Numeric Enchantment Levels", true);
+    public static final Setting.Bool packScreen = new Setting.Bool("Noctua Resource Pack Screen", true);
     /** The language of the descriptions. Names of mods and settings are English in both. */
     public static final Setting.Mode language = new Setting.Mode("Language", "English", "English", "\ud55c\uad6d\uc5b4");
     public static final Setting.Key keyMenu = new Setting.Key("Key: Open This Menu", "RSHIFT");
@@ -42,8 +43,8 @@ public final class Client {
     private static final String[] apiKeyNames = {"hypixelKey", "urchinKey", "seraphKey"};
 
     /** Shown in the Settings tab, in this order. Blur strength is fixed by the shader on 1.8.9, so it is saved but not shown. */
-    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, rankTags, numerals, autoUpdate, language, hypixelKey, urchinKey, seraphKey, hideCheatTag, hypixelNick, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
-    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, rankTags, numerals, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
+    public static final List<Setting> shown = Arrays.<Setting>asList(theme, corners, menuSize, blur, font, nameIcon, rankTags, numerals, packScreen, autoUpdate, language, hypixelKey, urchinKey, seraphKey, hideCheatTag, hypixelNick, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList);
+    private static final Setting[] saved = {theme, corners, menuSize, blurStrength, nameIcon, rankTags, numerals, packScreen, autoUpdate, language, keyMenu, keyZoom, keyQuickPlay, keyKorean, keyWaypointNew, keyWaypointList};
 
     private Client() {}
 
@@ -115,7 +116,7 @@ public final class Client {
     }
 
     private static String key(Setting s) {
-        return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == numerals ? "numerals" : s == nameIcon ? "nameIcon" : s == rankTags ? "rankTags" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
+        return s == language ? "language" : s == autoUpdate ? "autoUpdate" : s == numerals ? "numerals" : s == packScreen ? "packScreen" : s == nameIcon ? "nameIcon" : s == rankTags ? "rankTags" : s == theme ? "theme" : s == corners ? "corners" : s == menuSize ? "menuSize" : s == blurStrength ? "blurStrength"
                 : s == keyMenu ? "keyMenu" : s == keyZoom ? "keyZoom" : s == keyQuickPlay ? "keyQuickPlay" : s == keyWaypointNew ? "keyWaypointNew" : s == keyWaypointList ? "keyWaypointList" : "keyKorean";
     }
 }

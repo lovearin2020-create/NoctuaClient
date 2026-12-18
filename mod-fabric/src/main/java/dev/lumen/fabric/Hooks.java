@@ -218,6 +218,12 @@ public final class Hooks {
         if (ready() && next != null) Lumen.ensureLoaded();
         if (vanillaTitleOnce && next != null && next.getClass() == TitleScreen.class) { vanillaTitleOnce = false; return next; }
         if (next != null && next.getClass() == TitleScreen.class && get(MainMenu.class) != null) return new LumenMainMenu();
+        if (next != null && next.getClass() == net.minecraft.client.gui.screens.packs.PackSelectionScreen.class && dev.lumen.fabric.core.Client.packScreen.value) {
+            try {
+                Minecraft m = Minecraft.getInstance();
+                if (m.getResourcePackDirectory().equals(((dev.lumen.fabric.mixin.PackSelectionScreenAccessor) next).lumen$packDir())) return new dev.lumen.fabric.gui.PackScreen(m.gui.screen());
+            } catch (Throwable ignored) {}
+        }
         return next;
     }
 
