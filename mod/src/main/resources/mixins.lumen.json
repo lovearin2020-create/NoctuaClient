@@ -6,6 +6,8 @@
   "required": false,
   "client": [
     "MixinMinecraft",
+    "MixinStatCollector",
+    "MixinI18n",
     "MixinItemRenderer",
     "MixinLayerArmorBase",
     "MixinLayerCape",

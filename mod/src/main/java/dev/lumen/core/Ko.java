@@ -480,6 +480,7 @@ public final class Ko {
         t("BUY SET", "세트 구매");
         t("Split Tracker", "스플릿 트래커");
         t("Server List", "서버 목록");
+        t("Numeric Enchantment Levels", "인챈트 레벨 숫자 표기");
         t("A measurement is already running.", "이미 측정 중입니다.");
         t("Measuring for about 20 seconds. Stand still, keep looking the same way, and leave chat closed.", "약 20초 동안 측정합니다. 가만히 서서 같은 곳을 보고, 채팅창은 닫아 두세요.");
         t("As you play", "평소 상태");

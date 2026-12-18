@@ -65,6 +65,7 @@ public final class Ko {
     static {
         t("1.7 block hitting and item swings.", "1.7 방식의 블록 히트와 아이템 휘두르기 모션.");
         t("Server List", "서버 목록");
+        t("Numeric Enchantment Levels", "인챈트 레벨 숫자 표기");
         t("Old-style held item: no cooldown dip or re-equip bob.", "구버전처럼 든 아이템이 쿨다운 때 내려가거나 바꿀 때 출렁이지 않습니다.");
         t("Dropped items as single flat sprites (faster).", "떨어진 아이템을 납작한 그림 한 장으로 그립니다(더 가볍습니다).");
         t("Armor and durability.", "갑옷과 내구도.");

@@ -165,6 +165,19 @@ public final class Hooks {
     /** True while one letter of a rank tag or a gradient name is being drawn. */
     public static boolean rawLetter;
 
+    /**
+     * "enchantment.level.4" -> "4", "potion.potency.1" -> "2" (the game writes those as IV and II); null for any other
+     * key, and when the setting is off.
+     */
+    public static String numeral(String key) {
+        if (key == null || !dev.lumen.core.Client.numerals.value) return null;
+        try {
+            if (key.startsWith("enchantment.level.")) return String.valueOf(Integer.parseInt(key.substring(18)));
+            if (key.startsWith("potion.potency.")) { int n = Integer.parseInt(key.substring(15)); return n <= 0 ? null : String.valueOf(n + 1); }
+        } catch (NumberFormatException ignored) {}
+        return null;
+    }
+
     public static String nick(String s) { 
         if (rawText || dev.lumen.util.PerfTest.skipText) return s;
         // Colour first, hide second: the Lumen+ colour then stays on whatever Nick Hider shows instead of your name.
