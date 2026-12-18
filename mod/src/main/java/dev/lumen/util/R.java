@@ -227,6 +227,7 @@ public final class R {
     public static void mcText(String s, float x, float y, int color, boolean shadow) {
         // Game Font's pack letters are heavy already: doubled for bold they fill in and cannot be read
         if (s != null && s.indexOf("\u00a7l") >= 0 && dev.lumen.mods.GameFont.INSTANCE != null && dev.lumen.mods.GameFont.INSTANCE.isEnabled()) s = s.replace("\u00a7l", "");
+        if (SharpText.draw(s, x, y, color, shadow)) return; // sizes the game cannot draw cleanly
         GlStateManager.enableBlend();
         GlStateManager.enableTexture2D();
         mc.fontRendererObj.drawString(s, x, y, color, shadow);

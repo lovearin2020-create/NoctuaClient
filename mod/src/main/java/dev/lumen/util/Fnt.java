@@ -263,6 +263,9 @@ public final class Fnt {
 
     private static float mcScale(int size) {
         float k = size / 10f;
+        // the letters are seven rows of pixels: under one screen pixel a row they cannot be read at all, so the
+        // smallest print (labels of 4 and 5) is drawn at that floor instead
+        k = Math.max(k, 1f / Math.max(1f, dev * fit));
         // a scale that puts every font pixel on whole screen pixels is taken when one is close: a little smaller
         // is fine, bigger only by a hair (bigger is what does not fit)
         float grid = 1f / Math.max(1f, dev * fit);

@@ -65,6 +65,7 @@ public class GameFont extends Module {
             SEEN.add(new ResourceLocation("textures/font/ascii.png"));
             for (ResourceLocation l : SEEN) mc.getTextureManager().loadTexture(l, new SimpleTexture(l)); // read again, in place of the copy on the graphics card
             mc.fontRendererObj.onResourceManagerReload(rm);
+            dev.lumen.util.SharpText.version++;
             if (rm instanceof ReloadAccess) {
                 for (Object o : new ArrayList<Object>(((ReloadAccess) rm).lumen$listeners())) {
                     String n = o.getClass().getName();
