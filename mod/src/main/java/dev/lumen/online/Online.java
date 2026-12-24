@@ -359,9 +359,11 @@ public final class Online {
         try { dev.lumen.mods.StatsOverlay.lookup(mc.thePlayer.getUniqueID(), mc.thePlayer.getName()); } catch (Throwable ignored) {}
     }
 
+    // "was killed by", "was knocked into the void by", "was knocked off a cliff by", "was shot by"...: the server words
+    // the line after how they died, so any such wording counts, not a fixed list
     private static final String C = "((?:\u00a7.| )*)", N = "(\\w{1,16})";
     private static final java.util.regex.Pattern KILL = java.util.regex.Pattern.compile(
-            "^((?:\u00a7.)*)" + N + C + "(?:was killed by|was knocked into the void by|was shot by)" + C + N + "((?:\u00a7.)*)\\.(.*)$"),
+            "^((?:\u00a7.)*)" + N + C + "was [a-z][a-z' ]{2,40}? by" + C + N + "((?:\u00a7.)*)\\.(.*)$"),
             FINAL_NO = java.util.regex.Pattern.compile("^((?:\u00a7.)*)" + N + C + "was" + C + N + "((?:\u00a7.)*)'s" + C + "final" + C + "#([\\d,]+)((?:\u00a7.)*)\\.(.*)$"),
             BED = java.util.regex.Pattern.compile("^(.*BED DESTRUCTION(?:\u00a7.| )*>(?:\u00a7.| )*?)((?:\u00a7.)*\\w+(?:\u00a7.| )+Bed)" + C + "was" + C + "(?:bed" + C + "#([\\d,]+))?" + C + "destroyed" + C + "by" + C + N + "((?:\u00a7.)*)!(.*)$",
                     java.util.regex.Pattern.DOTALL);

@@ -85,6 +85,7 @@ public class LumenMainMenu extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         float s = s(), vw = vw(), mx = rawX / s, my = rawY / s;
         if (has(SKY)) {
             // the sky fills the window whatever its shape: the picture is cropped at the right or top, never stretched

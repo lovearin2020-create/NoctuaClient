@@ -40,6 +40,7 @@ public class HudEditorScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
+        Draw.ui = false; // the editor shows the HUD as it is in game
         Draw.rect(0, 0, width, height, 0x55000000);
 
         if (dragging != null) {
@@ -63,15 +64,18 @@ public class HudEditorScreen extends Screen {
         if (hover != null) {
             float x = hover.px(width) - 2, y = hover.py(height) - 2, hh = hover.height() * hover.scale + 4;
             String label = hover.name + "  " + Math.round(hover.scale * 100) + "%";
+            Draw.ui = true;
             float lw = Draw.uiWidth(label, 8) + 8;
             float ly = y - 13 < 0 ? y + hh + 2 : y - 13;
             float lx = Math.max(0, Math.min(width - lw, x));
             Draw.roundRect(lx, ly, lw, 11, 3, 0xF0101216);
             Draw.ui(label, lx + 4, ly + 2, 8, 0xFFFFFFFF);
+            Draw.ui = false;
         }
 
         boolean bh = Draw.in(mx, my, width / 2f - 40, height / 2f - 11, 80, 22);
         Draw.roundBorder(width / 2f - 40, height / 2f - 11, 80, 22, 6, bh ? 0xFF283041 : 0xFF101216, bh ? Draw.ACCENT : 0xFF2B313D);
+        Draw.ui = true;
         Draw.uiCenterB("MODS", width / 2f, height / 2f - 3.8f, 10, 0xFFFFFFFF);
 
         String hint = "Drag to move   |   Scroll to resize   |   Right-click to reset size   |   ESC to save";

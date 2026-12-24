@@ -340,6 +340,7 @@ public class PackScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         if (minecraft.level == null) Backdrop.draw(width, height, rawX, rawY);
         Draw.uiScale = fit();
         Draw.square = Client.corners.is("Square");

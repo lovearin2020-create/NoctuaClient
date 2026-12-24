@@ -32,6 +32,7 @@ public class CrashScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         Draw.rect(0, 0, width, height, 0xFF0F1116);
         float cx = width / 2f;
         int w = Math.min(420, width - 40), x = (int) (cx - w / 2f), y = Math.max(8, height / 2 - 110);

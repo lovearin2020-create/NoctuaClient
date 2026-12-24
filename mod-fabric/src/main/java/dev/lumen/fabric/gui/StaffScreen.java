@@ -177,6 +177,7 @@ public class StaffScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         Draw.rect(0, 0, width, height, 0x90000000);
         float x = x0(), y = y0();
         Draw.roundRect(x, y, W, H, 8, Theme.bg);

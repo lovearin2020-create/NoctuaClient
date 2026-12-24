@@ -55,6 +55,7 @@ public final class Hooks {
     public static void hud(GuiGraphicsExtractor g) {
         if (!ready() || mc.player == null || mc.gui.screen() instanceof HudEditorScreen || mc.gui.screen() instanceof dev.lumen.fabric.gui.ModMenuScreen) return; // the menu is see-through: no HUD under it
         Draw.begin(g);
+        Draw.ui = false; // in-game drawing follows the Font setting
         int sw = g.guiWidth(), sh = g.guiHeight();
         for (Module m : Lumen.modules.all) {
             if (m.isEnabled() && m instanceof HudModule h) h.render(sw, sh, false);
@@ -138,6 +139,7 @@ public final class Hooks {
 
     /** Once per frame, while the game is collecting world-space gizmos. */
     public static void frame() {
+        Draw.ui = false;
         if (!ready() || mc.level == null || mc.player == null) return;
         float pt;
         try { pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true); } catch (Throwable t) { pt = 1f; }
@@ -177,6 +179,7 @@ public final class Hooks {
         Crosshair c = get(Crosshair.class);
         if (c == null) return false;
         Draw.begin(g);
+        Draw.ui = false; // in-game drawing follows the Font setting
         try { c.draw(g.guiWidth(), g.guiHeight()); } catch (Throwable ignored) {}
         return true;
     }

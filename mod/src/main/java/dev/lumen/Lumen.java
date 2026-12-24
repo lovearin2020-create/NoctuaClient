@@ -26,7 +26,7 @@ import org.lwjgl.input.Keyboard;
 
 @Mod(modid = Lumen.MODID, name = Lumen.NAME, version = Lumen.VERSION, clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class Lumen {
-    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.6.1";
+    public static final String MODID = "lumen", NAME = "Noctua Client", VERSION = "3.6.2";
 
     public static ModuleManager modules;
 
@@ -60,6 +60,7 @@ public class Lumen {
         MinecraftForge.EVENT_BUS.register(new Clicks());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.util.PauseServers());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.gui.PackScreen.Opener());
+        MinecraftForge.EVENT_BUS.register(new dev.lumen.util.UiFont());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.util.PerfTest());
         MinecraftForge.EVENT_BUS.register(new dev.lumen.core.Shaders());
         Config.load();

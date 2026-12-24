@@ -112,6 +112,7 @@ public class ModMenuScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         Draw.uiScale = fit();
         Draw.square = Client.corners.is("Square");
         double mx = tx(rawX), my = ty(rawY);

@@ -60,23 +60,27 @@ public class HudEditorScreen extends GuiScreen {
             R.roundOutline(x, y, w, hh, 3, h == hover ? 1.5f : 1f, h == hover ? R.ACCENT : 0x66FFFFFF);
             if (h == hover) {
                 String label = h.name + "  " + Math.round(h.scale * 100) + "%";
+                Fnt.ui = true; // the editor's own labels
                 float lw = Fnt.width(label, 8) + 8;
                 float ly = y - 13 < 0 ? y + hh + 2 : y - 13;
                 float lx = Math.max(0, Math.min(width - lw, x));
                 R.roundRect(lx, ly, lw, 11, 3, 0xE6101216);
                 Fnt.draw(label, lx + 4, ly + 2, 8, 0xFFFFFFFF);
+                Fnt.ui = false;
             }
         }
 
         boolean bh = R.in(mx, my, width / 2f - 40, height / 2f - 11, 80, 22);
         R.roundRect(width / 2f - 40, height / 2f - 11, 80, 22, 6, bh ? 0xF2283041 : 0xE6101216);
         R.roundOutline(width / 2f - 40, height / 2f - 11, 80, 22, 6, 1f, bh ? R.ACCENT : 0xFF2B313D);
+        Fnt.ui = true;
         Fnt.centerB("MODS", width / 2f, height / 2f - 5, 10, 0xFFFFFFFF);
 
         String hint = "Drag to move   |   Scroll to resize   |   Right-click to reset size   |   ESC to save";
         float hw = Fnt.width(hint, 8) + 16;
         R.roundRect(width / 2f - hw / 2f, height - 22, hw, 15, 5, 0xE6101216);
         Fnt.center(hint, width / 2f, height - 18, 8, 0xFFB3BACB);
+        Fnt.ui = false;
         R.reset();
     }
 

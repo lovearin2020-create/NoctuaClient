@@ -28,6 +28,9 @@ import java.util.Map;
 public final class Fnt {
     /** Client setting: draw the menus with the Minecraft font instead of the smooth one. */
     public static boolean minecraft;
+    /** True while one of the client's own screens (mod menu, store, pack screen...) is drawing: those always use the client's font, whatever the HUD uses. */
+    public static boolean ui;
+    private static boolean mcMode() { return minecraft && !ui; }
 
     public static final int REGULAR = 0, BOLD = 1, LOGO = 2, LIGHT = 3;
     private static final String[] FILES = {"Poppins-Medium.ttf", "Poppins-SemiBold.ttf", "Poppins-Bold.ttf", "Poppins-Medium.ttf"};
@@ -224,8 +227,8 @@ public final class Fnt {
     public static float widthB(String s, int size) { return width(s, size, BOLD, 0); }
     public static float width(String s, int size, int weight, float spacing) {
         s = Ko.ui(s);
-        if (!minecraft && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) return l.advance / k(); }
-        if (minecraft || !plain(s)) return mcWidth(s, size, weight == BOLD || weight == LOGO) + spacing * Math.max(0, s.length() - 1);
+        if (!mcMode() && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) return l.advance / k(); }
+        if (mcMode() || !plain(s)) return mcWidth(s, size, weight == BOLD || weight == LOGO) + spacing * Math.max(0, s.length() - 1);
         return of(size, weight).w(s) + spacing * Math.max(0, s.length() - 1);
     }
 
@@ -242,9 +245,9 @@ public final class Fnt {
     /** Full control: weight, extra letter spacing and a left-to-right colour gradient. */
     public static void draw(String s, float x, float y, int size, int weight, float spacing, int left, int right) {
         s = Ko.ui(s);
-        if (!minecraft) y -= size * RISE;
-        if (!minecraft && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) { if ((left >>> 24) > 3) lineDraw(l, x, y, left); return; } }
-        if (minecraft || !plain(s)) mcDraw(s, x, y, size, left, weight == BOLD || weight == LOGO, spacing);
+        if (!mcMode()) y -= size * RISE;
+        if (!mcMode() && hangul(s)) { Line l = line(s, size, weight); if (l.tex != null) { if ((left >>> 24) > 3) lineDraw(l, x, y, left); return; } }
+        if (mcMode() || !plain(s)) mcDraw(s, x, y, size, left, weight == BOLD || weight == LOGO, spacing);
         else of(size, weight).d(s, x, y, spacing, left, right);
     }
 

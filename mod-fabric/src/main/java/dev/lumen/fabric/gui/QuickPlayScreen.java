@@ -22,6 +22,7 @@ public class QuickPlayScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         float x = x0(), y = y0();
         Draw.roundRect(x, y, W, H, 8, 0xF0141720);
         Draw.uiB("Quick Play", x + 12, y + 10, 12, 0xFFF2F4F8);

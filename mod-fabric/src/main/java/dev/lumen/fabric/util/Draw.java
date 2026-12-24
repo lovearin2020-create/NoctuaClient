@@ -19,6 +19,9 @@ public final class Draw {
     private static Style regular, bold;
     /** Menu font choice: false = smooth (Poppins), true = Minecraft font. */
     public static boolean minecraftFont;
+    /** True while one of the client's own screens is drawing: those always use the client's font, whatever the HUD uses. */
+    public static boolean ui;
+    private static boolean mcMode() { return minecraftFont && !ui; }
 
     /** Must be called with the current extractor before any other method in a frame. */
     public static void begin(GuiGraphicsExtractor graphics) { g = graphics; uiScale = 1f; square = false; }
@@ -194,12 +197,12 @@ public final class Draw {
         return best;
     }
 
-    private static boolean smooth() { styles(); return !minecraftFont && regularAt != null; }
+    private static boolean smooth() { styles(); return !mcMode() && regularAt != null; }
     /** Scale to draw a 9-unit-tall font at so it comes out at {@code size}. */
     private static float k(float size) { return smooth() ? DENSITY[level(size)] / pixelsPerUnit() : size / 9f; }
 
     private static Component comp(String s, boolean b, float size) {
-        if (!smooth()) return minecraftFont || !b ? Component.literal(s) : Component.literal(s).withStyle(bold);
+        if (!smooth()) return mcMode() || !b ? Component.literal(s) : Component.literal(s).withStyle(bold);
         int l = level(size);
         return Component.literal(s).withStyle(b ? boldAt[l] : regularAt[l]);
     }

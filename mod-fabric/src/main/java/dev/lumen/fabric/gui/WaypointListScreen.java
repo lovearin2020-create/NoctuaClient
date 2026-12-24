@@ -25,6 +25,7 @@ public class WaypointListScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
+        Draw.ui = true; // the client's own screens keep the client's font
         float x = x0(), y = y0();
         List<Waypoints.Point> l = Waypoints.INSTANCE.here();
         scroll = Math.max(0, Math.min(scroll, Math.max(0, l.size() - VISIBLE)));
