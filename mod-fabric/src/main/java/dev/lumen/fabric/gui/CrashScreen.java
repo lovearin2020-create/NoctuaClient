@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Shown by Crash Patcher after a recovered crash. */
-public class CrashScreen extends Screen {
+public class CrashScreen extends dev.lumen.fabric.compat.BaseScreen {
     private final File file;
     private final List<String> lines = new ArrayList<>();
 
@@ -27,10 +27,9 @@ public class CrashScreen extends Screen {
     }
 
     @Override public boolean shouldCloseOnEsc() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         Draw.rect(0, 0, width, height, 0xFF0F1116);

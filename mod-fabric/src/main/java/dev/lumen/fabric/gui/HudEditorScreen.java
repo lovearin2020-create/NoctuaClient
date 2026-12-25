@@ -12,7 +12,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Drag HUD elements to move them, scroll over one to resize it. */
-public class HudEditorScreen extends Screen {
+public class HudEditorScreen extends dev.lumen.fabric.compat.BaseScreen {
     private HudModule dragging;
     private float offX, offY;
 
@@ -23,9 +23,8 @@ public class HudEditorScreen extends Screen {
     @Override public boolean shouldCloseOnEsc() { return false; }
 
     /** No blur here: the game must stay visible while arranging the HUD. */
-    @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        if (minecraft.level == null) super.extractBackground(g, mx, my, partial);
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {
+        if (minecraft.level == null) super.background(g, mx, my, partial);
     }
 
     private HudModule at(double mx, double my) {
@@ -37,8 +36,7 @@ public class HudEditorScreen extends Screen {
         return hit;
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = false; // the editor shows the HUD as it is in game
         Draw.rect(0, 0, width, height, 0x55000000);

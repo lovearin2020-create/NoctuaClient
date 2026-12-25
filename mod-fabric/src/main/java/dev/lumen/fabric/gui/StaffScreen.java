@@ -21,7 +21,7 @@ import java.util.List;
  * Staff only: look a player up and, for ADMIN and OWNER, give Rubies, ranks and staff roles. The server checks
  * the role on every action; this screen only decides which buttons are shown.
  */
-public class StaffScreen extends Screen {
+public class StaffScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static final int W = 440, H = 262, LIST_W = 150;
     private static final int TEXT = 0xFFF2F4F8, MUTED = 0xFF8891A5, GREEN = 0xFF2FBF71, RED = 0xFFE5484D, RUBY = 0xFFFF3B55;
 
@@ -46,7 +46,7 @@ public class StaffScreen extends Screen {
     @Override public void removed() { dev.lumen.fabric.compat.Compat.textInput(this, false); }
     @Override public boolean isPauseScreen() { return false; }
     @Override public boolean shouldCloseOnEsc() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
     private float x0() { return width / 2f - W / 2f; }
     private float y0() { return height / 2f - H / 2f; }
@@ -174,8 +174,7 @@ public class StaffScreen extends Screen {
         Draw.text(value + (on && System.currentTimeMillis() / 500 % 2 == 0 ? "_" : ""), x + 5, y + 11.5f, TEXT, false);
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         Draw.rect(0, 0, width, height, 0x90000000);

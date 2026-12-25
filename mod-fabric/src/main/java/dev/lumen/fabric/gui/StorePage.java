@@ -4,10 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.lumen.fabric.online.Online;
 import dev.lumen.fabric.util.Draw;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -84,12 +82,12 @@ final class StorePage {
             g.dispose();
             NativeImage out = new NativeImage(n, n, false);
             for (int py = 0; py < n; py++) for (int px = 0; px < n; px++) out.setPixel(px, py, img.getRGB(px, py));
-            mc.getTextureManager().register(GEM, new DynamicTexture(() -> "Noctua gem", out));
+            dev.lumen.fabric.compat.Tex.register(GEM, out, "Noctua gem");
         }
         Draw.g().pose().pushMatrix();
         Draw.g().pose().translate(x, y);
         Draw.g().pose().scale(s / 64f, s / 64f);
-        Draw.g().blit(RenderPipelines.GUI_TEXTURED, GEM, 0, 0, 0f, 0f, 64, 64, 64, 64);
+        dev.lumen.fabric.compat.Compat.blit(Draw.g(), GEM, 0, 0, 0f, 0f, 64, 64, 64, 64);
         Draw.g().pose().popMatrix();
     }
 
@@ -227,7 +225,7 @@ final class StorePage {
             Draw.g().pose().pushMatrix();
             Draw.g().pose().translate(x + (w - tw) / 2f, y);
             Draw.g().pose().scale(tw / 10f, th / 16f);
-            Draw.g().blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 1f, 1f, 10, 16, 64, 32);
+            dev.lumen.fabric.compat.Compat.blit(Draw.g(), tex, 0, 0, 1f, 1f, 10, 16, 64, 32);
             Draw.g().pose().popMatrix();
             return;
         }

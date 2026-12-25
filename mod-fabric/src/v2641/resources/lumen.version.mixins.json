@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.lumen.fabric.mixin.v",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OverlayTextureAccessor", "HudMixin", "PlayerTabOverlayMixin", "EditBoxMixin", "PauseScreenMixin", "BlurMixin", "ClockMixin", "HandMixin", "PostMixin", "EntityCullMixin", "ItemEntityRendererMixin", "HeldScaleMixin", "SwingMixin"],
+  "injectors": { "defaultRequire": ${require} }
+}

@@ -30,8 +30,8 @@ public class FatigueAlert extends HudModule {
         if (has && !had) {
             since = System.currentTimeMillis();
             if (sound.on()) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 0.6f));
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f));
+                mc.getSoundManager().play(dev.lumen.fabric.compat.Compat.uiSound(SoundEvents.NOTE_BLOCK_PLING, 0.6f));
+                mc.getSoundManager().play(dev.lumen.fabric.compat.Compat.uiSound(SoundEvents.NOTE_BLOCK_BASS, 0.6f));
             }
         }
         had = has;

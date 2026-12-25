@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /** Make a waypoint (where you stand, unless you type other numbers) or change one. */
-public class WaypointScreen extends Screen {
+public class WaypointScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static final int W = 230, H = 176;
     private final Waypoints.Point editing;
     private final String[] field = new String[4]; // name, x, y, z
@@ -39,7 +39,7 @@ public class WaypointScreen extends Screen {
     @Override public void removed() { dev.lumen.fabric.compat.Compat.textInput(this, false); }
     @Override public boolean isPauseScreen() { return false; }
     @Override public boolean shouldCloseOnEsc() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
     private float x0() { return width / 2f - W / 2f; }
     private float y0() { return height / 2f - H / 2f; }
@@ -53,8 +53,7 @@ public class WaypointScreen extends Screen {
 
     private void back() { minecraft.gui.setScreen(editing == null ? null : new WaypointListScreen()); }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         float x = x0(), y = y0();

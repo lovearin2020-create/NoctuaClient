@@ -14,14 +14,13 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
 /** Title screen: a night sky, the menu on a panel down the left side, and your own Quick Play servers bottom right. */
-public class LumenMainMenu extends Screen {
+public class LumenMainMenu extends dev.lumen.fabric.compat.BaseScreen {
     private static final Identifier SKY = Identifier.fromNamespaceAndPath("lumen", "textures/title/night.png");
     private static final Identifier MOON = Identifier.fromNamespaceAndPath("lumen", "textures/title/moon.png");
     private static final String[] LINKS = {"SINGLEPLAYER", "MULTIPLAYER", "MODS", "STORE", "OPTIONS", "QUIT"};
@@ -44,7 +43,7 @@ public class LumenMainMenu extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
     @Override public boolean shouldCloseOnEsc() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
     /** Everything is laid out on a screen 360 units high, then scaled to the window. */
     private float s() { return height / 360f; }
@@ -68,7 +67,7 @@ public class LumenMainMenu extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(w / tw, h / th);
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0f, 0f, tw, th, tw, th);
+        dev.lumen.fabric.compat.Compat.blit(g, tex, 0, 0, 0f, 0f, tw, th, tw, th);
         g.pose().popMatrix();
     }
 
@@ -82,8 +81,7 @@ public class LumenMainMenu extends Screen {
     private float qh() { return editing != -2 ? 96 : 30 + Math.max(1, QuickServers.all().size()) * (ROW + 3) + 4; }
     private float qy() { return 360 - 34 - qh(); }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         float s = s(), vw = vw(), mx = rawX / s, my = rawY / s;

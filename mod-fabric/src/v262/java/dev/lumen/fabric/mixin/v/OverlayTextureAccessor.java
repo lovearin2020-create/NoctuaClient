@@ -1,4 +1,4 @@
-package dev.lumen.fabric.mixin;
+package dev.lumen.fabric.mixin.v;
 
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;

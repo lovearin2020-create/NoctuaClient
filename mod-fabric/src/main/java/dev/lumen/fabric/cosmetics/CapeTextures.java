@@ -2,7 +2,7 @@ package dev.lumen.fabric.cosmetics;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import dev.lumen.fabric.compat.Tex;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -59,7 +59,7 @@ public final class CapeTextures {
     }
 
     /** A cape that moves: its one texture is painted again about twenty times a second while somebody wears it in view. */
-    private static final class Moving { DynamicTexture tex; BufferedImage img, face; long last; }
+    private static final class Moving { Tex tex; BufferedImage img, face; long last; }
     private static final java.util.Map<String, Moving> movers = new java.util.HashMap<>();
     private static final long BORN = System.currentTimeMillis();
 
@@ -78,7 +78,7 @@ public final class CapeTextures {
             o.drawImage(m.face, k, k, null);
             o.drawImage(m.face, 12 * k, k, null);
             o.dispose();
-            NativeImage px = m.tex.getPixels();
+            NativeImage px = m.tex.pixels();
             if (px == null) return;
             for (int y = k; y < 17 * k; y++) for (int x = k; x < 22 * k; x++) px.setPixel(x, y, m.img.getRGB(x, y));
             m.tex.upload();
@@ -104,8 +104,7 @@ public final class CapeTextures {
                 NativeImage out = new NativeImage(64 * k, 32 * k, false);
                 for (int y = 0; y < 32 * k; y++) for (int x = 0; x < 64 * k; x++) out.setPixel(x, y, m.img.getRGB(x, y));
                 Identifier made = Identifier.fromNamespaceAndPath("lumen", id);
-                m.tex = new DynamicTexture(() -> "Noctua moving cape", out);
-                Minecraft.getInstance().getTextureManager().register(made, m.tex);
+                m.tex = Tex.register(made, out, "Noctua moving cape");
                 movers.put(id, m);
                 tex = made;
             } catch (Throwable t) {
@@ -121,7 +120,7 @@ public final class CapeTextures {
             NativeImage out = new NativeImage(img.getWidth(), img.getHeight(), false);
             for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) out.setPixel(x, y, img.getRGB(x, y));
             Identifier made = Identifier.fromNamespaceAndPath("lumen", id);
-            Minecraft.getInstance().getTextureManager().register(made, new DynamicTexture(() -> "Noctua cape", out));
+            Tex.register(made, out, "Noctua cape");
             tex = made;
         } catch (Throwable t) {
             System.err.println("[Noctua] Could not create the cape texture: " + t);

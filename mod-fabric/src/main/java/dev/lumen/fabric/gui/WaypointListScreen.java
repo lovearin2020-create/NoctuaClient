@@ -10,20 +10,19 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /** The waypoints of this server: show or hide, change, remove, or add another. */
-public class WaypointListScreen extends Screen {
+public class WaypointListScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static final int W = 300, H = 212, ROW = 26, VISIBLE = 6;
     private int scroll;
 
     public WaypointListScreen() { super(Component.literal("Waypoints")); }
 
     @Override public boolean isPauseScreen() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
     private float x0() { return width / 2f - W / 2f; }
     private float y0() { return height / 2f - H / 2f; }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         float x = x0(), y = y0();

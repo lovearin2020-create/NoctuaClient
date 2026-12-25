@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class QuickPlayScreen extends Screen {
+public class QuickPlayScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static int tab;
     private static final int W = 300, H = 170;
 
@@ -17,10 +17,9 @@ public class QuickPlayScreen extends Screen {
     private float y0() { return height / 2f - H / 2f; }
 
     @Override public boolean isPauseScreen() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int mx, int my, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         float x = x0(), y = y0();

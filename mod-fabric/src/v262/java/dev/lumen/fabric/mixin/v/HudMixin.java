@@ -1,4 +1,4 @@
-package dev.lumen.fabric.mixin;
+package dev.lumen.fabric.mixin.v;
 
 import dev.lumen.fabric.Hooks;
 import org.spongepowered.asm.mixin.Mixin;

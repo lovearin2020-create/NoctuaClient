@@ -67,4 +67,20 @@ public final class Compat {
     public static RenderType translucentCull(net.minecraft.resources.Identifier texture) {
         return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCull(texture);
     }
+
+    /** Draws a texture in the interface: tw/th are the texture's own size, u/v where to start in it. */
+    public static void blit(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier tex, int x, int y, float u, float v, int w, int h, int tw, int th) {
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, x, y, u, v, w, h, tw, th);
+    }
+
+    /** Repaints the red "hurt" rows of the entity overlay. */
+    public static void hurtOverlay(int pixel) {
+        net.minecraft.client.renderer.texture.DynamicTexture tex = ((dev.lumen.fabric.mixin.v.OverlayTextureAccessor) net.minecraft.client.Minecraft.getInstance().gameRenderer.overlayTexture()).lumen$texture();
+        for (int y = 0; y < 8; y++) for (int x = 0; x < 16; x++) tex.getPixels().setPixel(x, y, pixel);
+        tex.upload();
+    }
+
+    public static net.minecraft.client.resources.sounds.SimpleSoundInstance uiSound(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound, float pitch) {
+        return net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(sound, pitch);
+    }
 }

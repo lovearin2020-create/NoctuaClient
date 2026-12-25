@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
@@ -19,7 +18,7 @@ final class Geo {
         if (!whiteReady) {
             NativeImage img = new NativeImage(1, 1, false);
             img.setPixel(0, 0, 0xFFFFFFFF);
-            Minecraft.getInstance().getTextureManager().register(WHITE, new DynamicTexture(() -> "Noctua white", img));
+            dev.lumen.fabric.compat.Tex.register(WHITE, img, "Noctua white");
             whiteReady = true;
         }
         return WHITE;

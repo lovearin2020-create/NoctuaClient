@@ -16,8 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
@@ -39,7 +37,7 @@ import java.util.Map;
  * sets of packs) along the top. Packs are dragged between the lists and onto presets; every change is kept in the
  * chosen preset at once, and the game reloads its resources a single time, on Done.
  */
-public class PackScreen extends Screen {
+public class PackScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static final int W = 580, H = 330, ROW = 28, STEP = 31;
     private static final int TEXT = 0xFFEEF1F7, MUTED = 0xFF8B93A7, PANEL = 0xFF151923, ROWBG = 0xFF1C2230, LINE = 0xFF262D3D, CTL = 0xFF262D3D, WARN = 0xFFF0A35E, RED = 0xFFFF9DB0;
     private static final float MAX_FIT = 1.6f;
@@ -274,7 +272,7 @@ public class PackScreen extends Screen {
     @Override public void removed() { Compat.textInput(this, false); }
     @Override public boolean isPauseScreen() { return false; }
     @Override public boolean shouldCloseOnEsc() { return false; }
-    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {}
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {}
 
     // ---------------------------------------------------------------- layout
 
@@ -337,8 +335,7 @@ public class PackScreen extends Screen {
 
     // ---------------------------------------------------------------- drawing
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         if (minecraft.level == null) Backdrop.draw(width, height, rawX, rawY);
@@ -519,7 +516,7 @@ public class PackScreen extends Screen {
                 NativeImage img = Compat.packIcon(all.get(id));
                 if (img != null) {
                     Identifier made = Identifier.fromNamespaceAndPath("lumen", "packicon/" + Integer.toHexString(id.hashCode()) + "_" + icons.size());
-                    minecraft.getTextureManager().register(made, new DynamicTexture(() -> "Noctua pack icon", img));
+                    dev.lumen.fabric.compat.Tex.register(made, img, "Noctua pack icon");
                     tex = made;
                 }
             } catch (Throwable ignored) {}
@@ -530,7 +527,7 @@ public class PackScreen extends Screen {
             g.pose().pushMatrix();
             g.pose().translate(x, y);
             g.pose().scale(size / 64f, size / 64f);
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, 0, 0, 0f, 0f, 64, 64, 64, 64);
+            Compat.blit(g, tex, 0, 0, 0f, 0f, 64, 64, 64, 64);
             g.pose().popMatrix();
         } catch (Throwable ignored) {}
     }

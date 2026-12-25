@@ -7,7 +7,6 @@ import dev.lumen.fabric.cosmetics.CapeTextures;
 import dev.lumen.fabric.gui.HudEditorScreen;
 import dev.lumen.fabric.gui.LumenMainMenu;
 import dev.lumen.fabric.gui.ModMenuScreen;
-import dev.lumen.fabric.mixin.OverlayTextureAccessor;
 import dev.lumen.fabric.mods.*;
 import dev.lumen.fabric.util.Clicks;
 import dev.lumen.fabric.util.Draw;
@@ -17,7 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -293,9 +291,7 @@ public final class Hooks {
         int want = h == null ? 0xB2FF0000 : h.pixel();
         if (want == hitPixel || mc.gameRenderer == null) return;
         try {
-            DynamicTexture tex = ((OverlayTextureAccessor) mc.gameRenderer.overlayTexture()).lumen$texture();
-            for (int y = 0; y < 8; y++) for (int x = 0; x < 16; x++) tex.getPixels().setPixel(x, y, want);
-            tex.upload();
+            dev.lumen.fabric.compat.Compat.hurtOverlay(want);
             hitPixel = want;
         } catch (Throwable t) { hitPixel = want; }
     }

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /** The RSHIFT mod menu: category sidebar, searchable module grid and per-module settings. */
-public class ModMenuScreen extends Screen {
+public class ModMenuScreen extends dev.lumen.fabric.compat.BaseScreen {
     private static final int W = 600, H = 330, SIDE = 98, SETW = 190, CARD_H = 44, GAP = 11, ROW = 26, LINE = 20;
     private static final net.minecraft.resources.Identifier MOON = net.minecraft.resources.Identifier.fromNamespaceAndPath("lumen", "textures/title/moon.png");
     /** Where a line of letters goes so that it sits where the 1.8.9 menu puts it (there y is the top of the line box). */
@@ -66,9 +66,8 @@ public class ModMenuScreen extends Screen {
     private void close() { minecraft.gui.setScreen(null); }
 
     /** Menu Blur off: skip the blurred backdrop and only dim the game. */
-    @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
-        if (minecraft.level == null) super.extractBackground(g, mx, my, partial);
+    @Override protected void background(GuiGraphicsExtractor g, int mx, int my, float partial) {
+        if (minecraft.level == null) super.background(g, mx, my, partial);
         else if (dev.lumen.fabric.Hooks.menuBlur()) g.blurBeforeThisStratum(); // strength comes from Hooks.blurRadius, not the game option
     }
 
@@ -109,8 +108,7 @@ public class ModMenuScreen extends Screen {
     float sx(float x) { return (x - width / 2f) * fit() + width / 2f; }
     float sy(float y) { return (y - height / 2f) * fit() + height / 2f; }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    @Override protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Draw.begin(g);
         Draw.ui = true; // the client's own screens keep the client's font
         Draw.uiScale = fit();
@@ -158,7 +156,7 @@ public class ModMenuScreen extends Screen {
                 g.pose().pushMatrix();
                 g.pose().translate(px + 12, py + 12);
                 g.pose().scale(16 / 128f, 16 / 128f);
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MOON, 0, 0, 0f, 0f, 128, 128, 128, 128);
+                dev.lumen.fabric.compat.Compat.blit(g, MOON, 0, 0, 0f, 0f, 128, 128, 128, 128);
                 g.pose().popMatrix();
             }
         } catch (Throwable ignored) {}
