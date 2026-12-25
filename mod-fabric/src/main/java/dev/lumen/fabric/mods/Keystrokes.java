@@ -31,7 +31,7 @@ public class Keystrokes extends HudModule {
             int tc = background.on() ? Draw.mix(color.get(), 0xFF000000, fade[i]) : Draw.mix(color.get(), pressed.get(), fade[i]);
             if (label == null) Draw.roundRect(x + w / 2 - 10, y + h / 2 - 1, 20, 2, 1, tc);
             else if (sub == null) Draw.uiCenterB(label, x + w / 2f, mid(y, h, 9), 9, tc);
-            else { Draw.uiCenterB(label, x + w / 2f, cap(y + 4.3f, 8), 8, tc); Draw.uiCenter(sub, x + w / 2f, cap(y + 13.9f, 5), 5, tc); }
+            else { Draw.uiCenterB(label, x + w / 2f, cap(y + 2.8f, 8), 8, tc); Draw.uiCenter(sub, x + w / 2f, cap(y + 12.4f, 5), 5, tc); } // the two lines sit in the middle of this 19-high key
             return;
         }
         if (background.on()) Draw.roundRect(x, y, w, h, 3, Draw.mix(0x70000000, Draw.alpha(pressed.get(), 0.75f), fade[i]));
@@ -59,6 +59,6 @@ public class Keystrokes extends HudModule {
             key(5, o.keyUse, "RMB", cps.on() ? Clicks.right() + " CPS" : null, 31.5f, y, 30.5f, 19, editing);
             y += 20;
         }
-        if (space.on()) key(6, o.keyJump, null, null, 0, y, 62, 11, editing);
+        if (space.on()) key(6, o.keyJump, null, null, 0, y, 62, 12, editing); // an even height, so the bar has the same space above and below
     }
 }

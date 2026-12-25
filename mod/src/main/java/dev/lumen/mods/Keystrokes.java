@@ -44,7 +44,7 @@ public class Keystrokes extends HudModule {
             if (background.on()) R.roundRect(x, y, w, h, 5, R.mix(0x78000000, R.alpha(pressed.get(), 0.85f), fade[i]));
             if (label == null) R.roundRect(x + w / 2 - 10, y + h / 2 - 1, 20, 2, 1, tc);
             else if (sub == null) Fnt.centerB(label, x + w / 2f, mid(y, h, 9), 9, tc);
-            else { Fnt.centerB(label, x + w / 2f, cap(y + 4.3f, 8), 8, tc); Fnt.center(sub, x + w / 2f, cap(y + 13.9f, 5), 5, tc); }
+            else { Fnt.centerB(label, x + w / 2f, cap(y + 3.8f, 8), 8, tc); Fnt.center(sub, x + w / 2f, cap(y + 13.4f, 5), 5, tc); }
             return;
         }
         if (label != null) {
